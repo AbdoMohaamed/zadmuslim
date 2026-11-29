@@ -286,6 +286,7 @@
 مواقيت الصلاة والقبلة|Prayer times & qibla|نماز کے اوقات اور قبلہ
 مواقيت الصلاة والقبلة حسب موقعك.|Prayer times and qibla for your location.|اپنے مقام کے مطابق نماز کے اوقات اور قبلہ۔
 فتح مواقيت الصلاة ←|View prayer times →|نماز کے اوقات دیکھیں ←
+فتح البوصلة ←|Open compass →|قبلہ نما کھولیں ←
 دليل الصلاة|Prayer guide|نماز کی رہنمائی
 تعلّم الصلاة خطوة بخطوة.|Learn how to pray, step by step.|مرحلہ وار نماز سیکھیں۔
 استكشف فقه الصلاة 🕌 ←|Explore the prayer guide 🕌 →|نماز کی رہنمائی دیکھیں 🕌 ←

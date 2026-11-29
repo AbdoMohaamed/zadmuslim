@@ -207,6 +207,7 @@
                         <div class="service-icon-box"><i class="fa-solid fa-compass" aria-hidden="true"></i></div>
                         <div class="service-info"><h3>بوصلة اتجاه القبلة</h3><p>اتجاه القبلة</p></div>
                     </div>
+                    <span class="service-action-link">فتح البوصلة ←</span>
                 </a>
                 <a class="service-card" href="#prayer-guide-section" onclick="if(window.PrayerGuide) PrayerGuide.openPrayerGuideSection();">
                     <div class="service-card-top">
@@ -999,11 +1000,6 @@
                             <button type="button" class="btn btn-outline btn-sm btn-toggle-sticky-notif" id="btn-toggle-sticky-notification" title="تفعيل إشعار الصلاة والذكر الدائم في شريط الحالة">
                                 <i class="fa-solid fa-bell text-gold"></i>
                                 <span id="sticky-notif-label">إشعار شريط الحالة</span>
-                            </button>
-
-                            <button type="button" class="btn btn-outline btn-sm btn-widget-guide" id="btn-show-widget-guide" title="معلومات ويدجت الشاشة الرئيسية في الهاتف" onclick="showWidgetInfoModal()">
-                                <i class="fa-solid fa-mobile-screen text-gold"></i>
-                                <span>ويدجت الهاتف 📱</span>
                             </button>
                         </div>
                     </div>
@@ -3998,7 +3994,7 @@
             const SERVICE_TITLES = {
                 'smart-dhikr-panel': 'السبحة',
                 'challenges': 'مسابقات وتحديات',
-                'prayer-times': 'مواقيت الصلاة والقبلة 🕌',
+                'prayer-times': 'مواقيت الصلاة 🕌',
                 'qibla-section': 'بوصلة اتجاه القبلة',
                 'prayer-guide-section': 'دليل الصلاة الشامل • صفة صلاة النبي ﷺ 📖',
                 'nearby-mosques-section': 'أقرب المساجد إليك 📍',
@@ -4019,6 +4015,115 @@
                 'cemetery-guide': 'دليل زيارة القبور وآدابها الشرعية 🌿',
                 'quran-khatma': 'المصحف الشريف والختمة الجماعية 📖'
             };
+
+            const serviceTitleCacheKey = 'zad_service_titles_v1';
+            const extraServiceTitleKeys = [
+                'islamic-quiz', 'seven-day-challenge', 'quran-khatma?tab=mushaf', 'quran-khatma?tab=khatma'
+            ];
+            const serviceTitleKeys = new Set([...Object.keys(SERVICE_TITLES), ...extraServiceTitleKeys]);
+            const serviceTitleLanguages = ['ar', 'en', 'ur'];
+            const serviceTitleCards = Array.from(document.querySelectorAll('.service-card[href^="#"]'), card => ({
+                key: card.getAttribute('href').slice(1),
+                heading: card.querySelector('.service-info h3')
+            })).filter(({ key, heading }) => serviceTitleKeys.has(key) && heading);
+            let remoteServiceTitles = {};
+            let activeServiceTitle;
+            let serviceTitleRequest;
+
+            function parseServiceTitles(config) {
+                if (!config || typeof config !== 'object' || Array.isArray(config)) {
+                    throw new Error('Invalid service title configuration');
+                }
+                const titles = {};
+                for (const [key, translations] of Object.entries(config)) {
+                    if (!serviceTitleKeys.has(key)) continue;
+                    if (!translations || typeof translations !== 'object' || Array.isArray(translations)) {
+                        throw new Error('Invalid service title translations');
+                    }
+                    titles[key] = {};
+                    for (const language of serviceTitleLanguages) {
+                        if (!Object.prototype.hasOwnProperty.call(translations, language)) continue;
+                        const value = translations[language];
+                        if (typeof value !== 'string' || !value.trim() || value.length > 120) {
+                            throw new Error('Invalid service title');
+                        }
+                        titles[key][language] = value.trim();
+                    }
+                }
+                return titles;
+            }
+
+            function renderServiceTitle(heading, key, fallback) {
+                const language = window.ZadI18n?.language || 'ar';
+                const remote = remoteServiceTitles[key]?.[language] ?? remoteServiceTitles[fallback]?.[language];
+                if (remote !== undefined) {
+                    if (!heading.hasAttribute('data-i18n-skip')) {
+                        heading.dataset.serviceTitleOriginal = window.ZadI18n?.originalText(heading) || heading.textContent;
+                    }
+                    heading.setAttribute('data-i18n-skip', '');
+                    if (heading.textContent !== remote) heading.textContent = remote;
+                } else if (heading.hasAttribute('data-service-title-original')) {
+                    heading.removeAttribute('data-i18n-skip');
+                    heading.textContent = heading.dataset.serviceTitleOriginal;
+                    delete heading.dataset.serviceTitleOriginal;
+                    return true;
+                }
+                return false;
+            }
+
+            function renderRemoteServiceTitles() {
+                let restoredOriginal = false;
+                for (const { key, heading } of serviceTitleCards) {
+                    if (renderServiceTitle(heading, key)) restoredOriginal = true;
+                }
+                const focusedTitle = document.getElementById('serviceFocusTitle');
+                if (activeServiceTitle && focusedTitle &&
+                    renderServiceTitle(focusedTitle, activeServiceTitle.key, activeServiceTitle.fallback)) {
+                    restoredOriginal = true;
+                }
+                if (restoredOriginal) window.ZadI18n?.refresh();
+                renderServices();
+            }
+
+            async function refreshServiceTitles() {
+                if (serviceTitleRequest) return serviceTitleRequest;
+                const native = window.Capacitor?.isNativePlatform?.();
+                const url = native ? 'https://zadmuslim-zeta.vercel.app/service-titles.json' : 'service-titles.json';
+                serviceTitleRequest = (async () => {
+                    const controller = new AbortController();
+                    const timeout = setTimeout(() => controller.abort(), 8000);
+                    try {
+                        const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
+                        if (!response.ok) return;
+                        const titles = parseServiceTitles(await response.json());
+                        if (JSON.stringify(titles) === JSON.stringify(remoteServiceTitles)) return;
+                        remoteServiceTitles = titles;
+                        try { localStorage.setItem(serviceTitleCacheKey, JSON.stringify(titles)); } catch {}
+                        renderRemoteServiceTitles();
+                    } catch {
+                        // The last valid titles stay available offline.
+                    } finally {
+                        clearTimeout(timeout);
+                    }
+                })();
+                try { await serviceTitleRequest; } finally { serviceTitleRequest = undefined; }
+            }
+
+            try {
+                remoteServiceTitles = parseServiceTitles(JSON.parse(localStorage.getItem(serviceTitleCacheKey) || '{}'));
+            } catch {}
+            if (Object.keys(remoteServiceTitles).length) renderRemoteServiceTitles();
+            void refreshServiceTitles();
+            window.addEventListener('zad:language-change', () => {
+                if (Object.keys(remoteServiceTitles).length) renderRemoteServiceTitles();
+            });
+            window.addEventListener('pageshow', event => {
+                if (event.persisted) void refreshServiceTitles();
+            });
+            window.addEventListener('online', refreshServiceTitles);
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') void refreshServiceTitles();
+            });
 
             function findServiceSection(id) {
                 const sectionId = id === 'islamic-quiz' || id === 'seven-day-challenge' ? 'challenges' : id;
@@ -4066,7 +4171,18 @@
                 const titleEl = document.getElementById('serviceFocusTitle');
                 if (titleEl) {
                     const challengeTitle = targetSection.id === 'challenges' && (challengeMode === 'quiz' ? 'المسابقة الإسلامية' : challengeMode === 'weekly' ? 'تحدي 7 أيام' : '');
+                    titleEl.removeAttribute('data-i18n-skip');
+                    delete titleEl.dataset.serviceTitleOriginal;
                     titleEl.textContent = challengeTitle || SERVICE_TITLES[targetSection.id] || (targetSection.querySelector('.section-title')?.textContent.trim() || 'الخدمة المحددة');
+                    const tab = params.get('tab');
+                    const modeKey = challengeTitle && (challengeMode === 'quiz' ? 'islamic-quiz' : 'seven-day-challenge');
+                    const tabKey = targetSection.id === 'quran-khatma' && (tab === 'mushaf' || tab === 'khatma')
+                        ? 'quran-khatma?tab=' + tab : '';
+                    activeServiceTitle = {
+                        key: modeKey || tabKey || targetSection.id,
+                        fallback: tabKey ? targetSection.id : undefined
+                    };
+                    renderServiceTitle(titleEl, activeServiceTitle.key, activeServiceTitle.fallback);
                 }
 
                 if (pushHistory) {

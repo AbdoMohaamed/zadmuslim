@@ -2179,7 +2179,7 @@
                     updateAdminMediaStats();
                 } else if (targetTabId === "tab-reports") {
                     renderAdminReports();
-                } else if (targetTabId === "tab-quiz" && db) {
+                } else if (targetTabId === "tab-quiz") {
                     loadAdminQuiz();
                 }
             });
@@ -2192,24 +2192,61 @@
         const quizAdd = quizForm.querySelector('button');
         const quizPublish = quizHomeForm.querySelector('button');
 
+        let quizLoading = false;
+
+        function quizPermissionDenied(error) {
+            return /permission[_ -]denied/i.test(error?.code || error?.message || '');
+        }
+
         async function loadAdminQuiz() {
+            if (quizLoading) return;
+            if (!db) {
+                quizStatus.textContent = 'اتصال Firebase غير جاهز. افتح التبويب مرة أخرى للمحاولة.';
+                return;
+            }
+            quizLoading = true;
             quizChoice.disabled = quizPublish.disabled = quizAdd.disabled = true;
             quizStatus.textContent = 'جاري تحميل الأسئلة…';
-            try {
-                const [questions, featured] = await Promise.all([
-                    db.ref('quiz_questions').once('value'),
-                    db.ref('quiz_home_question').once('value')
-                ]);
-                quizChoice.replaceChildren(new Option('التدوير اليومي التلقائي', ''));
-                questions.forEach(entry => quizChoice.add(new Option(entry.val().question, entry.key)));
-                for (const item of ISLAMIC_QUIZ_QUESTIONS) quizChoice.add(new Option(item.question, item.id));
-                quizChoice.value = featured.val() || '';
-                if (quizChoice.selectedIndex < 0) quizChoice.selectedIndex = 0;
-                quizChoice.disabled = quizPublish.disabled = quizAdd.disabled = false;
-                quizStatus.textContent = '';
-            } catch {
-                quizStatus.textContent = 'تعذّر تحميل الأسئلة. افتح التبويب مرة أخرى للمحاولة.';
+            const [questions, featured] = await Promise.allSettled([
+                db.ref('quiz_questions').once('value'),
+                db.ref('quiz_home_question').once('value')
+            ]);
+            quizChoice.replaceChildren(new Option('التدوير اليومي التلقائي', ''));
+            if (typeof ISLAMIC_QUIZ_QUESTIONS !== 'undefined') {
+                for (const item of ISLAMIC_QUIZ_QUESTIONS) {
+                    quizChoice.add(new Option(item.question, item.id));
+                }
             }
+            if (questions.status === 'fulfilled') {
+                questions.value.forEach(entry => {
+                    const item = entry.val();
+                    if (typeof item?.question === 'string' && item.question.trim()) {
+                        quizChoice.add(new Option(item.question, entry.key));
+                    }
+                });
+                quizAdd.disabled = false;
+            }
+            if (featured.status === 'fulfilled') {
+                const selected = featured.value.val();
+                quizChoice.value = selected || '';
+                if (selected && quizChoice.selectedIndex < 0) {
+                    const unavailable = new Option('السؤال المنشور غير متاح في القائمة', selected, false, true);
+                    unavailable.disabled = true;
+                    quizChoice.add(unavailable);
+                }
+                quizChoice.disabled = quizPublish.disabled = false;
+            }
+            const errors = [questions, featured].filter(result => result.status === 'rejected');
+            if (errors.some(result => quizPermissionDenied(result.reason))) {
+                quizStatus.textContent = 'Firebase رفض قراءة إعدادات الأسئلة. تأكد من نشر قواعد quiz_questions وquiz_home_question.';
+            } else if (errors.length) {
+                quizStatus.textContent = 'تعذّر تحميل بعض إعدادات الأسئلة. افتح التبويب مرة أخرى للمحاولة.';
+            } else if (typeof ISLAMIC_QUIZ_QUESTIONS === 'undefined') {
+                quizStatus.textContent = 'تعذّر تحميل بنك الأسئلة المدمج. أعد تحميل الصفحة للمحاولة.';
+            } else {
+                quizStatus.textContent = '';
+            }
+            quizLoading = false;
         }
 
         quizForm.addEventListener('submit', async event => {
@@ -2232,8 +2269,10 @@
                 quizChoice.add(new Option(question, id));
                 quizForm.reset();
                 quizStatus.textContent = 'تمت إضافة السؤال. يمكنك اختياره للصفحة الرئيسية.';
-            } catch {
-                quizStatus.textContent = 'تعذّر حفظ السؤال. حاول مرة أخرى.';
+            } catch (error) {
+                quizStatus.textContent = quizPermissionDenied(error)
+                    ? 'Firebase رفض حفظ السؤال. تحقّق من صلاحية حساب الإدارة وقواعد بنك الأسئلة.'
+                    : 'تعذّر حفظ السؤال. حاول مرة أخرى.';
             } finally {
                 quizAdd.disabled = false;
             }
@@ -2241,14 +2280,16 @@
 
         quizHomeForm.addEventListener('submit', async event => {
             event.preventDefault();
-            if (!db || quizPublish.disabled) return;
+            if (!db || quizPublish.disabled || quizChoice.selectedOptions[0]?.disabled) return;
             const id = quizChoice.value;
             quizChoice.disabled = quizPublish.disabled = true;
             try {
                 await db.ref('quiz_home_question').set(id || null);
                 quizStatus.textContent = id ? 'تم نشر السؤال على الصفحة الرئيسية.' : 'تم تشغيل التدوير اليومي التلقائي.';
-            } catch {
-                quizStatus.textContent = 'تعذّر حفظ اختيار الرئيسية. حاول مرة أخرى.';
+            } catch (error) {
+                quizStatus.textContent = quizPermissionDenied(error)
+                    ? 'Firebase رفض نشر السؤال. تحقّق من صلاحية حساب الإدارة وقواعد سؤال الرئيسية.'
+                    : 'تعذّر حفظ اختيار الرئيسية. حاول مرة أخرى.';
             } finally {
                 quizChoice.disabled = quizPublish.disabled = false;
             }

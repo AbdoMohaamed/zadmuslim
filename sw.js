@@ -221,6 +221,7 @@ self.addEventListener("fetch", (event) => {
   const url = event.request.url;
   // Private APIs and live prayer data must never be returned from an old cache.
   const parsedUrl = new URL(url);
+  if (parsedUrl.pathname.endsWith('/service-titles.json')) return;
   // Mosque results have their own bounded, user-refreshable local cache.
   if (['overpass-api.de', 'overpass.private.coffee', 'photon.komoot.io', 'nominatim.openstreetmap.org'].includes(parsedUrl.hostname)) return;
   if (event.request.method !== 'GET' || parsedUrl.pathname.startsWith('/api/') || url.includes('api.aladhan.com') || parsedUrl.pathname.endsWith('/admin.html') || url.includes('identitytoolkit.googleapis.com') || url.includes('securetoken.googleapis.com')) return;

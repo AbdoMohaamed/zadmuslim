@@ -52,6 +52,33 @@ test('admin adds a question, publishes it, then restores the rotation', async ()
     }
 });
 
+test('admin still loads bundled questions when Firebase denies the custom bank', async () => {
+    const html = fs.readFileSync('admin.html', 'utf8');
+    const { window } = new JSDOM(html, { runScripts: 'outside-only' });
+    const scriptStart = html.indexOf('        const quizForm =');
+    const scriptEnd = html.indexOf('        // Clock in mockup', scriptStart);
+    try {
+        window.ISLAMIC_QUIZ_QUESTIONS = [{ id: 'q1', question: 'Bundled question' }];
+        window.db = {
+            ref: path => ({
+                async once() {
+                    if (path === 'quiz_questions') throw new Error('PERMISSION_DENIED');
+                    return { val: () => 'q1' };
+                }
+            })
+        };
+        const load = window.eval(html.slice(scriptStart, scriptEnd) + '\nloadAdminQuiz');
+        await load();
+        const choice = window.document.getElementById('quiz-home-choice');
+        assert.equal(choice.value, 'q1');
+        assert.equal(choice.disabled, false);
+        assert.equal(window.document.querySelector('#quiz-add-form button').disabled, true);
+        assert.match(window.document.getElementById('quiz-admin-status').textContent, /quiz_questions/);
+    } finally {
+        window.close();
+    }
+});
+
 test('daily questions rotate while a shared question and its answer stay open', () => {
     const day = 20000;
     let clock = day * 86400000;
