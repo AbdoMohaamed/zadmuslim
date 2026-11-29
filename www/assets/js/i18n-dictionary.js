@@ -2211,6 +2211,10 @@
 تعذّر تحميل تسجيل الدخول. تحقق من الإنترنت.|Unable to load sign-in. Check your connection.|سائن ان لوڈ نہیں ہو سکا۔ انٹرنیٹ جانچیں۔
 جارٍ تحديث مواقيت مدينتك…|Updating prayer times for your city…|آپ کے شہر کے نماز کے اوقات تازہ کیے جا رہے ہیں…
 افتح المصحف|Open the Mushaf|مصحف کھولیں
+مواقيت الصلاة الدقيقة حسب مدينتك، مع تحديد القبلة وتنبيهات الأذان.|Prayer times for your city, with Qibla direction and adhan alerts.|آپ کے شہر کے نماز کے اوقات، قبلے کی سمت اور اذان کی اطلاعات کے ساتھ۔
+🕌 مواقيت الصلاة|🕌 Prayer times|🕌 نماز کے اوقات
+الانتقال لمواقيت الصلاة ←|Open prayer times →|نماز کے اوقات کھولیں ←
+مواقيت الصلاة.|Prayer times.|نماز کے اوقات۔
 الإشعارات مش بتوصل|Notifications are not arriving|اطلاعات موصول نہیں ہو رہیں
 صفحة الإعدادات الشاملة|All settings|تمام ترتیبات
 اختر مدينتك وطريقة الحساب الفقهية المناسبة لك وحجم الخط:|Choose your city, prayer calculation method and font size:|اپنا شہر، نماز کے اوقات کا طریقہ اور فونٹ کا سائز منتخب کریں:

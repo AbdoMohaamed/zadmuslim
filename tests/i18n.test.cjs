@@ -183,6 +183,25 @@ async function setup(language='ar',configure){
  for(const file of ['i18n-dictionary','i18n'])w.eval(fs.readFileSync(`assets/js/${file}.js`,'utf8'));
  await tick();return dom;
 }
+test('prayer dialog and services entry translate in both web and mobile pages',async()=>{
+ const dom=await setup('en');
+ try{
+  const {ZadI18n,DOMParser}=dom.window;
+  const parser=new DOMParser();
+  for(const prefix of ['', 'www/']){
+   const home=fs.readFileSync(prefix+'index.html','utf8');
+   const dialog=parser.parseFromString(home.match(/prayer: '(.*)'/)[1],'text/html');
+   const services=parser.parseFromString(fs.readFileSync(prefix+'services.html','utf8'),'text/html');
+   const card=services.querySelector('.service-card a[href="#prayer-times"]')?.closest('.service-card')
+    ?? [...services.querySelectorAll('.service-card')].find(element=>element.querySelector('h3')?.textContent.trim()==='مواقيت الصلاة');
+   for(const element of [...dialog.querySelectorAll('h2, p, a'), ...card.querySelectorAll('h3, p, .service-action-link')]){
+    const source=element.textContent.trim().replace(/\s+/g,' ');
+    assert.doesNotMatch(ZadI18n.t(source,'en'),/\p{Script=Arabic}/u,source);
+    assert.notEqual(ZadI18n.t(source,'ur'),source);
+   }
+  }
+ }finally{dom.window.close();}
+});
 test('language switching translates labels and attributes, persists choice and restores Arabic',async()=>{
  const dom=await setup();try{
   const w=dom.window,d=w.document,api=w.ZadI18n;
