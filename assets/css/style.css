@@ -6683,6 +6683,423 @@ body.show-prayer-images .prayer-item-thumb,
   text-align: center;
 }
 
+.qibla-service-card {
+  margin: 0 auto 2rem;
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border-radius: var(--radius-md);
+}
+
+#qibla-section .compass-container {
+  position: relative;
+  padding-block: 0;
+}
+
+#qibla-section .qibla-service-card {
+  max-width: 65rem;
+  padding: clamp(.75rem, 3vw, 1.35rem);
+  background: var(--glass-bg, transparent);
+}
+
+#qibla-section .qibla-modal-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(.85rem, 2vw, 1.5rem);
+  align-items: stretch;
+}
+
+.qibla-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: start;
+}
+
+.qibla-details-title {
+  margin: 0 0 .35rem;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  line-height: 1.25;
+}
+
+.qibla-desktop-note {
+  display: none;
+  margin: 0 0 .75rem;
+  color: var(--text-secondary);
+}
+
+@media (min-width: 800px) and (hover: hover) and (pointer: fine) {
+  .qibla-desktop-note { display: block; }
+}
+
+#qibla-section .compass-sensor-status {
+  min-height: 4rem;
+  justify-content: flex-start;
+  text-align: start;
+}
+
+#qibla-section .qibla-angle-badge strong {
+  display: block;
+  margin-block-start: .25rem;
+  font-size: clamp(1.25rem, 2.6vw, 2rem);
+  line-height: 1.2;
+}
+
+@media (min-width: 800px) {
+  #qibla-section .qibla-modal-body {
+    grid-template-columns: minmax(0, 1.85fr) minmax(14rem, 1fr);
+  }
+
+  #qibla-section .qibla-details {
+    padding: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+  }
+
+  #qibla-section .qibla-viewfinder {
+    aspect-ratio: 16 / 10;
+    min-height: 21rem;
+  }
+}
+
+#qibla-section .qibla-city-status {
+  margin: 1rem 0 0;
+}
+
+#qibla-section .compass-actions {
+  margin-block: 1rem;
+}
+
+#qibla-section #btn-calibrate-compass {
+  width: 100%;
+  justify-content: center;
+  min-height: 44px;
+}
+
+#qibla-section .qibla-details { background: #102d26; color: #f7f1e1; }
+#qibla-section .compass-container {
+  min-height: 0;
+  padding: clamp(1rem, 4vw, 3rem);
+  border: 1px solid #99844e42;
+  border-radius: var(--radius-md);
+  background: repeating-linear-gradient(0deg, transparent 0 39px, #bca26810 39px 40px), radial-gradient(circle, #163e32, #0b241e);
+}
+#qibla-section .qibla-viewfinder { display: none; }
+#qibla-section .compass-dial {
+  display: block;
+  width: min(100%, 24rem);
+  height: auto;
+  aspect-ratio: 1;
+  border: 2px solid #b69a56;
+  box-shadow: none;
+  background: radial-gradient(circle, #183e33, #102d25);
+}
+#qibla-section .compass-dial::before {
+  content: "";
+  position: absolute;
+  inset: .4rem;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#bba365 0deg .9deg, transparent .9deg 5deg);
+  mask-image: radial-gradient(circle, transparent 66%, #000 67% 70%, transparent 71%);
+}
+#qibla-section .compass-dial::after {
+  content: "";
+  position: absolute;
+  inset: 16%;
+  border: 1px dashed #bba36565;
+  border-radius: 50%;
+  pointer-events: none;
+}
+#qibla-section .compass-needle { display: none; }
+#qibla-section .compass-cardinal { color: #c5d7ce; }
+#qibla-section .compass-north { top: 9%; }
+#qibla-section .compass-south { bottom: 9%; }
+#qibla-section .compass-east { right: 8%; }
+#qibla-section .compass-west { left: 8%; }
+#qibla-section .compass-qibla-pointer:not([hidden])::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 2px);
+  top: 14%;
+  width: 4px;
+  height: 32%;
+  border-radius: 2px;
+  background: linear-gradient(#dbb854, #dbb85466);
+}
+#qibla-section .kaaba-icon-wrapper {
+  top: 5%;
+  background: #102d25;
+  color: #e5bd57;
+  padding: .28rem;
+  border-radius: .35rem;
+  font-size: clamp(1rem, 4vw, 1.5rem);
+  animation: none;
+  box-shadow: none;
+}
+#qibla-section .kaaba-icon-wrapper span { display: none; }
+.qibla-dial-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: .3rem;
+  padding: .35rem .65rem;
+  border-radius: .75rem;
+  background: #14362c;
+  color: #dfede4;
+  pointer-events: none;
+  direction: rtl;
+}
+.qibla-dial-center strong { color: #fff9ec; font-size: clamp(2rem, 8vw, 3.7rem); line-height: 1; direction: ltr; }
+#qibla-cardinal-direction { color: #edc25a; }
+#qibla-section .qibla-desktop-note, #qibla-section .compass-sensor-status { color: #c5d7ce; }
+#qibla-section .qibla-city-status { order: 1; margin-top: .5rem; background: #0b251e; }
+#qibla-section .qibla-location-quality { order: 2; color: #c5d7ce; }
+#qibla-section .compass-actions { order: 3; margin-top: auto; padding-top: 1.25rem; }
+#qibla-section .compass-sensor-status { order: 4; margin-top: 0; }
+
+@media (min-width: 800px) {
+  #qibla-section .qibla-modal-body { grid-template-columns: minmax(16rem, 1fr) minmax(0, 1.65fr); }
+  #qibla-section .qibla-details { grid-row: 1; grid-column: 1; }
+  #qibla-section .compass-container { grid-row: 1; grid-column: 2; min-height: 30rem; }
+}
+
+@media (max-width: 799px) {
+  #qibla-section .qibla-details {
+    gap: .65rem;
+    padding: clamp(.75rem, 4vw, 1rem);
+    border: 1px solid #b69a563d;
+    border-radius: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  #qibla-section .qibla-details-title,
+  #qibla-section .qibla-angle-badge { display: none; }
+
+  #qibla-section .compass-actions {
+    order: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  #qibla-section #btn-calibrate-compass {
+    min-height: 48px;
+    border-radius: .75rem;
+  }
+
+  #qibla-section .qibla-guidance,
+  #qibla-section .compass-sensor-status {
+    order: 1;
+    min-height: 0;
+    margin: 0;
+  }
+
+  #qibla-section .qibla-city-status {
+    order: 2;
+    display: flex;
+    gap: .5rem;
+    margin: 0;
+    padding: .65rem;
+  }
+
+  #qibla-section #btn-qibla-gps {
+    min-height: 44px;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  #qibla-section .qibla-location-quality {
+    order: 3;
+    margin: 0;
+    font-size: .85rem;
+  }
+}
+
+.qibla-viewfinder {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  min-height: 17rem;
+  aspect-ratio: 4 / 3;
+  border: 1px solid #9b8052;
+  border-radius: clamp(1rem, 3vw, 1.5rem);
+  background:
+    radial-gradient(ellipse at 50% 64%, #e6b96b55, transparent 42%),
+    radial-gradient(ellipse at 50% 26%, #335b53, transparent 76%),
+    linear-gradient(#10242a, #183e34 62%, #132720 62%);
+  box-shadow: inset 0 0 min(12vw, 4rem) #07141180;
+}
+
+.qibla-viewfinder > div { position: absolute; }
+
+.qibla-horizon {
+  inset: 60% 0 0;
+  background:
+    conic-gradient(from 127deg at 50% 0%, #c8ad6b66 0 .45deg, transparent .45deg 105.5deg, #c8ad6b66 105.5deg 106deg, transparent 106deg),
+    repeating-linear-gradient(0deg, transparent 0 1.2rem, #c8ad6b26 1.2rem calc(1.2rem + 1px)),
+    linear-gradient(#a2834e24, #080f0bbd);
+  border-top: 1px solid #c8ad6b40;
+}
+
+.qibla-target {
+  box-sizing: border-box;
+  left: 50%;
+  top: 51%;
+  width: min(43%, 10rem);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px dashed #d5be8399;
+  border-radius: 50%;
+  box-shadow: 0 0 0 .55rem #dab97112, 0 0 0 1px #dab97144 inset;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.qibla-ticks {
+  inset: auto 8% 12%;
+  height: .6rem;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(50% / 8 - 1px), #d5be8380 calc(50% / 8 - 1px) calc(50% / 8));
+  mask-image: linear-gradient(90deg, transparent, #000 25% 75%, transparent);
+}
+
+.qibla-center-mark {
+  left: 50%;
+  bottom: 10%;
+  width: 2px;
+  height: 1.25rem;
+  background: #f7db9b;
+  transform: translateX(-50%);
+}
+
+.qibla-kaaba-track {
+  left: var(--qibla-position, 50%);
+  top: 51%;
+  transform: translate(-50%, -50%) scale(.9);
+  transition: left .18s ease-out, transform .22s, opacity .22s;
+  opacity: .82;
+}
+
+[data-qibla-tracking="true"] .qibla-kaaba-track { opacity: 1; }
+[data-qibla-aligned="true"] .qibla-kaaba-track { transform: translate(-50%, -50%) scale(1.03); }
+[data-qibla-aligned="true"] .qibla-target {
+  border: 1px solid #8de6b8;
+  box-shadow: 0 0 2rem #8de6b848, inset 0 0 1.5rem #8de6b822;
+}
+
+.qibla-kaaba-model {
+  position: relative;
+  width: clamp(7rem, 24vw, 12rem);
+  aspect-ratio: 1.14;
+  filter: drop-shadow(0 .75rem .8rem #0009);
+}
+
+.qibla-kaaba-model span { position: absolute; display: block; }
+.qibla-kaaba-front {
+  inset: 16% 22% 2% 0;
+  clip-path: polygon(0 0, 100% 7%, 100% 100%, 0 92%);
+  background:
+    linear-gradient(180deg, transparent 22%, #ae8743 23%, transparent 26% 30%, #c49e56 31%, transparent 33%),
+    repeating-linear-gradient(90deg, transparent 0 9px, #0004 9px 10px) 0 24% / 100% 10% no-repeat,
+    linear-gradient(180deg, transparent 23%, #d8b575 24% 32%, transparent 33%),
+    repeating-linear-gradient(92deg, #ffffff07 0 1px, transparent 1px 5px),
+    linear-gradient(115deg, #302e2c, #131315 72%);
+}
+.qibla-kaaba-front::after {
+  content: "";
+  position: absolute;
+  inset: 50% 12% 13% auto;
+  width: 16%;
+  border: 1px solid #9c743c;
+  background: linear-gradient(90deg, #6c4b20, #d3ab5c, #886131);
+}
+.qibla-kaaba-side {
+  inset: 13% 0 2% 78%;
+  clip-path: polygon(0 10%, 100% 0, 100% 86%, 0 100%);
+  background: linear-gradient(180deg, transparent 28%, #a47c38 29%, #72562c 37%, transparent 38%), #0d0d10;
+}
+.qibla-kaaba-roof {
+  inset: 0 0 76%;
+  clip-path: polygon(23% 0, 100% 54%, 78% 100%, 0 66%);
+  background: linear-gradient(130deg, #4b4842, #262527);
+}
+
+.qibla-alignment-check {
+  display: grid;
+  place-items: center;
+  left: 50%;
+  top: 12%;
+  width: 1.85rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #b3efc9;
+  color: #153f2d;
+  opacity: 0;
+  transform: translate(-50%, .35rem) scale(.8);
+  transition: opacity .18s, transform .2s;
+}
+
+[data-qibla-aligned="true"] .qibla-alignment-check {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.qibla-location-quality, .qibla-guidance {
+  margin: .5rem 0;
+}
+
+.qibla-guidance {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+[data-qibla-aligned="true"] .qibla-guidance {
+  color: var(--accent-emerald, #238461);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #qibla-section .compass-dial, #qibla-section .compass-qibla-pointer { transition: none; }
+}
+
+.prayer-schedule-status:not([hidden]) {
+  display: grid;
+  gap: .3rem;
+  margin-block-end: 1rem;
+  padding: .75rem 1rem;
+  border-inline-start: 2px solid var(--gold);
+  border-radius: var(--radius-md);
+  background: var(--glass-bg, rgba(127, 127, 127, .08));
+}
+
+.prayer-schedule-status small {
+  color: var(--text-muted);
+}
+
+#home-prayer-retry[hidden] {
+  display: none;
+}
+
+#zad-prayer-overrides {
+  margin-block: .75rem;
+}
+
+#zad-prayer-overrides summary {
+  cursor: pointer;
+}
+
+#zad-prayer-overrides fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-block-start: .75rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+#zad-prayer-overrides select {
+  min-height: 36px;
+}
+
 .qibla-city-status {
   display: flex;
   justify-content: space-between;

@@ -37,4 +37,15 @@ window.ZadPrayerCities = {
 "New York": {"city":"New York","country":"United States","method":2},
 "Istanbul": {"city":"Istanbul","country":"Turkey","method":13}
 };
+const prayerCountryZones = {
+    'Saudi Arabia': 'Asia/Riyadh', Egypt: 'Africa/Cairo', Palestine: 'Asia/Jerusalem',
+    'United Arab Emirates': 'Asia/Dubai', Kuwait: 'Asia/Kuwait', Qatar: 'Asia/Qatar',
+    Jordan: 'Asia/Amman', Lebanon: 'Asia/Beirut', Iraq: 'Asia/Baghdad', Syria: 'Asia/Damascus',
+    Oman: 'Asia/Muscat', Bahrain: 'Asia/Bahrain', Tunisia: 'Africa/Tunis', Algeria: 'Africa/Algiers',
+    Morocco: 'Africa/Casablanca', Libya: 'Africa/Tripoli', Sudan: 'Africa/Khartoum',
+    'United Kingdom': 'Europe/London', France: 'Europe/Paris', Turkey: 'Europe/Istanbul'
+};
+for (const config of Object.values(window.ZadPrayerCities)) {
+    config.timeZone = config.city === 'New York' ? 'America/New_York' : prayerCountryZones[config.country];
+}
 Object.entries({"Cairo":"القاهرة (مصر)","Alexandria":"الإسكندرية (مصر)","Giza":"الجيزة (مصر)","Riyadh":"الرياض (السعودية)","Makkah":"مكة المكرمة (السعودية)","Madinah":"المدينة المنورة (السعودية)","Dubai":"دبي (الإمارات)","Abu Dhabi":"أبو ظبي (الإمارات)","Kuwait":"الكويت","Doha":"الدوحة (قطر)","Amman":"عمان (الأردن)","Beirut":"بيروت (لبنان)","Baghdad":"بغداد (العراق)","Damascus":"دمشق (سوريا)","Jerusalem":"القدس الشريف (فلسطين)","Muscat":"مسقط (عمان)","Manama":"المنامة (البحرين)","Tunis":"تونس","Algiers":"الجزائر","Rabat":"الرباط (المغرب)","Tripoli":"طرابلس (ليبيا)","Khartoum":"الخرطوم (السودان)","London":"لندن (بريطانيا)","Paris":"باريس (فرنسا)","New York":"نيويورك (أمريكا)","Istanbul":"إسطنبول (تركيا)"}).forEach(([key, label]) => { if (window.ZadPrayerCities[key]) window.ZadPrayerCities[key].label = label; });

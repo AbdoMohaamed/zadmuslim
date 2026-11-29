@@ -22,6 +22,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="assets/js/firebase-config.js"></script>
     <script src="assets/js/media-data.js"></script>
+    <script src="assets/js/quiz-data.js?v=3"></script>
 
     <!-- ضبط المظهر فورياً قبل المعالجة البصرية لمنع أي وميض نهائياً (Zero FOUC Theme Init) -->
     <script>
@@ -211,6 +212,16 @@
         }
 
         /* Navigation Tabs Bar */
+        #tab-quiz form {
+            display: grid;
+            gap: .6rem;
+            max-width: 42rem;
+            margin-block: 1rem 2rem;
+        }
+        #tab-quiz form button {
+            justify-self: start;
+        }
+
         .admin-tabs-bar {
             background: rgba(13, 30, 49, 0.95);
             border-bottom: 1px solid rgba(212, 175, 55, 0.15);
@@ -1279,6 +1290,10 @@
             <i class="fa-solid fa-film text-gold"></i>
             <span>مقتطفات</span>
         </button>
+        <button type="button" class="admin-tab-btn" data-tab="tab-quiz">
+            <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
+            <span>الأسئلة</span>
+        </button>
         <button type="button" class="admin-tab-btn" data-tab="tab-reports">
             <i class="fa-solid fa-flag text-gold"></i>
             <span>بلاغات وتصويبات المحتوى</span>
@@ -2007,6 +2022,45 @@
             </div>
         </div>
 
+        <div id="tab-quiz" class="tab-content">
+            <section class="admin-card">
+                <h2>سؤال الصفحة الرئيسية</h2>
+                <form id="quiz-home-form">
+                    <label for="quiz-home-choice">السؤال المعروض</label>
+                    <select class="form-input" id="quiz-home-choice" disabled>
+                        <option value="">التدوير اليومي التلقائي</option>
+                    </select>
+                    <button class="btn solid" type="submit" disabled>حفظ اختيار الرئيسية</button>
+                </form>
+            </section>
+            <section class="admin-card">
+                <h2>إضافة سؤال</h2>
+                <form id="quiz-add-form">
+                    <label for="quiz-new-question">السؤال</label>
+                    <input class="form-input" id="quiz-new-question" name="question" maxlength="300" required>
+                    <label for="quiz-option-1">الاختيار الأول</label>
+                    <input class="form-input" id="quiz-option-1" name="options" maxlength="160" required>
+                    <label for="quiz-option-2">الاختيار الثاني</label>
+                    <input class="form-input" id="quiz-option-2" name="options" maxlength="160" required>
+                    <label for="quiz-option-3">الاختيار الثالث</label>
+                    <input class="form-input" id="quiz-option-3" name="options" maxlength="160" required>
+                    <label for="quiz-option-4">الاختيار الرابع</label>
+                    <input class="form-input" id="quiz-option-4" name="options" maxlength="160" required>
+                    <label for="quiz-correct-option">الإجابة الصحيحة</label>
+                    <select class="form-input" id="quiz-correct-option" name="correctIndex" required>
+                        <option value="">اختر الإجابة</option>
+                        <option value="0">الاختيار الأول</option>
+                        <option value="1">الاختيار الثاني</option>
+                        <option value="2">الاختيار الثالث</option>
+                        <option value="3">الاختيار الرابع</option>
+                    </select>
+                    <label for="quiz-explanation">شرح الإجابة</label>
+                    <textarea class="form-input" id="quiz-explanation" name="explanation" maxlength="600" required></textarea>
+                    <button class="btn solid" type="submit" disabled>إضافة لبنك الأسئلة</button>
+                </form>
+            </section>
+            <p id="quiz-admin-status" role="status"></p>
+        </div>
     </main>
 
     <!-- Video Preview Modal for Admin -->
@@ -2125,8 +2179,79 @@
                     updateAdminMediaStats();
                 } else if (targetTabId === "tab-reports") {
                     renderAdminReports();
+                } else if (targetTabId === "tab-quiz" && db) {
+                    loadAdminQuiz();
                 }
             });
+        });
+
+        const quizForm = document.getElementById('quiz-add-form');
+        const quizHomeForm = document.getElementById('quiz-home-form');
+        const quizChoice = document.getElementById('quiz-home-choice');
+        const quizStatus = document.getElementById('quiz-admin-status');
+        const quizAdd = quizForm.querySelector('button');
+        const quizPublish = quizHomeForm.querySelector('button');
+
+        async function loadAdminQuiz() {
+            quizChoice.disabled = quizPublish.disabled = quizAdd.disabled = true;
+            quizStatus.textContent = 'جاري تحميل الأسئلة…';
+            try {
+                const [questions, featured] = await Promise.all([
+                    db.ref('quiz_questions').once('value'),
+                    db.ref('quiz_home_question').once('value')
+                ]);
+                quizChoice.replaceChildren(new Option('التدوير اليومي التلقائي', ''));
+                questions.forEach(entry => quizChoice.add(new Option(entry.val().question, entry.key)));
+                for (const item of ISLAMIC_QUIZ_QUESTIONS) quizChoice.add(new Option(item.question, item.id));
+                quizChoice.value = featured.val() || '';
+                if (quizChoice.selectedIndex < 0) quizChoice.selectedIndex = 0;
+                quizChoice.disabled = quizPublish.disabled = quizAdd.disabled = false;
+                quizStatus.textContent = '';
+            } catch {
+                quizStatus.textContent = 'تعذّر تحميل الأسئلة. افتح التبويب مرة أخرى للمحاولة.';
+            }
+        }
+
+        quizForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (!db || quizAdd.disabled) return;
+            const fields = new FormData(quizForm);
+            const question = fields.get('question').trim();
+            const options = fields.getAll('options').map(value => value.trim());
+            const correctIndex = Number(fields.get('correctIndex'));
+            const explanation = fields.get('explanation').trim();
+            if (!question || !explanation || new Set(options.filter(Boolean)).size !== 4 || fields.get('correctIndex') === '') {
+                quizStatus.textContent = 'اكتب السؤال وشرح الإجابة، وأضف أربعة اختيارات مختلفة وحدّد الإجابة الصحيحة.';
+                return;
+            }
+            quizAdd.disabled = true;
+            try {
+                const bank = db.ref('quiz_questions');
+                const id = 'custom_' + bank.push().key;
+                await bank.child(id).set({ question, options, correctIndex, explanation });
+                quizChoice.add(new Option(question, id));
+                quizForm.reset();
+                quizStatus.textContent = 'تمت إضافة السؤال. يمكنك اختياره للصفحة الرئيسية.';
+            } catch {
+                quizStatus.textContent = 'تعذّر حفظ السؤال. حاول مرة أخرى.';
+            } finally {
+                quizAdd.disabled = false;
+            }
+        });
+
+        quizHomeForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (!db || quizPublish.disabled) return;
+            const id = quizChoice.value;
+            quizChoice.disabled = quizPublish.disabled = true;
+            try {
+                await db.ref('quiz_home_question').set(id || null);
+                quizStatus.textContent = id ? 'تم نشر السؤال على الصفحة الرئيسية.' : 'تم تشغيل التدوير اليومي التلقائي.';
+            } catch {
+                quizStatus.textContent = 'تعذّر حفظ اختيار الرئيسية. حاول مرة أخرى.';
+            } finally {
+                quizChoice.disabled = quizPublish.disabled = false;
+            }
         });
 
         // Clock in mockup

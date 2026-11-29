@@ -5,8 +5,8 @@ const vm = require('node:vm');
 
 const script = fs.readFileSync('assets/js/smart-tasbih.js', 'utf8');
 
-function openTasbih(storage) {
-    const window = {};
+function openTasbih(storage, AudioContext) {
+    const window = { AudioContext };
     const counter = { animate() {} };
     const target = {};
     const document = {
@@ -22,6 +22,20 @@ function openTasbih(storage) {
     vm.runInNewContext(script, { window, document, localStorage, setTimeout: callback => callback() });
     return { tasbih: window.SmartTasbih, counter, target };
 }
+
+test('an open tasbih immediately follows the sound preference without stopping the count', () => {
+    let audioContexts = 0;
+    const storage = new Map([['zad_tasbih_sound_enabled', 'false'], ['zad_tasbih_haptic_enabled', 'false']]);
+    const { tasbih, counter } = openTasbih(storage, class { constructor() { audioContexts++; } });
+    tasbih.tapBead();
+    assert.equal(audioContexts, 0);
+    storage.set('zad_tasbih_sound_enabled', 'true');
+    tasbih.tapBead();
+    assert.equal(audioContexts, 1);
+    storage.set('zad_tasbih_sound_enabled', 'false');
+    tasbih.tapBead();
+    assert.equal(counter.textContent, 3);
+});
 
 test('resumes the selected dhikr and unfinished round after reopening', () => {
     const storage = new Map([

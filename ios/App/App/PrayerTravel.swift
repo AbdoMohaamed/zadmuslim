@@ -30,7 +30,7 @@ final class PrayerTravel: NSObject, CLLocationManagerDelegate {
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) { restore() }
 
     // Keep the exact localized content, sound, attachments and enabled prayers from the foreground scheduler.
-    func remember(minutes: Int) async throws {
+    func remember(minutes: Int, prayerMinutes: [String: Int]?) async throws {
         revision += 1
         let version = revision
         let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
@@ -45,6 +45,7 @@ final class PrayerTravel: NSObject, CLLocationManagerDelegate {
         guard revision == version else { return }
         defaults.set(templates, forKey: "travelAlerts")
         defaults.set(minutes, forKey: "travelPreMinutes")
+        if let prayerMinutes { defaults.set(prayerMinutes, forKey: "travelPrayerMinutes") }
     }
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let fix = locations.last, authorized, defaults.bool(forKey: "travelEnabled"),
@@ -67,9 +68,9 @@ final class PrayerTravel: NSObject, CLLocationManagerDelegate {
     private func month(_ date: Date, _ coordinate: CLLocationCoordinate2D, _ calendar: Calendar) async throws -> [[String:Any]] {
         let method = defaults.string(forKey:"travelMethod") ?? ""
         let year = calendar.component(.year,from:date), month = calendar.component(.month,from:date)
-        var url = URLComponents(string:"https://api.aladhan.com/v1/calendar/\(year)/\(month)")!
+        var url = URLComponents(string:"https://zadmuslim-zeta.vercel.app/api/prayer-calendar")!
         var values = ["latitude":String(coordinate.latitude),"longitude":String(coordinate.longitude),
-                      "school":defaults.string(forKey:"travelSchool") ?? "0","iso8601":"true"]
+                      "school":defaults.string(forKey:"travelSchool") ?? "0","year":String(year),"month":String(month)]
         if !method.isEmpty { values["method"] = method }
         url.queryItems = values.map { URLQueryItem(name:$0.key,value:$0.value) }
         let (data,response) = try await URLSession.shared.data(from:url.url!)
@@ -101,7 +102,10 @@ final class PrayerTravel: NSObject, CLLocationManagerDelegate {
                 let prayer = (base % 1000)/100-1, names = ["Fajr","Dhuhr","Asr","Maghrib","Isha"]
                 guard names.indices.contains(prayer), let raw = times[names[prayer]], let at = format.date(from:raw),
                       let content = try NSKeyedUnarchiver.unarchivedObject(ofClass:UNNotificationContent.self,from:data) else { throw URLError(.cannotParseResponse) }
-                let when = at.addingTimeInterval(base >= 1000 ? -Double(defaults.integer(forKey:"travelPreMinutes"))*60 : 0)
+                let key = names[prayer].lowercased()
+                let minutes = (defaults.dictionary(forKey:"travelPrayerMinutes")?[key] as? Int) ?? defaults.integer(forKey:"travelPreMinutes")
+                guard base < 1000 || minutes > 0 else { continue }
+                let when = at.addingTimeInterval(base >= 1000 ? -Double(minutes)*60 : 0)
                 guard when.timeIntervalSince(now)>1 else { continue }
                 var utc = Calendar(identifier:.gregorian); utc.timeZone = TimeZone(secondsFromGMT:0)!
                 let components = utc.dateComponents([.timeZone,.year,.month,.day,.hour,.minute,.second],from:when)
@@ -138,7 +142,9 @@ public class PrayerTravelPlugin: CAPPlugin, CAPBridgedPlugin {
     }
     @objc func remember(_ call: CAPPluginCall) {
         Task { @MainActor in
-            do { try await PrayerTravel.shared.remember(minutes:call.getInt("minutes") ?? 5); call.resolve() }
+            let rules = call.getObject("prayerRules")
+            let prayerMinutes = rules?.compactMapValues { ($0 as? [String: Any])?["minutes"] as? Int }
+            do { try await PrayerTravel.shared.remember(minutes:call.getInt("minutes") ?? 5, prayerMinutes:prayerMinutes); call.resolve() }
             catch { call.reject(error.localizedDescription) }
         }
     }

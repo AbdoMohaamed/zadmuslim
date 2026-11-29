@@ -39,18 +39,23 @@ public class PrayerRenewalReceiver extends BroadcastReceiver {
     static synchronized void replaceDays(Context c, SharedPreferences prefs, JSONArray days, JSONObject clockTimes) throws JSONException {
         JSONArray alarms = new JSONArray();
         JSONObject enabled=new JSONObject(prefs.getString("enabled_prayers_json","{}"));
+        JSONObject rules=new JSONObject(prefs.getString("prayer_rules_json","{}"));
         String[] names={"صلاة الفجر","صلاة الظهر","صلاة العصر","صلاة المغرب","صلاة العشاء"};
-        int minutes=prefs.getInt("pre_alert_interval",5);
         for(int d=0;d<days.length();d++) for(int i=0;i<5;i++) {
             String key=LocalPrayerCalculator.KEYS[i].toLowerCase(Locale.US);
-            if(!enabled.optBoolean(key,true))continue;
+            JSONObject rule=rules.optJSONObject(key);
+            if(rule==null && !enabled.optBoolean(key,true))continue;
+            int minutes=rule==null ? prefs.getInt("pre_alert_interval",5) : rule.optInt("minutes",0);
+            String mode=rule==null ? "adhan" : rule.optString("mode","off");
             long at=days.getJSONObject(d).getJSONObject("timings").getLong(LocalPrayerCalculator.KEYS[i]);
             for(boolean pre:new boolean[]{true,false}) {
-                if(!prefs.getBoolean(pre?"pre_alert_enabled":"adhan_enabled",false))continue;
+                if(rule==null ? !prefs.getBoolean(pre?"pre_alert_enabled":"adhan_enabled",false) :
+                    (pre ? minutes<=0 : "off".equals(mode)))continue;
                 long trigger=at-(pre?minutes*60000L:0);
                 if(trigger<=System.currentTimeMillis()+1000)continue;
                 alarms.put(new JSONObject().put("at",trigger).put("prayerKey",key).put("prayerName",names[i]).put("isPreAlert",pre)
-                .put("muazzin",prefs.getString("selected_muazzin","qatami")).put("preAlertInterval",minutes).put("showImages",prefs.getBoolean("show_prayer_images",true)));
+                .put("muazzin",prefs.getString("selected_muazzin","qatami")).put("preAlertInterval",minutes)
+                .put("silent",!pre && "silent".equals(mode)).put("showImages",prefs.getBoolean("show_prayer_images",true)));
             }
         }
         // Compute a full replacement before touching working alarms.

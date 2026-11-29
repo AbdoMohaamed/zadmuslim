@@ -51,7 +51,7 @@
     
     <!-- تنسيقات الموقع المتطابقة مع النموذج المرجعي -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
-    <link rel="stylesheet" href="assets/css/style.css?v=112">
+    <link rel="stylesheet" href="assets/css/style.css?v=118">
     
     <!-- نظام المظهر الموحد لمنع الوميض ومزامنة المظهر -->
     <script src="assets/js/theme-controller.js"></script>
@@ -201,6 +201,12 @@
                         </div>
                     </div>
                     <span class="service-action-link">فتح مواقيت الصلاة ←</span>
+                </a>
+                <a class="service-card" href="#qibla-section">
+                    <div class="service-card-top">
+                        <div class="service-icon-box"><i class="fa-solid fa-compass" aria-hidden="true"></i></div>
+                        <div class="service-info"><h3>بوصلة اتجاه القبلة</h3><p>اتجاه القبلة</p></div>
+                    </div>
                 </a>
                 <a class="service-card" href="#prayer-guide-section" onclick="if(window.PrayerGuide) PrayerGuide.openPrayerGuideSection();">
                     <div class="service-card-top">
@@ -925,6 +931,12 @@
             </div>
             <!-- بطاقة التحكم والعد التنازلي لمواقيت الصلاة -->
             <div class="prayer-times-card">
+                <div class="prayer-schedule-status" id="prayer-schedule-status" hidden>
+                    <strong data-prayer-place></strong>
+                    <span data-prayer-status role="status"></span>
+                    <small data-prayer-location hidden></small>
+                    <a href="settings.html#zad-help-section" hidden>إعدادات التنبيهات</a>
+                </div>
                 <div class="prayer-times-meta">
                     <div class="prayer-meta-group">
                         <div class="prayer-location-selector">
@@ -972,11 +984,6 @@
                             <button type="button" class="btn btn-outline btn-sm btn-gps-location" id="btn-gps-location" title="تحديد مواقيت الصلاة بدقة لموقعك الحالي حول العالم">
                                 <i class="fa-solid fa-location-crosshairs text-gold"></i>
                                 <span>موقعي (GPS)</span>
-                            </button>
-
-                            <button type="button" class="btn btn-outline btn-sm btn-open-qibla" id="btn-open-qibla" title="تحديد اتجاه القبلة نحو الكعبة المشرفة">
-                                <i class="fa-solid fa-compass text-gold"></i>
-                                <span>اتجاه القبلة</span>
                             </button>
 
                             <button type="button" class="btn btn-outline btn-sm btn-toggle-adhan" id="btn-toggle-adhan" title="تشغيل أو كتم صوت الأذان عند مواقيت الصلاة">
@@ -2888,27 +2895,26 @@
             </div>
         </div>
         <!-- ==========================================
-        نافذة بوصلة القبلة التفاعلية (Qibla Compass Modal)
+        نافذة بوصلة القبلة التفاعلية (Qibla service)
         ========================================== -->
-        <div class="modal-overlay" id="qibla-modal">
-            <div class="modal-card modal-card-qibla">
-                <div class="modal-header-row">
-                    <h3 class="modal-title"><i class="fa-solid fa-compass text-gold"></i> بوصلة اتجاه القبلة الشريفة</h3>
-                    <button class="modal-close-btn" id="btn-close-qibla-modal" aria-label="إغلاق">&times;</button>
-                </div>
+        <section id="qibla-section" class="service-view-section container" aria-label="بوصلة اتجاه القبلة">
+            <div class="modal-card-qibla qibla-service-card" id="qibla-modal">
                 <div class="qibla-modal-body">
-                    <div class="qibla-city-status">
-                        <div class="qibla-city-info">
-                            <span>المدينة: <strong id="qibla-city-name">لم يُحدد بعد</strong></span>
-                            <span class="qibla-angle-badge">زاوية الكعبة: <strong id="qibla-angle-value">—</strong></span>
-                        </div>
-                        <button type="button" class="btn btn-gold btn-sm btn-qibla-gps" id="btn-qibla-gps" title="تحديد القبلة الدقيقة بموقعي الحالي GPS">
-                            <i class="fa-solid fa-location-crosshairs"></i>
-                            <span>موقعي الحالي</span>
-                        </button>
-                    </div>
-
                     <div class="compass-container">
+                        <div class="qibla-viewfinder" id="qibla-viewfinder" aria-hidden="true">
+                            <div class="qibla-horizon"></div>
+                            <div class="qibla-target"></div>
+                            <div class="qibla-ticks"></div>
+                            <div class="qibla-kaaba-track">
+                                <div class="qibla-kaaba-model">
+                                    <span class="qibla-kaaba-roof"></span>
+                                    <span class="qibla-kaaba-side"></span>
+                                    <span class="qibla-kaaba-front"></span>
+                                </div>
+                            </div>
+                            <div class="qibla-center-mark"></div>
+                            <div class="qibla-alignment-check"><i class="fa-solid fa-check"></i></div>
+                        </div>
                         <div class="compass-dial" id="compass-dial" dir="ltr">
                             <div class="compass-cardinal compass-north">شمال (N)</div>
                             <div class="compass-cardinal compass-east">شرق (E)</div>
@@ -2916,7 +2922,7 @@
                             <div class="compass-cardinal compass-west">غرب (W)</div>
 
                             <!-- مؤشر الكعبة المشرفة -->
-                            <div class="compass-qibla-pointer" id="compass-qibla-pointer">
+                            <div class="compass-qibla-pointer" id="compass-qibla-pointer" hidden>
                                 <div class="kaaba-icon-wrapper" title="اتجاه الكعبة المشرفة">
                                     <i class="fa-solid fa-kaaba"></i>
                                     <span>القبلة</span>
@@ -2930,22 +2936,43 @@
                                 <div class="needle-center-pin"></div>
                             </div>
                         </div>
+                        <div class="qibla-dial-center">
+                            <span>زاوية القبلة</span>
+                            <strong id="qibla-dial-angle">—</strong>
+                            <span id="qibla-cardinal-direction"></span>
+                        </div>
                     </div>
 
-                    <div class="compass-sensor-status" id="compass-sensor-status">
+                    <div class="qibla-details">
+                    <h2 class="qibla-details-title">اتجاه القبلة</h2>
+                    <p class="qibla-desktop-note">على الكمبيوتر، استخدم زاوية القبلة من الشمال لمعرفة الاتجاه.</p>
+                    <p class="qibla-guidance" id="qibla-guidance" hidden></p>
+                    <div class="compass-sensor-status" id="compass-sensor-status" role="status">
                         <i class="fa-solid fa-mobile-screen"></i>
                         <span id="compass-sensor-text">قم بتوجيه أعلى الهاتف باتجاه علامة الكعبة الذهبية</span>
                     </div>
 
                     <div class="compass-actions">
-                        <button type="button" class="btn btn-outline btn-sm" id="btn-calibrate-compass">
+                        <button type="button" class="btn btn-gold" id="btn-calibrate-compass">
                             <i class="fa-solid fa-location-crosshairs"></i>
-                            <span>تفعيل حساس الحركة</span>
+                            <span>شغّل التوجيه</span>
                         </button>
+                    </div>
+                    <div class="qibla-city-status">
+                        <div class="qibla-city-info">
+                            <span>المدينة: <strong id="qibla-city-name">لم يُحدد بعد</strong></span>
+                            <span class="qibla-angle-badge">زاوية الكعبة: <strong id="qibla-angle-value">—</strong></span>
+                        </div>
+                        <button type="button" class="btn btn-gold btn-sm btn-qibla-gps" id="btn-qibla-gps" title="تحديد القبلة الدقيقة بموقعي الحالي GPS">
+                            <i class="fa-solid fa-location-crosshairs"></i>
+                            <span>موقعي الحالي</span>
+                        </button>
+                    </div>
+                    <p class="qibla-location-quality" id="qibla-location-quality" hidden></p>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
         <!-- ==========================================
         نافذة أدعية الصائم والإفطار (Fasting Dua Modal)
         ========================================== -->
@@ -3727,11 +3754,11 @@
         <script src="assets/js/media-data.js?v=2"></script>
         <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="assets/js/firebase-config.js"></script>
-        <script src="assets/js/native-adhan-service.js?v=18"></script>
+        <script src="assets/js/native-adhan-service.js?v=21"></script>
         <script src="assets/js/onesignal-service.js?v=4"></script>
         <script src="assets/js/location-service.js?v=1"></script>
     <script src="assets/js/prayer-cities.js?v=1"></script>
-    <script src="assets/js/app.js?v=37"></script>
+    <script src="assets/js/app.js?v=44"></script>
         <script src="assets/js/quran.js?v=31"></script>
         <script src="assets/js/offline-audio-catalog.js?v=2"></script>
     <script src="assets/js/offline-audio.js?v=4"></script>
@@ -3745,7 +3772,7 @@
         <script src="assets/js/nearby-mosques.js?v=13"></script>
         <script src="assets/js/wall-of-duas.js?v=2"></script>
         <script src="assets/js/prayer-guide.js?v=1"></script>
-        <script src="assets/js/app-developer.js?v=5"></script>
+        <script src="assets/js/app-developer.js?v=6"></script>
     <script src="assets/js/ask-zad-knowledge.js?v=4"></script>
         <script src="assets/js/ask-zad.js?v=10"></script>
 
@@ -3972,6 +3999,7 @@
                 'smart-dhikr-panel': 'السبحة',
                 'challenges': 'مسابقات وتحديات',
                 'prayer-times': 'مواقيت الصلاة والقبلة 🕌',
+                'qibla-section': 'بوصلة اتجاه القبلة',
                 'prayer-guide-section': 'دليل الصلاة الشامل • صفة صلاة النبي ﷺ 📖',
                 'nearby-mosques-section': 'أقرب المساجد إليك 📍',
                 'mood-compass-section': 'بوصلة القلوب',
@@ -4027,6 +4055,7 @@
                     sec.classList.remove('active-service-view');
                 });
                 targetSection.classList.add('active-service-view');
+                document.dispatchEvent(new Event('zad:service-view-change'));
                 if (cleanId === 'islamic-media') targetSection.style.animation = 'none';
 
                 const focusHeader = document.getElementById('serviceFocusHeader');
@@ -4129,6 +4158,7 @@
                 }
 
                 document.title = 'دليل الخدمات والأقسام • زاد المسلم';
+                document.dispatchEvent(new Event('zad:service-view-change'));
                 document.dispatchEvent(new Event('zad:services-return'));
                 updateMobileBarActiveState(null);
                 restoreServicesPosition();

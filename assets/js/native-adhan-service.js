@@ -35,7 +35,20 @@ const NativeAdhanService = {
         return translate(option?.textContent?.trim() || window.ZadPrayerCities?.[key]?.label || window.ZadPrayerCities?.[key]?.city || key);
     },
 
+    widgetTimings(timings) {
+        const instants = Object.fromEntries(Object.entries(window.zadPrayerInstants || {})
+            .filter(([, value]) => typeof value === 'string' && Number.isFinite(Date.parse(value)))
+            .map(([key, value]) => [key, Date.parse(value)]));
+        const tomorrow = window.zadTomorrowPrayer?.Fajr;
+        if (typeof tomorrow === 'string' && Number.isFinite(Date.parse(tomorrow))) {
+            instants.TomorrowFajr = Date.parse(tomorrow);
+            return { ...timings, instants, tomorrowFajrTime: tomorrow.slice(11, 16) };
+        }
+        return Object.keys(instants).length ? { ...timings, instants } : timings;
+    },
+
     async init() {
+        this.initPrayerOverrides();
         // التحقق مما إذا كان التطبيق يعمل كـ Native App (Capacitor)
         if (typeof window !== "undefined" && window.Capacitor && window.Capacitor.isNativePlatform()) {
             this.isNative = true;
@@ -117,6 +130,7 @@ const NativeAdhanService = {
 
             // قنوات الأذان وقنوات التنبيه المسبق بصوت ناطق
             const channels = [
+                { id: "prayer_silent", name: "إشعار صلاة صامت", sound: null, importance: 2, vibration: false },
                 { id: "prayer_pre_alert", name: "تنبيه اقتراب موعد الصلاة", sound: "pre_prayer", importance: 4 },
                 { id: "prayer_pre_fajr", name: "تنبيه اقتراب صلاة الفجر", sound: "pre_fajr", importance: 4 },
                 { id: "prayer_pre_dhuhr", name: "تنبيه اقتراب صلاة الظهر", sound: "pre_dhuhr", importance: 4 },
@@ -146,7 +160,7 @@ const NativeAdhanService = {
                         sound: ch.sound,
                         importance: ch.importance, // 5 = MAX (Heads-up notification + Full Sound), 4 = HIGH
                         visibility: 1, // إشعار مرئي على شاشة القفل
-                        vibration: true,
+                        vibration: ch.vibration ?? true,
                         lights: true,
                         lightColor: "#d4af37"
                     });
@@ -222,6 +236,7 @@ const NativeAdhanService = {
      * جدولة مواقيت الصلوات الخمس والتنبيه المسبق بـ 5 دقائق في نظام الهاتف الأصلي (AlarmManager / iOS Notifications)
      */
     async cancelPrayerAlarms() {
+        this.scheduleRevision = (this.scheduleRevision || 0) + 1;
         const plugins = window.Capacitor?.Plugins;
         try { await plugins?.AdhanNative?.cancelAllAlarms(); } catch {}
         try {
@@ -240,20 +255,27 @@ const NativeAdhanService = {
             const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
             const month = date.getFullYear() + '/' + (date.getMonth() + 1);
             if (!months.has(month)) {
-                const url = source.replace('/timingsByCity?', '/calendarByCity/' + month + '?').replace('/timings?', '/calendar/' + month + '?') + '&iso8601=true';
-                const key = 'zad_alarm_calendar_v2:' + url;
-                let entries;
-                try { entries = JSON.parse(localStorage.getItem(key) || 'null'); } catch {}
-                if (!Array.isArray(entries)) {
+                const url = window.zadPrayerCalendarUrl(source, date);
+                const key = 'zad_alarm_calendar_v3:' + url;
+                let saved;
+                try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch {}
+                const latest = window.zadLatestPrayerCalendar;
+                const hasNewCalendar = latest?.url === url && latest.fetchedAt > (saved?.fetchedAt || 0);
+                let entries = hasNewCalendar ? latest.data : saved?.entries;
+                if (hasNewCalendar) {
+                    localStorage.setItem(key, JSON.stringify({ entries, fetchedAt: latest.fetchedAt }));
+                } else if (!Array.isArray(entries) || Date.now() - saved.fetchedAt >= 15 * 60 * 1000) {
                     try {
-                        const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
+                        const response = await (window.zadFetchPrayerCalendar || fetch)(url, { signal: AbortSignal.timeout(12000) });
                         if (!response.ok) throw new Error('Calendar unavailable');
                         const result = await response.json();
-                        entries = result.code === 200 && Array.isArray(result.data) ? result.data : [];
-                        if (entries.length) localStorage.setItem(key, JSON.stringify(entries));
-                    } catch { entries = []; }
+                        if (result.code === 200 && Array.isArray(result.data) && result.data.length) {
+                            entries = result.data;
+                            localStorage.setItem(key, JSON.stringify({ entries, fetchedAt: response.calendarSavedAt ?? Date.now() }));
+                        }
+                    } catch { /* Retain the saved calendar during an outage. */ }
                 }
-                months.set(month, entries);
+                months.set(month, entries || []);
             }
             const entry = months.get(month).find(e => Number(e.date?.gregorian?.day) === date.getDate());
             const expected = date.getFullYear() + '-' + String(date.getMonth()+1).padStart(2,'0') + '-' + String(date.getDate()).padStart(2,'0') + 'T';
@@ -308,17 +330,62 @@ const NativeAdhanService = {
         return {id:89990,title:'جدّد مواقيت الصلاة',body:'افتح التطبيق لتجديد تنبيهات الصلاة قبل انتهاء المواعيد المحفوظة.',schedule:{at:new Date(at)},extra:{type:'prayer_schedule_expiry',url:'settings.html'}};
     },
 
+    showPrayerStatus(state, next) {
+        const status = document.getElementById('prayer-schedule-status');
+        if (!status) return;
+        const language = window.ZadI18n?.language || 'ar';
+        const t = value => window.ZadI18n?.t(value) || value;
+        const gps = localStorage.getItem('selected_prayer_city') === 'gps';
+        const mode = gps ? (localStorage.getItem('zad_travel_updates') === '1' ? 'تحديث السفر مفعّل' : 'الموقع الحالي') : 'مدينة ثابتة';
+        status.hidden = false;
+        status.querySelector('[data-prayer-place]').textContent = this.widgetCityName() + ' · ' + t(mode);
+        const details = status.querySelector('[data-prayer-status]');
+        details.textContent = t(state);
+        if (next) {
+            const clock = new Intl.DateTimeFormat(language, {
+                day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
+                timeZone: window.zadPrayerCalendarZone || undefined
+            }).format(next.schedule.at);
+            details.textContent += ' · ' + t(next.extra.prayerName) + ' · ' + clock;
+        }
+        const fix = gps ? window.ZadLocation?.saved?.() : null;
+        const location = status.querySelector('[data-prayer-location]');
+        location.hidden = !Number.isFinite(fix?.timestamp);
+        if (!location.hidden) location.textContent = t('آخر قراءة للموقع') + ' · ' +
+            new Intl.DateTimeFormat(language, {dateStyle:'short', timeStyle:'short'}).format(fix.timestamp);
+        status.querySelector('a').hidden = !['الإشعارات غير مسموح بها','اسمح بالتنبيهات الدقيقة','تعذّرت جدولة التنبيهات'].includes(state);
+    },
+
     async schedulePrayers(prayersTimings) {
+        const tracking = document.getElementById('prayer-schedule-status') && window.Capacitor?.isNativePlatform?.();
+        if (tracking) this.showPrayerStatus('جاري تحديث التنبيهات…');
+        const pending = this.schedulePrayerRequests(prayersTimings);
+        const revision = this.scheduleRevision;
+        const result = await pending;
+        if (tracking && revision === this.scheduleRevision && window.zadPrayerVerified) {
+            const next = result?.nextPrayerAlert;
+            const state = next ? (next.extra.type === 'pre_prayer_alert' ? 'التذكير القادم مجدول' :
+                next.extra.silent ? 'الإشعار الصامت القادم مجدول' : 'الأذان القادم مجدول') :
+                result?.statusLabel || (result?.success ? 'تنبيهات الصلاة متوقفة' : 'تعذّرت جدولة التنبيهات');
+            this.showPrayerStatus(state, next);
+        }
+        return result;
+    },
+
+    async schedulePrayerRequests(prayersTimings) {
         const revision = this.scheduleRevision = (this.scheduleRevision || 0) + 1;
         if (!window.zadPrayerVerified) {
             try {
                 const saved = JSON.parse(localStorage.getItem('zad_alarm_days') || 'null');
                 const signature = JSON.stringify([localStorage.getItem('selected_prayer_city'),localStorage.getItem('zad_prayer_method')||'',localStorage.getItem('zad_prayer_school')||'0',localStorage.getItem('gps_prayer_coords'),Intl.DateTimeFormat().resolvedOptions().timeZone,new Date().getTimezoneOffset()]);
                 const today = new Date().toLocaleDateString('en-CA');
-                const entry = saved?.signature === signature && saved.days.find(d => d.date === today);
+                const cityDay = window.zadPrayerCalendarDate?.(new Date(), saved?.cityZone);
+                const entry = saved?.signature === signature && saved.days.find(d => d.date === (cityDay?.toLocaleDateString('en-CA') || today));
                 if (entry) {
                     prayersTimings = Object.fromEntries(Object.entries(entry.timings).map(([k,v])=>[k,v.includes('T') ? v.slice(11,16) : v]));
                     window.zadPrayerApiSource = saved.source;
+                    window.zadPrayerCalendarZone = saved.cityZone;
+                    window.zadPrayerInstants = entry.timings;
                     window.zadPrayerVerified = true;
                     localStorage.setItem('zad_prayer_verified',JSON.stringify({date:today,city:localStorage.getItem('selected_prayer_city'),method:localStorage.getItem('zad_prayer_method')||'',school:localStorage.getItem('zad_prayer_school')||'0',offset:new Date().getTimezoneOffset(),zone:Intl.DateTimeFormat().resolvedOptions().timeZone}));
                 }
@@ -355,22 +422,25 @@ const NativeAdhanService = {
             if (!LocalNotifications) return;
 
             // التأكد من الصلاحيات والقنوات أولاً
-            if (!await this.requestPermissions()) return { success: false, message: 'إذن الإشعارات غير متاح؛ فعّله من إعدادات الهاتف.' };
+            if (!await this.requestPermissions()) return { success: false, statusLabel:"الإشعارات غير مسموح بها", message: 'إذن الإشعارات غير متاح؛ فعّله من إعدادات الهاتف.' };
             await this.createNotificationChannels();
             await this.registerPrayerActions();
 
             const selectedMuazzin = this.getSelectedMuazzin();
             const enabledPrayers = this.getEnabledPrayers();
+            const prayerRules = this.getPrayerRules();
             const now = new Date();
+            const today = window.zadPrayerCalendarDate?.(now, window.zadPrayerCalendarZone) || now;
 
             const settingsSnapshot = localStorage.getItem('smart_notify_settings');
-            const futureDays = await this.futurePrayerDays(now);
+            const futureDays = await this.futurePrayerDays(today);
             if (revision !== this.scheduleRevision || settingsSnapshot !== localStorage.getItem('smart_notify_settings')) return {success:false};
             if (!window.zadPrayerVerified || JSON.stringify(verified) !== localStorage.getItem('zad_prayer_verified')) return {success:false};
             localStorage.setItem('zad_alarm_days',JSON.stringify({
                 signature:JSON.stringify([localStorage.getItem('selected_prayer_city'),localStorage.getItem('zad_prayer_method')||'',localStorage.getItem('zad_prayer_school')||'0',localStorage.getItem('gps_prayer_coords'),Intl.DateTimeFormat().resolvedOptions().timeZone,new Date().getTimezoneOffset()]),
                 source:window.zadPrayerApiSource,
-                days:[{date:now.toLocaleDateString('en-CA'),timings:prayersTimings},...futureDays.map(d=>({date:d.date.toLocaleDateString('en-CA'),timings:d.timings}))]
+                cityZone:window.zadPrayerCalendarZone,
+                days:[{date:today.toLocaleDateString('en-CA'),timings:window.zadPrayerInstants || prayersTimings},...futureDays.map(d=>({date:d.date.toLocaleDateString('en-CA'),timings:d.timings}))]
             }));
             const prayersList = [
                 { idBase: 100, name: "صلاة الفجر", key: "fajr", time: prayersTimings.Fajr },
@@ -378,19 +448,19 @@ const NativeAdhanService = {
                 { idBase: 300, name: "صلاة العصر", key: "asr", time: prayersTimings.Asr },
                 { idBase: 400, name: "صلاة المغرب", key: "maghrib", time: prayersTimings.Maghrib },
                 { idBase: 500, name: "صلاة العشاء", key: "isha", time: prayersTimings.Isha }
-            ].filter(p => enabledPrayers[p.key] !== false);
+            ];
 
             const notificationsToSchedule = [];
 
             const notifySettings = this.getNotificationSettings();
 
-            const preInterval = parseInt(notifySettings.prePrayerInterval, 10) || 5;
 
             // Dated daily timings; iOS requests are capped below before submission.
             for (let dayOffset = 0; dayOffset < 14; dayOffset++) {
-                const targetDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset);
+                const targetDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() + dayOffset);
 
                 for (const p of prayersList) {
+                    const { mode, minutes: preInterval } = prayerRules[p.key];
                     const future = futureDays.find(d => d.date.toDateString() === targetDay.toDateString());
                     if (dayOffset > 0 && !future) continue;
                     if (!p.time) continue;
@@ -398,10 +468,12 @@ const NativeAdhanService = {
                     const [h, m] = clean.split(":").map(Number);
 
                     const timingKey = p.key[0].toUpperCase() + p.key.slice(1);
-                    const prayerMoment = dayOffset > 0 ? new Date(future.timings[timingKey]) : new Date(targetDay.getFullYear(), targetDay.getMonth(), targetDay.getDate(), h, m, 0);
+                    const stamp = dayOffset > 0 ? future.timings[timingKey] : window.zadPrayerInstants?.[timingKey];
+                    const prayerMoment = Number.isFinite(Date.parse(stamp)) ? new Date(stamp) :
+                        new Date(targetDay.getFullYear(), targetDay.getMonth(), targetDay.getDate(), h, m, 0);
 
                     // 1. تنبيه اقتراب موعد الصلاة قبل دقائق مخصصة (Pre-prayer reminder بصوت ناطق)
-                    if (notifySettings.prePrayer !== false) {
+                    if (preInterval > 0) {
                         const preAlertMoment = new Date(prayerMoment.getTime() - (preInterval * 60 * 1000));
                         if (preAlertMoment.getTime() > now.getTime() + 1000) {
                             const preNotifId = p.idBase + 1000 + (dayOffset * 2000);
@@ -423,6 +495,7 @@ const NativeAdhanService = {
                                 extra: {
                                     prayerKey: p.key,
                                     prayerName: p.name,
+                                    preAlertInterval: preInterval,
                                     type: "pre_prayer_alert"
                                 }
                             });
@@ -430,7 +503,7 @@ const NativeAdhanService = {
                     }
 
                     // 2. إشعار دخول وقت الصلاة والأذان التام (Main Adhan Notification)
-                    if (notifySettings.adhan !== false && prayerMoment.getTime() > now.getTime() + 1000) {
+                    if (mode !== 'off' && prayerMoment.getTime() > now.getTime() + 1000) {
                         const notifId = p.idBase + (dayOffset * 2000);
                         const channelId = `adhan_${selectedMuazzin}`;
                         const soundName = this.prayerSound(`adhan_${selectedMuazzin}`);
@@ -444,8 +517,8 @@ const NativeAdhanService = {
                                 at: prayerMoment,
                                 allowWhileIdle: true // يعمل حتى في وضع توفير الطاقة وقفل الشاشة العميق (Doze Mode)
                             },
-                            sound: soundName,
-                            channelId: channelId,
+                            sound: mode === 'silent' ? null : soundName,
+                            channelId: mode === 'silent' ? 'prayer_silent' : channelId,
                             smallIcon: "res://ic_stat_icon",
                             iconColor: "#d4af37",
                             actionTypeId: "OPEN_PRAYER",
@@ -453,6 +526,7 @@ const NativeAdhanService = {
                                 prayerKey: p.key,
                                 prayerName: p.name,
                                 muazzin: selectedMuazzin,
+                                silent: mode === 'silent',
                                 type: "adhan_call"
                             }
                         });
@@ -464,6 +538,7 @@ const NativeAdhanService = {
             // 1. استخدام بلجن الأذان الأصلي لنظام أندرويد (AdhanNative) لتشغيل الأذان الحقيقي وتحديث ويدجت الشاشة
             let hasNativePlugin = false;
             let automaticRenewal = false;
+            let nativeNextAlert;
             if (window.Capacitor?.getPlatform?.() === 'android' && window.Capacitor.Plugins.AdhanNative) {
                 try {
                     let hijriDateStr = "";
@@ -499,14 +574,17 @@ const NativeAdhanService = {
                         const context=JSON.stringify([localStorage.getItem('selected_prayer_city'),localStorage.getItem('zad_prayer_method')||'',localStorage.getItem('zad_prayer_school')||'0',localStorage.getItem('gps_prayer_coords')]);
                         if(saved?.context===context) localCalculation=saved;
                     } catch {}
+                    if (revision !== this.scheduleRevision || !window.zadPrayerVerified ||
+                        JSON.stringify(verified) !== localStorage.getItem('zad_prayer_verified')) return { success: false };
                     const nativeRes = await window.Capacitor.Plugins.AdhanNative.schedulePrayerAlarms({
-                        alarmSchedule: notificationsToSchedule.filter(n => n.id < 70000).map(n => ({at:n.schedule.at.getTime(),prayerKey:n.extra.prayerKey,prayerName:n.extra.prayerName,isPreAlert:n.extra.type==='pre_prayer_alert',muazzin:selectedMuazzin,preAlertInterval:preInterval,showImages:showPrayerImages})),
+                        alarmSchedule: notificationsToSchedule.filter(n => n.id < 70000).map(n => ({at:n.schedule.at.getTime(),prayerKey:n.extra.prayerKey,prayerName:n.extra.prayerName,isPreAlert:n.extra.type==='pre_prayer_alert',muazzin:selectedMuazzin,preAlertInterval:n.extra.preAlertInterval,silent:n.extra.silent===true,showImages:showPrayerImages})),
+                        prayerRules,
                         localCalculation,
-                        timings: prayersTimings,
+                        timings: this.widgetTimings(prayersTimings),
                         muazzin: selectedMuazzin,
-                        preAlert: notifySettings.prePrayer !== false,
-                        preAlertInterval: preInterval,
-                        adhan: notifySettings.adhan !== false,
+                        preAlert: Object.values(prayerRules).some(rule => rule.minutes > 0),
+                        preAlertInterval: notifySettings.prePrayerInterval,
+                        adhan: Object.values(prayerRules).some(rule => rule.mode !== 'off'),
                         enabledPrayers: enabledPrayers,
                         cityName: this.widgetCityName(),
                         prayerImages: showPrayerImages,
@@ -516,6 +594,14 @@ const NativeAdhanService = {
                     if (nativeRes?.success === false) throw new Error('Native scheduling rejected');
                     hasNativePlugin = true;
                     automaticRenewal = nativeRes?.automaticRenewal === true;
+                    const next = nativeRes?.nextPrayerAlert;
+                    if (typeof next?.at === 'number' && next.at > Date.now()) {
+                        nativeNextAlert = {
+                            schedule: { at: new Date(next.at) },
+                            extra: { prayerName: next.prayerName, silent: next.silent,
+                                type: next.isPreAlert ? 'pre_prayer_alert' : 'adhan_call' }
+                        };
+                    }
                     console.log("✅ Native Adhan Android Service: Alarms & Home Widget scheduled successfully:", nativeRes);
                 } catch(nativeErr) {
                     await window.Capacitor.Plugins.AdhanNative.cancelAllAlarms();
@@ -537,6 +623,8 @@ const NativeAdhanService = {
                 if(reminder) notificationsForLocal.push(reminder);
             }
             notificationsForLocal.push(...await this.recurringReminders(notifySettings));
+            if (revision !== this.scheduleRevision || !window.zadPrayerVerified ||
+                JSON.stringify(verified) !== localStorage.getItem('zad_prayer_verified')) return { success: false };
             // Remove legacy iOS native prayer requests; LocalNotifications owns iOS scheduling.
             if (window.Capacitor?.getPlatform?.() === 'ios') await window.Capacitor.Plugins.AdhanNative?.cancelAllAlarms?.();
             const pending = await LocalNotifications.getPending();
@@ -546,21 +634,23 @@ const NativeAdhanService = {
             if (notificationsForLocal.length > 0) {
                 // جدولة الإشعارات الكاملة في نظام التشغيل (يدعم نظام iOS وأندرويد)
                 await LocalNotifications.schedule({ notifications: this.localizedNotifications(notificationsForLocal) });
-                if (window.Capacitor?.getPlatform?.() === 'ios' && window.Capacitor.isPluginAvailable?.('PrayerTravel')) {
-                    await window.Capacitor.Plugins.PrayerTravel.remember({minutes:preInterval});
-                }
                 console.log(`✅ Native Adhan Service: Scheduled ${notificationsForLocal.length} notifications via LocalNotifications directly into OS.`);
+            }
+            if (window.Capacitor?.getPlatform?.() === 'ios' && window.Capacitor.isPluginAvailable?.('PrayerTravel')) {
+                await window.Capacitor.Plugins.PrayerTravel.remember({minutes:notifySettings.prePrayerInterval, prayerRules});
             }
             if (isAndroid && !hasNativePlugin && (notifySettings.adhan !== false || notifySettings.prePrayer !== false)) {
                 return {success:false, remindersScheduled:true, message:'تم حفظ التذكيرات، لكن تعذّر تفعيل تشغيل الأذان الكامل في أندرويد. أعد التفعيل بعد مراجعة الأذونات.'};
             }
             const prayerRequests = notificationsToSchedule.filter(n=>n.id<70000);
             const actualRequests = isAndroid && hasNativePlugin ? prayerRequests : notificationsForLocal.filter(n=>n.id<70000);
-            const needsPrayerAlerts = (notifySettings.adhan !== false || notifySettings.prePrayer !== false) && Object.values(enabledPrayers).some(enabled=>enabled!==false);
+            const needsPrayerAlerts = Object.values(prayerRules).some(rule => rule.mode !== 'off' || rule.minutes > 0);
             if (needsPrayerAlerts && actualRequests.length === 0) return {success:false,remindersScheduled:true,message:'لا توجد مواعيد صلاة قادمة مجدولة. حدّث المواقيت من الرئيسية؛ التذكيرات الأخرى محفوظة.'};
-            if (isAndroid && actualRequests.length && !await this.checkExactAlarmPermission()) return {success:false,prayersScheduled:true,remindersScheduled:true,message:'حُفظت التنبيهات، لكن إذن المنبّهات الدقيقة غير مفعّل. فعّله لضبط توقيت الأذان وتشغيله في الخلفية.'};
+            if (isAndroid && actualRequests.length && !await this.checkExactAlarmPermission()) return {success:false,prayersScheduled:true,remindersScheduled:true,statusLabel:"اسمح بالتنبيهات الدقيقة",message:'حُفظت التنبيهات، لكن إذن المنبّهات الدقيقة غير مفعّل. فعّله لضبط توقيت الأذان وتشغيله في الخلفية.'};
             const until = actualRequests.length ? new Date(Math.max(...actualRequests.map(n=>n.schedule.at.getTime()))).toLocaleDateString('ar-EG') : '';
-            return { success: true, message: automaticRenewal ? 'تم حفظ الأذان وتجديد مواقيته تلقائيًا على أندرويد حسب الموقع المحفوظ، دون إنترنت.' : until ? 'تمت الجدولة في الهاتف؛ الأذان حتى ' + until + '. افتح التطبيق لتجديد المواعيد قبل انتهاء المدة.' : 'تم حفظ التذكيرات المتكررة في الهاتف.' };
+            const nextPrayerAlert = isAndroid ? nativeNextAlert : notificationsForLocal.find(n => n.id < 70000);
+            const statusLabel = needsPrayerAlerts && !nextPrayerAlert ? 'تعذّرت جدولة التنبيهات' : undefined;
+            return { success: true, nextPrayerAlert, statusLabel, message: automaticRenewal ? 'تم حفظ الأذان وتجديد مواقيته تلقائيًا على أندرويد حسب الموقع المحفوظ، دون إنترنت.' : until ? 'تمت الجدولة في الهاتف؛ الأذان حتى ' + until + '. افتح التطبيق لتجديد المواعيد قبل انتهاء المدة.' : 'تم حفظ التذكيرات المتكررة في الهاتف.' };
         } catch (e) {
             console.warn("Failed to schedule native prayer alarms:", e);
             return { success: false, message: 'تعذّرت جدولة التنبيهات في نظام الهاتف.' };
@@ -569,7 +659,7 @@ const NativeAdhanService = {
 
     webPrayerPreferences() {
         const {adhan, prePrayer, prePrayerInterval} = this.getNotificationSettings();
-        return {adhan, prePrayer, prePrayerInterval, enabledPrayers:this.getEnabledPrayers() || {}};
+        return {adhan, prePrayer, prePrayerInterval, enabledPrayers:this.getEnabledPrayers() || {}, prayerRules:this.getPrayerRules()};
     },
 
     syncWebPrayerPreferences() {
@@ -599,9 +689,64 @@ const NativeAdhanService = {
     getEnabledPrayers() {
         try {
             const raw = localStorage.getItem("zad_enabled_prayers");
-            if (raw) return JSON.parse(raw);
+            const value = JSON.parse(raw);
+            if (value && typeof value === 'object' && !Array.isArray(value)) return value;
         } catch(e) {}
         return { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true };
+    },
+
+    getPrayerOverrides() {
+        try { return JSON.parse(localStorage.getItem('zad_prayer_overrides')) || {}; } catch { return {}; }
+    },
+
+    getPrayerRules() {
+        const defaults = this.getNotificationSettings();
+        const enabled = this.getEnabledPrayers();
+        const overrides = this.getPrayerOverrides();
+        return Object.fromEntries(['fajr','dhuhr','asr','maghrib','isha'].map(key => {
+            const { mode, minutes } = overrides[key] || {};
+            return [key, {
+                mode: ['adhan','silent','off'].includes(mode) ? mode : (enabled[key] !== false && defaults.adhan !== false ? 'adhan' : 'off'),
+                minutes: Number.isInteger(minutes) && minutes >= 0 && minutes <= 120 ? minutes :
+                    (enabled[key] !== false && defaults.prePrayer !== false ? defaults.prePrayerInterval : 0)
+            }];
+        }));
+    },
+
+    initPrayerOverrides() {
+        const switches = [...(document.querySelectorAll?.('.prayer-sub-toggle') || [])];
+        const group = switches[0]?.parentElement?.parentElement;
+        if (!group || document.getElementById('zad-prayer-overrides')) return;
+        const panel = document.createElement('details');
+        panel.id = 'zad-prayer-overrides';
+        panel.innerHTML = '<summary>تخصيص تنبيهات كل صلاة</summary>';
+        for (const input of switches) {
+            const key = input.dataset.prayer;
+            const row = document.createElement('fieldset');
+            row.innerHTML = '<legend></legend><label>عند الموعد <select><option value="">استخدم الإعداد العام</option><option value="adhan">أذان</option><option value="silent">إشعار صامت</option><option value="off">إيقاف</option></select></label> <label>قبل الموعد بالدقائق <select><option value="">استخدم الإعداد العام</option><option value="0">إيقاف</option></select></label>';
+            row.querySelector('legend').textContent = input.parentElement.textContent.trim();
+            const [mode, minutes] = row.querySelectorAll('select');
+            for (const value of [5,10,15,20,30,45,60]) minutes.add(new Option(String(value), value));
+            const refresh = () => {
+                const saved = this.getPrayerOverrides()[key];
+                mode.value = saved?.mode ?? '';
+                minutes.value = saved?.minutes ?? '';
+            };
+            refresh();
+            window.addEventListener('pageshow', refresh);
+            window.addEventListener('storage', event => {
+                if (event.key === 'zad_prayer_overrides') refresh();
+            });
+            row.addEventListener('change', () => {
+                const overrides = this.getPrayerOverrides();
+                overrides[key] = { mode: mode.value, minutes: minutes.value === '' ? null : Number(minutes.value) };
+                localStorage.setItem('zad_prayer_overrides', JSON.stringify(overrides));
+                if (window.Capacitor?.isNativePlatform?.()) this.schedulePrayers();
+                else this.syncWebPrayerPreferences();
+            });
+            panel.append(row);
+        }
+        group.after(panel);
     },
 
     setPrayerEnabled(prayerKey, isEnabled) {
@@ -636,7 +781,7 @@ const NativeAdhanService = {
             await this.registerPrayerActions();
 
             const notifySettings = this.getNotificationSettings();
-            if (notifySettings.adhan === false && notifySettings.prePrayer === false) await this.cancelPrayerAlarms();
+            if (!Object.values(this.getPrayerRules()).some(rule => rule.mode !== 'off' || rule.minutes > 0)) await this.cancelPrayerAlarms();
             // إلغاء الإشعارات السابقة من نوع أذكار وصلاة على النبي فقط (IDs 70000 to 89999)
             const pending = await LocalNotifications.getPending();
             if (pending && pending.notifications && pending.notifications.length > 0) {
@@ -709,11 +854,12 @@ const NativeAdhanService = {
                         verified?.offset === new Date().getTimezoneOffset() && verified?.zone === Intl.DateTimeFormat().resolvedOptions().timeZone &&
                         verified?.method === (localStorage.getItem('zad_prayer_method') || '') && verified?.school === (localStorage.getItem('zad_prayer_school') || '0');
                 } catch {}
+                const widgetTimings = widgetVerified ? this.widgetTimings(finalTimings) : finalTimings;
                 await plugin.updatePrayerWidget({
                     dataVerified: widgetVerified,
                     cityName: this.widgetCityName(),
-                    timings: finalTimings,
-                    timingsJson: JSON.stringify(finalTimings || {}),
+                    timings: widgetTimings,
+                    timingsJson: JSON.stringify(widgetTimings || {}),
                     hijriDate: hDate,
                     gregorianDate: gDate
                 });

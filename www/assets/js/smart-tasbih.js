@@ -66,7 +66,9 @@
     let sessionCount = 0;
     let todayCount = 0;
     let lifetimeCount = 0;
-    let isSoundEnabled = true;
+    const isSoundEnabled = () => {
+        try { return localStorage.getItem(STORAGE_KEY_SOUND) !== "false"; } catch { return true; }
+    };
     let isHapticEnabled = true;
     let audioCtx = null;
 
@@ -97,8 +99,6 @@
                     localStorage.setItem(STORAGE_KEY_TODAY, "0");
                 }
 
-                const soundPref = localStorage.getItem(STORAGE_KEY_SOUND);
-                isSoundEnabled = soundPref !== "false";
 
                 const hapticPref = localStorage.getItem(STORAGE_KEY_HAPTIC);
                 isHapticEnabled = hapticPref !== "false";
@@ -142,7 +142,7 @@
         },
 
         playBeadClick() {
-            if (!isSoundEnabled) return;
+            if (!isSoundEnabled()) return;
             try {
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
                 if (!AudioContextClass) return;
@@ -169,7 +169,7 @@
         },
 
         playChimeSound() {
-            if (!isSoundEnabled) return;
+            if (!isSoundEnabled()) return;
             try {
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
                 if (!AudioContextClass) return;
@@ -396,31 +396,31 @@
             // 5. أيقونة الصوت
             const soundIcon = document.getElementById("dhikr-sound-icon");
             if (soundIcon) {
-                soundIcon.className = isSoundEnabled ? "fa-solid fa-volume-high text-gold" : "fa-solid fa-volume-xmark";
+                soundIcon.className = isSoundEnabled() ? "fa-solid fa-volume-high text-gold" : "fa-solid fa-volume-xmark";
             }
             const soundText = document.getElementById("dhikr-sound-text");
             if (soundText) {
-                soundText.textContent = isSoundEnabled ? "صوت" : "صامت";
+                soundText.textContent = isSoundEnabled() ? "صوت" : "صامت";
             }
         },
 
         toggleSound() {
-            isSoundEnabled = !isSoundEnabled;
+            const enabled = !isSoundEnabled();
             try {
-                localStorage.setItem(STORAGE_KEY_SOUND, isSoundEnabled.toString());
+                localStorage.setItem(STORAGE_KEY_SOUND, String(enabled));
             } catch (e) {}
 
             const soundIcon = document.getElementById("dhikr-sound-icon");
             if (soundIcon) {
-                soundIcon.className = isSoundEnabled ? "fa-solid fa-volume-high text-gold" : "fa-solid fa-volume-xmark";
+                soundIcon.className = isSoundEnabled() ? "fa-solid fa-volume-high text-gold" : "fa-solid fa-volume-xmark";
             }
             const soundText = document.getElementById("dhikr-sound-text");
             if (soundText) {
-                soundText.textContent = isSoundEnabled ? "صوت" : "صامت";
+                soundText.textContent = isSoundEnabled() ? "صوت" : "صامت";
             }
 
             if (typeof window.showToast === "function") {
-                window.showToast(isSoundEnabled ? "تم تفعيل صوت نقر الخرزات 🔊" : "تم كتم الصوت 🔇");
+                window.showToast(isSoundEnabled() ? "تم تفعيل صوت نقر الخرزات 🔊" : "تم كتم الصوت 🔇");
             }
         },
 

@@ -21,8 +21,9 @@ public class PrayerTravelJob extends JobService {
     }
     @Override public boolean onStopJob(JobParameters job){active=null;return true;}
     private JSONArray month(Calendar date,float lat,float lon,String method,String school)throws Exception{
-        String endpoint="https://api.aladhan.com/v1/calendar/"+date.get(Calendar.YEAR)+"/"+(1+date.get(Calendar.MONTH))+
-            "?latitude="+lat+"&longitude="+lon+(method.isEmpty() ? "" : "&method="+method)+"&school="+school+"&iso8601=true";
+        String endpoint="https://zadmuslim-zeta.vercel.app/api/prayer-calendar?year="+date.get(Calendar.YEAR)+"&month="+(1+date.get(Calendar.MONTH))+
+            "&latitude="+String.format(Locale.US,"%.6f",lat)+"&longitude="+String.format(Locale.US,"%.6f",lon)+
+            (method.isEmpty() ? "" : "&method="+method)+"&school="+school;
         HttpURLConnection connection=(HttpURLConnection)new URL(endpoint).openConnection();
         connection.setConnectTimeout(10000);connection.setReadTimeout(12000);
         try(BufferedReader input=new BufferedReader(new InputStreamReader(connection.getInputStream(),"UTF-8"))){

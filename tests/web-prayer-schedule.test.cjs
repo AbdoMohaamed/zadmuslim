@@ -33,17 +33,21 @@ test('web scheduler uses the dated response for tomorrow and ignores a mismatche
     const context = {
         Date:class extends Date { constructor(...args) { super(...(args.length ? args : [2026,11,31,15])); } },
         URL, AbortSignal, console,
-        window:{zadPrayerVerified:true, prayerTimings:timings, zadPrayerApiSource:'https://example.org/timingsByCity?city=Riyadh',
+        window:{zadPrayerVerified:true, prayerTimings:timings, zadPrayerApiSource:'https://example.org/api/prayer-calendar?city=Riyadh',
             NativeAdhanService:{webPrayerPreferences:()=>({adhan:false})}},
         navigator:{serviceWorker:{controller:{postMessage:m=>messages.push(m)}}},
         localStorage:{getItem:()=>null,setItem(){}}, prayerNotificationText:()=>({}),
         fetch:async url => {
-            assert.equal(url.pathname,'/timingsByCity/01-01-2027');
+            url = new URL(url);
+            assert.equal(url.pathname,'/api/prayer-calendar');
+            assert.equal(url.searchParams.get('year'),'2027');
+            assert.equal(url.searchParams.get('month'),'1');
             assert.equal(url.searchParams.get('city'),'Riyadh');
-            return {ok:true,json:async()=>({code:200,data:{date:{gregorian:{date:responseDate}},timings:{Fajr:'05:12'}}})};
+            return {ok:true,json:async()=>({code:200,data:[{date:{gregorian:{date:responseDate}},timings:{Fajr:'2027-01-01T05:12:00+03:00'}}]})};
         }
     };
-    vm.runInNewContext(app.slice(app.indexOf('let webScheduleRevision'), app.indexOf('function startPrayerCountdown')), context);
+    vm.runInNewContext(app.slice(app.indexOf('function prayerCalendarUrl'), app.indexOf('async function fetchPrayerTimes')) +
+        app.slice(app.indexOf('let webScheduleRevision'), app.indexOf('function startPrayerCountdown')), context);
     await context.syncPrayersWithServiceWorker(timings);
     assert.deepEqual(Array.from(messages.at(-1).schedule, p=>p.timeStr), ['05:10','05:12']);
     assert.equal(messages.at(-1).preferences.adhan,false);

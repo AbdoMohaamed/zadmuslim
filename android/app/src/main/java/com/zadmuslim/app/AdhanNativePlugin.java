@@ -102,6 +102,7 @@ public class AdhanNativePlugin extends Plugin {
             if(at<=System.currentTimeMillis()+1000) continue;
             Intent intent=new Intent(context,AdhanAlarmReceiver.class).setAction(AdhanAlarmReceiver.ACTION_PRAYER_ALARM);
             intent.putExtra(AdhanAlarmReceiver.EXTRA_IS_PRE_ALERT,alarm.optBoolean("isPreAlert"));
+            intent.putExtra("silent_prayer",alarm.optBoolean("silent"));
             intent.putExtra(AdhanAlarmReceiver.EXTRA_PRAYER_KEY,alarm.getString("prayerKey"));
             intent.putExtra(AdhanAlarmReceiver.EXTRA_PRAYER_NAME,alarm.getString("prayerName"));
             intent.putExtra(AdhanAlarmReceiver.EXTRA_MUAZZIN,alarm.optString("muazzin","qatami"));
@@ -127,6 +128,7 @@ public class AdhanNativePlugin extends Plugin {
         boolean adhanEnabled = call.getBoolean("adhan", true);
         int preAlertInterval = call.getInt("preAlertInterval", 5);
         JSObject enabledPrayers = call.getObject("enabledPrayers");
+        JSObject prayerRules = call.getObject("prayerRules");
 
         Context context = getContext();
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
@@ -147,6 +149,7 @@ public class AdhanNativePlugin extends Plugin {
                 .putInt("pre_alert_interval", preAlertInterval)
                 .putBoolean("pre_alert_enabled", preAlert)
                 .putBoolean("adhan_enabled", adhanEnabled);
+        editor.putString("prayer_rules_json", prayerRules == null ? "{}" : prayerRules.toString());
         boolean prayerImages = call.getBoolean("prayerImages", true);
         editor.putBoolean("show_prayer_images", prayerImages);
         if (hijriDate != null && !hijriDate.isEmpty()) {
@@ -184,7 +187,19 @@ public class AdhanNativePlugin extends Plugin {
                 cancelLegacyBroadcastPolling(context,alarmManager);
                 PrayerWidgetProvider.updateAllWidgets(context);
                 updateStickyNotificationInternal(context);
-                JSObject result=new JSObject();result.put("success",true);result.put("scheduledCount",count);result.put("automaticRenewal",automaticRenewal);result.put("renewalError",renewalError);call.resolve(result);
+                JSObject result=new JSObject();result.put("success",true);result.put("scheduledCount",count);result.put("automaticRenewal",automaticRenewal);result.put("renewalError",renewalError);
+                if (count > 0 || automaticRenewal) {
+                    org.json.JSONArray prepared = automaticRenewal ? new org.json.JSONArray(prefs.getString("prepared_alarms", "[]")) : alarms;
+                    JSONObject next = null;
+                    long now = System.currentTimeMillis();
+                    for (int i = 0; i < prepared.length(); i++) {
+                        JSONObject alarm = prepared.getJSONObject(i);
+                        long at = alarm.getLong("at");
+                        if (at > now && (next == null || at < next.getLong("at"))) next = alarm;
+                    }
+                    if (next != null) result.put("nextPrayerAlert", next);
+                }
+                call.resolve(result);
             } catch(Exception e) { call.reject("Could not schedule prayer calendar",e); }
             return;
         }

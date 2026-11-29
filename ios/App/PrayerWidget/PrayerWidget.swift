@@ -81,6 +81,7 @@ struct PrayerTimelineProvider: TimelineProvider {
         let calendar = Calendar.current
         let nowComponents = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
         let nowMinutes = (nowComponents.hour ?? 0) * 60 + (nowComponents.minute ?? 0)
+        let instants = json["instants"] as? [String: Double]
 
         var nextKey = "Fajr"
         var diffMinutes = Int.max
@@ -93,7 +94,8 @@ struct PrayerTimelineProvider: TimelineProvider {
                 if parts.count >= 2, let h = Int(parts[0]), let m = Int(parts[1]), (0...23).contains(h), (0...59).contains(m) {
                     parsedTimes[key] = (h, m, clean)
                     let pMins = h * 60 + m
-                    let diff = pMins - nowMinutes
+                    let timestamp = instants?[key]
+                    let diff = timestamp.map { Int(ceil(($0 / 1000 - date.timeIntervalSince1970) / 60)) } ?? (pMins - nowMinutes)
                     if diff > 0 && diff < diffMinutes {
                         diffMinutes = diff
                         nextKey = key
@@ -104,6 +106,17 @@ struct PrayerTimelineProvider: TimelineProvider {
 
         guard parsedTimes.count == 5 else { return emptyEntry(date: date) }
 
+        var nextClock: String?
+        if diffMinutes == Int.max, let fajr = instants?["TomorrowFajr"], fajr / 1000 > date.timeIntervalSince1970 {
+            diffMinutes = Int(ceil((fajr / 1000 - date.timeIntervalSince1970) / 60))
+            nextKey = "Fajr"
+            if let clock = json["tomorrowFajrTime"] as? String {
+                let parts = clock.split(separator: ":")
+                if parts.count == 2, let hour = Int(parts[0]), let minute = Int(parts[1]) {
+                    nextClock = formatTo12HourArabic(hour: hour, minute: minute)
+                }
+            }
+        }
         // Tomorrow needs its own verified timetable, not a copy of today.
         if diffMinutes == Int.max { return emptyEntry(date: date) }
 
@@ -133,7 +146,7 @@ struct PrayerTimelineProvider: TimelineProvider {
 
         let nextItem = items.first(where: { $0.key == nextKey })
         let nextName = nextItem != nil ? "صلاة \(nextItem!.name)" : "الصلاة القادمة"
-        let nextTime = nextItem?.time ?? "--:--"
+        let nextTime = nextClock ?? nextItem?.time ?? "--:--"
 
         return PrayerWidgetEntry(
             date: date,

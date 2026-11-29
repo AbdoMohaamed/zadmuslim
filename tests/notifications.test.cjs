@@ -4,7 +4,31 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const {JSDOM} = require('jsdom');
 const source = fs.readFileSync('assets/js/native-adhan-service.js', 'utf8');
+const app = fs.readFileSync('assets/js/app.js', 'utf8');
 const off = { morning:false, evening:false, sleep:false, friday:false, fasting:false, hourlySalawat:false, prePrayer:false, adhan:false };
+
+test('prayer status displays the native-confirmed next alert and hides it when permission is denied', async () => {
+    const h = harness({ settings: { adhan: true } });
+    const dom = new JSDOM('<aside id="prayer-schedule-status"><strong data-prayer-place></strong><span data-prayer-status></span><small data-prayer-location></small><a></a></aside>');
+    try {
+        h.context.document.getElementById = id => dom.window.document.getElementById(id);
+        const details = dom.window.document.querySelector('[data-prayer-status]');
+        const link = dom.window.document.querySelector('a');
+        h.native.schedulePrayerAlarms = async () => ({
+            success: true, scheduledCount: 1,
+            nextPrayerAlert: { at: Date.now() + 60000, prayerName: 'الفجر', isPreAlert: false }
+        });
+        await h.service.schedulePrayers();
+        assert.match(details.textContent, /الأذان القادم مجدول.*الفجر/);
+        assert.equal(link.hidden, true);
+        h.service.requestPermissions = async () => false;
+        await h.service.schedulePrayers();
+        assert.equal(details.textContent, 'الإشعارات غير مسموح بها');
+        assert.equal(link.hidden, false);
+    } finally {
+        dom.window.close();
+    }
+});
 function harness({platform='android', permission='granted', settings={}, verified=true, exact=true}={}) {
     const calls = {local:[],native:[],reminders:[],cancel:[],legacy:0};
     const data = new Map(Object.entries({
@@ -34,6 +58,7 @@ function harness({platform='android', permission='granted', settings={}, verifie
         Capacitor:{isNativePlatform:()=>platform!=='web',getPlatform:()=>platform,Plugins:{LocalNotifications:local,AdhanNative:native}}
     };
     context.window=context;
+    vm.runInNewContext(app.slice(app.indexOf('function prayerCalendarUrl'), app.indexOf('async function fetchPrayerTimes')), context);
     vm.runInNewContext(source,context);
     return {service:context.NativeAdhanService,calls,context,data,local,native,timings};
 }
@@ -51,6 +76,8 @@ test('iOS notification payloads localize titles and duas while retaining prayer 
   const w=dom.window;w.localStorage.setItem('zad_language','en');
   for(const name of ['i18n-dictionary','i18n'])w.eval(fs.readFileSync('assets/js/'+name+'.js','utf8'));
   const h=harness({platform:'ios',settings:{adhan:true,prePrayer:true,morning:true,sleep:true}});h.context.ZadI18n=w.ZadI18n;
+  h.context.zadPrayerInstants = Object.fromEntries(['Fajr','Dhuhr','Asr','Maghrib','Isha']
+      .map((key, index) => [key, new Date(Date.now() + (index + 1) * 3600000).toISOString()]));
   await h.service.schedulePrayers();
   const pre=h.calls.local.find(n=>n.extra?.type==='pre_prayer_alert');assert.ok(pre);assert.match(pre.title,/Coming up:/);
   assert.equal(pre.sound,'pre_fajr.caf');
@@ -162,12 +189,13 @@ test('salawat and daily reminders repeat in the OS instead of expiring as a fini
 test('dated prayer calendar crosses months, uses distinct daily times, caches requests and respects iOS budget',async()=>{
     for (const platform of ['android','ios']) {
         const h=harness({platform,settings:{adhan:true,prePrayer:true,hourlySalawat:true}});
-        h.context.zadPrayerApiSource='https://api.aladhan.com/v1/timingsByCity?city=Cairo&country=Egypt';
+        h.context.zadPrayerApiSource='https://example.org/api/prayer-calendar?city=Cairo&country=Egypt';
         h.context.AbortSignal={timeout:()=>undefined};
         let requests=0;
         h.context.fetch=async url=>{
             requests++;
-            const [,year,month]=url.match(/calendarByCity\/(\d+)\/(\d+)/);
+            const query = new URL(url).searchParams;
+            const year = query.get('year'), month = query.get('month');
             const data=[];
             for(let day=1;day<=new Date(Number(year),Number(month),0).getDate();day++) {
                 const stamp=year+'-'+month.padStart(2,'0')+'-'+String(day).padStart(2,'0');
@@ -196,9 +224,52 @@ test('dated prayer calendar crosses months, uses distinct daily times, caches re
     }
 });
 
+test('native adhan and pre-alert use the city instant independently of its displayed clock', async () => {
+    const h = harness({settings:{adhan:true,prePrayer:true,prePrayerInterval:5}});
+    const at = Math.floor(Date.now() / 1000) * 1000 + 25 * 60000;
+    h.context.zadPrayerInstants = { Fajr: new Date(at).toISOString() };
+    await h.service.schedulePrayers();
+    const fajr = h.calls.native[0].alarmSchedule.filter(alarm => alarm.prayerKey === 'fajr');
+    assert.equal(fajr.find(alarm => !alarm.isPreAlert).at, at);
+    assert.equal(fajr.find(alarm => alarm.isPreAlert).at, at - 5 * 60000);
+});
+
+test('individual prayer modes and lead times stay independent when prayer times change', async () => {
+    for (const platform of ['android', 'ios']) {
+        const h = harness({platform, settings:{adhan:false, prePrayer:false}});
+        h.data.set('zad_prayer_overrides', JSON.stringify({
+            fajr:{mode:'adhan', minutes:0}, dhuhr:{mode:'silent', minutes:0},
+            maghrib:{mode:'off', minutes:10}
+        }));
+        const start = Math.floor(Date.now() / 1000) * 1000 + 30 * 60000;
+        for (const shift of [0, 60000]) {
+            h.calls.local.length = 0;
+            h.context.zadPrayerInstants = {
+                Fajr:new Date(start + shift).toISOString(),
+                Dhuhr:new Date(start + shift + 3600000).toISOString(),
+                Maghrib:new Date(start + shift + 7200000).toISOString()
+            };
+            assert.equal((await h.service.schedulePrayers()).success, true);
+            if (platform === 'android') {
+                const alarms = h.calls.native.at(-1).alarmSchedule;
+                assert.deepEqual(Array.from(alarms, a => [a.prayerKey, a.silent, a.at]), [
+                    ['fajr',false,start + shift],
+                    ['dhuhr',true,start + shift + 3600000],
+                    ['maghrib',false,start + shift + 6600000]
+                ]);
+            } else {
+                const alarms = h.calls.local.filter(a => a.id < 70000);
+                assert.equal(alarms.length, 3);
+                assert.equal(alarms[1].sound, null);
+                assert.equal(alarms[2].extra.preAlertInterval, 10);
+            }
+        }
+    }
+});
+
 test('calendar failure does not invent future prayers and settings changed during fetch are discarded',async()=>{
     const h=harness({settings:{adhan:true}});
-    h.context.zadPrayerApiSource='https://api.aladhan.com/v1/timings?latitude=1&longitude=1';
+    h.context.zadPrayerApiSource='https://example.org/api/prayer-calendar?latitude=1&longitude=1';
     h.context.AbortSignal={timeout:()=>undefined};
     h.context.fetch=async()=>{throw Error('offline');};
     await h.service.schedulePrayers();

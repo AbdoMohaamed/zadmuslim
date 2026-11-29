@@ -8,7 +8,7 @@
         'golden_quran_theme', 'zad_smart_khatma_plan', 'zad_user_badges_unlocked',
         'zad_khatma_streak_data', 'zad_7days_challenge_progress', 'zad_quick_tasbeeh_count',
         'tasbeeh_lifetime_total', 'zadmuslim-theme', 'sadqah_theme', 'selected_prayer_city',
-        'user_manually_selected_city', 'smart_notify_settings', 'zad_enabled_prayers',
+        'user_manually_selected_city', 'smart_notify_settings', 'zad_enabled_prayers', 'zad_prayer_overrides',
         'zad_prayer_method', 'zad_prayer_school', 'zad_font_size', 'zad_language', 'zad_reading_preferences', 'zad_favorites',
         'zadTasks', 'zad_setup_done', 'spiritual_garden_streak', 'wird_streak_history', 'counter', 'total_dhikr_count',
         'zad_selected_muazzin', 'adhan_sound_enabled', 'smart_notify_configured', 'zad_hijri_offset',
@@ -632,6 +632,16 @@
 
     function init() {
         applyFont();
+        const tapSound = $('zad-tap-sound');
+        if (tapSound) {
+            const syncTapSound = () => { tapSound.checked = store.getItem('zad_tasbih_sound_enabled') !== 'false'; };
+            syncTapSound();
+            tapSound.addEventListener('change', () => store.setItem('zad_tasbih_sound_enabled', String(tapSound.checked)));
+            root.addEventListener('pageshow', syncTapSound);
+            root.addEventListener('storage', event => {
+                if (event.key === 'zad_tasbih_sound_enabled' || event.key === null) syncTapSound();
+            });
+        }
         if (standalone) {
             if (!root.Capacitor?.isNativePlatform?.() && navigator.serviceWorker) {
                 navigator.serviceWorker.register('./sw.js').catch(() => status('تعذّر تجهيز القراءة بدون إنترنت؛ أعد المحاولة عند الاتصال.'));

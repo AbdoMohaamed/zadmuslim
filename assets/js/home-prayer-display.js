@@ -2,7 +2,9 @@
 (function () {
     const valid = t => t && ['Fajr','Dhuhr','Asr','Maghrib','Isha'].every(k => /^(?:[01]\d|2[0-3]):[0-5]\d(?:\s|$)/.test(t[k] || ''));
     const signature = () => JSON.stringify([localStorage.getItem('selected_prayer_city'), localStorage.getItem('zad_prayer_method') || '', localStorage.getItem('zad_prayer_school') || '0', localStorage.getItem('gps_prayer_coords'), Intl.DateTimeFormat().resolvedOptions().timeZone,new Date().getTimezoneOffset()]);
+    let homeCalendar = {};
     function readHomePrayerTimings() {
+        homeCalendar = {};
         const now = new Date();
         const today = now.toLocaleDateString('en-CA');
         try {
@@ -12,17 +14,30 @@
                 verified.method === (localStorage.getItem('zad_prayer_method') || '') &&
                 verified.school === (localStorage.getItem('zad_prayer_school') === '1' ? '1' : '0') &&
                 verified.offset === now.getTimezoneOffset() &&
-                verified.zone === Intl.DateTimeFormat().resolvedOptions().timeZone) return window.prayerTimings;
+                verified.zone === Intl.DateTimeFormat().resolvedOptions().timeZone &&
+                (!verified.calendarDate || !window.zadPrayerCalendarDate || verified.calendarDate === window.zadPrayerCalendarDate(now, window.zadPrayerCalendarZone).toDateString())) {
+                homeCalendar = { instants: window.zadPrayerInstants, tomorrow: window.zadTomorrowPrayer };
+                return window.prayerTimings;
+            }
         } catch (_) {}
         try {
             const key = signature();
             const saved = JSON.parse(localStorage.getItem('zad_home_prayer_snapshot') || 'null');
-            if (saved?.date === today && saved.signature === key && valid(saved.timings)) return saved.timings;
+            if (saved?.date === today && saved.signature === key && valid(saved.timings)) {
+                if (!saved.cityZone || Intl.DateTimeFormat('en-CA', { timeZone: saved.cityZone }).format(now) === saved.cityDate) {
+                    homeCalendar = saved;
+                    return saved.timings;
+                }
+            }
             const calendar = JSON.parse(localStorage.getItem('zad_alarm_days') || 'null');
-            const day = calendar?.signature === key && calendar.days?.find(d => d.date === today);
+            const selectionDate = calendar?.cityZone ? Intl.DateTimeFormat('en-CA', { timeZone: calendar.cityZone }).format(now) : today;
+            const day = calendar?.signature === key && calendar.days?.find(d => d.date === selectionDate);
             if (day) {
                 const timings = Object.fromEntries(Object.entries(day.timings).map(([k,v]) => [k, v.includes('T') ? v.slice(11,16) : v]));
-                if (valid(timings)) return timings;
+                if (valid(timings)) {
+                    homeCalendar = { instants: day.timings };
+                    return timings;
+                }
             }
         } catch (_) {}
         return null;
@@ -34,6 +49,8 @@
             if (!prayerNameEl || !prayerTimeEl) return;
 
             const timings = readHomePrayerTimings();
+            const retry = document.getElementById('home-prayer-retry');
+            if (retry) retry.hidden = !!timings || !window.zadPrayerLoadFailed;
 
             const toArabicDigits = (str) => String(str).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 
@@ -61,6 +78,10 @@
                 let nextPIndex = -1;
                 let nextPDate = null;
                 let minDiff = Infinity;
+                const prayerDate = (key, fallback) => {
+                    const stamp = homeCalendar.instants?.[key[0].toUpperCase() + key.slice(1)];
+                    return typeof stamp === 'string' && stamp.includes('T') && Number.isFinite(Date.parse(stamp)) ? new Date(stamp) : fallback;
+                };
 
                 for (let i = 0; i < prayersList.length; i++) {
                     const p = prayersList[i];
@@ -68,7 +89,7 @@
                     const clean = p.time.split(" ")[0];
                     const [h, m] = clean.split(":").map(Number);
                     if (isNaN(h) || isNaN(m)) continue;
-                    const pDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
+                    const pDate = prayerDate(p.key, new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0));
                     const diff = pDate.getTime() - now.getTime();
                     if (diff > 0 && diff < minDiff) {
                         minDiff = diff;
@@ -79,15 +100,19 @@
                 }
 
                 if (!nextP) {
-                    const fajrClean = timings.Fajr ? timings.Fajr.split(" ")[0] : "05:00";
+                    const stamp = homeCalendar.tomorrow?.Fajr;
+                    const hasTomorrow = typeof stamp === 'string' && stamp.includes('T') && Number.isFinite(Date.parse(stamp));
+                    const hasVerifiedToday = Number.isFinite(Date.parse(homeCalendar.instants?.Fajr));
+                    const fajrClean = hasTomorrow ? stamp.slice(11,16) : (hasVerifiedToday ? '' : timings.Fajr.split(" ")[0]);
                     const [fh, fm] = fajrClean.split(":").map(Number);
-                    const tomorrowFajr = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, fh, fm, 0);
+                    const tomorrowFajr = hasTomorrow ? new Date(stamp) :
+                        (fajrClean ? new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, fh, fm, 0) : null);
                     nextP = {
                         name: "صلاة الفجر",
                         key: "fajr",
-                        time: timings.Fajr,
+                        time: fajrClean,
                         cleanTime: fajrClean,
-                        diffMs: Math.max(0, tomorrowFajr.getTime() - now.getTime())
+                        diffMs: tomorrowFajr ? Math.max(0, tomorrowFajr.getTime() - now.getTime()) : null
                     };
                     nextPIndex = 0;
                     nextPDate = tomorrowFajr;
@@ -103,7 +128,9 @@
                 let remainingBadgeText = '';
                 let remainingLegacyText = '';
 
-                if (hours > 0) {
+                if (nextP.diffMs === null) {
+                    remainingBadgeText = '--:--';
+                } else if (hours > 0) {
                     remainingBadgeText = `متبقي ${toArabicDigits(hours)} س و ${toArabicDigits(mins)} د`;
                     remainingLegacyText = ` (متبقي ${hours} س و ${mins} د)`;
                 } else if (mins > 0) {
@@ -128,10 +155,12 @@
                     if (nextPIndex > 0) {
                         const prevP = prayersList[nextPIndex - 1];
                         const [ph, pm] = (prevP.time || "00:00").split(" ")[0].split(":").map(Number);
-                        prevPDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), ph, pm, 0);
-                    } else {
+                        prevPDate = prayerDate(prevP.key, new Date(now.getFullYear(), now.getMonth(), now.getDate(), ph, pm, 0));
+                    } else if (nextPDate) {
                         const [ih, im] = (timings.Isha || "20:00").split(" ")[0].split(":").map(Number);
-                        prevPDate = new Date(nextPDate.getFullYear(), nextPDate.getMonth(), nextPDate.getDate() - 1, ih, im, 0);
+                        const priorIsha = new Date(nextPDate.getFullYear(), nextPDate.getMonth(), nextPDate.getDate() - 1, ih, im, 0);
+                        const todayIsha = prayerDate('isha', priorIsha);
+                        prevPDate = todayIsha < nextPDate ? todayIsha : priorIsha;
                     }
                     let pct = 0;
                     if (prevPDate && nextPDate && nextPDate > prevPDate) {
@@ -188,13 +217,36 @@
             if (fallbackRem) fallbackRem.textContent = 'جارٍ تحديث مواقيت مدينتك…';
             const fallbackTime = document.getElementById("home-prayer-time");
             if (fallbackTime) fallbackTime.textContent = '--:--';
+            if (window.zadPrayerLoadFailed && fallbackRem) {
+                const message = 'تعذّر تحميل مواقيت الصلاة';
+                fallbackRem.textContent = window.ZadI18n?.t(message) || message;
+            }
+            document.querySelectorAll('.home-strip-item.is-active').forEach(slot => slot.classList.remove('is-active'));
+            document.querySelectorAll('.home-strip-time').forEach(time => { time.textContent = '--:--'; });
         }
 
 
     window.updateHomePrayerCard = updateHomePrayerCard;
+    document.getElementById('home-prayer-retry')?.addEventListener('click', () => {
+        const city = localStorage.getItem('selected_prayer_city') || 'Cairo';
+        if (city === 'gps' && !localStorage.getItem('gps_prayer_coords') && window.requestGPSPosition) {
+            window.requestGPSPosition(false);
+        } else {
+            window.fetchPrayerTimes?.(city);
+            updateHomePrayerCard();
+        }
+    });
     document.addEventListener('zad:prayer-updated', () => {
         if (window.zadPrayerVerified && valid(window.prayerTimings)) {
-            try { localStorage.setItem('zad_home_prayer_snapshot', JSON.stringify({date:new Date().toLocaleDateString('en-CA'), signature:signature(), timings:window.prayerTimings})); } catch (_) {}
+            try {
+                const now = new Date();
+                const cityZone = window.zadPrayerCalendarZone;
+                localStorage.setItem('zad_home_prayer_snapshot', JSON.stringify({
+                    date: now.toLocaleDateString('en-CA'), signature: signature(), timings: window.prayerTimings,
+                    instants: window.zadPrayerInstants, tomorrow: window.zadTomorrowPrayer, cityZone,
+                    cityDate: cityZone ? Intl.DateTimeFormat('en-CA', { timeZone: cityZone }).format(now) : null
+                }));
+            } catch (_) {}
         }
         updateHomePrayerCard();
     });

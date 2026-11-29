@@ -265,13 +265,71 @@ test('configured cities and prayer calculation choices reach the timings request
     }});
     try{
         assert.deepEqual(errors,[]);
-        const url=new URL(calls.find(u=>u.includes('timingsByCity')));
+        const url=new URL(calls.find(u=>u.includes('/api/prayer-calendar?')));
+        assert.match(url.searchParams.get('year'), /^20\d{2}$/);
+        assert.match(url.searchParams.get('month'), /^(?:[1-9]|1[0-2])$/);
         assert.equal(url.searchParams.get('city'),'New York');
         assert.equal(url.searchParams.get('country'),'United States');
         assert.equal(url.searchParams.get('method'),'3');
         assert.equal(url.searchParams.get('school'),'1');
         assert.equal(dom.window.document.getElementById('select-prayer-city').value,'New York');
     }finally{dom.window.close();}
+});
+
+test('services opens the standalone Qibla compass and GPS leaves the prayer city intact', async () => {
+    const { dom, errors } = await load('services.html');
+    try {
+        const { window } = dom;
+        const { document } = window;
+        document.querySelector('.service-card[href="#qibla-section"]').click();
+        assert.equal(window.location.hash, '#qibla-section');
+        assert.ok(document.getElementById('qibla-section').classList.contains('active-service-view'));
+        assert.ok(!document.getElementById('prayer-times').classList.contains('active-service-view'));
+        window.ZadLocation.current = async () => ({ lat: 24.71, lng: 46.67, name: 'GPS' });
+        document.getElementById('btn-qibla-gps').click();
+        await new Promise(resolve => setTimeout(resolve, 0));
+        assert.equal(document.getElementById('qibla-city-name').textContent, 'GPS');
+        assert.equal(window.localStorage.getItem('selected_prayer_city'), 'Cairo');
+        assert.equal(window.localStorage.getItem('gps_prayer_coords'), null);
+        assert.deepEqual(errors, []);
+    } finally { dom.window.close(); }
+});
+
+test('prayer settings keep separate selections for each prayer on both entry points', async () => {
+    for (const page of ['settings.html', 'services.html']) {
+        const { dom, errors } = await load(page);
+        try {
+            const { window } = dom;
+            const rows = window.document.querySelectorAll('#zad-prayer-overrides fieldset');
+            assert.equal(rows.length, 5);
+            const dhuhr = rows[1].querySelector('select');
+            const maghrib = rows[3].querySelectorAll('select')[1];
+            dhuhr.value = 'silent';
+            dhuhr.dispatchEvent(new window.Event('change', { bubbles: true }));
+            maghrib.value = '10';
+            maghrib.dispatchEvent(new window.Event('change', { bubbles: true }));
+            const rules = window.NativeAdhanService.getPrayerRules();
+            assert.equal(rules.dhuhr.mode, 'silent');
+            assert.equal(rules.maghrib.minutes, 10);
+            assert.equal(JSON.parse(window.localStorage.getItem('zad_prayer_overrides')).maghrib.mode, '');
+            assert.deepEqual(errors, []);
+        } finally { dom.window.close(); }
+    }
+});
+
+test('tap sound settings reuse the saved tasbih preference and persist changes', async () => {
+    const key = 'zad_tasbih_sound_enabled';
+    const { dom, errors } = await load('settings.html', { storage: { [key]: 'false' } });
+    try {
+        const { window } = dom;
+        const control = window.document.getElementById('zad-tap-sound');
+        assert.equal(control.checked, false);
+        control.click();
+        assert.equal(window.localStorage.getItem(key), 'true');
+        control.click();
+        assert.equal(window.localStorage.getItem(key), 'false');
+        assert.deepEqual(errors, []);
+    } finally { dom.window.close(); }
 });
 
 test('tools modal downloads audio, lists it and removes only downloaded resources',async()=>{
@@ -619,7 +677,10 @@ test('direct khatma link selects the group tab',async()=>{
 test('personal services start quiet, pin up to four and keep controls separate from links',async()=>{
  const {dom,errors}=await load('services.html');const w=dom.window,d=w.document;
  assert.equal(d.getElementById('services-resume').hidden,true);assert.equal(d.getElementById('services-favorites').hidden,true);assert.equal(d.getElementById('services-recent').hidden,true);
- const stars=[...d.querySelectorAll('.service-favorite')];assert.equal(stars.length,23);assert.equal(d.querySelector('.service-card button'),null);
+ const stars=[...d.querySelectorAll('.service-favorite')];
+ assert.equal(stars.length,new Set([...d.querySelectorAll('.service-card')].map(link=>link.getAttribute('href'))).size);
+ assert.ok(d.querySelector('.service-card[href="#qibla-section"] + .service-favorite'));
+ assert.equal(d.querySelector('.service-card button'),null);
  stars.slice(0,5).forEach(b=>b.click());assert.equal(JSON.parse(w.localStorage.getItem('zad_services_favorites')).length,4);assert.match(d.getElementById('services-personal-status').textContent,/4/);
  assert.equal(d.body.classList.contains('single-service-mode'),false);
  stars[0].click();assert.equal(JSON.parse(w.localStorage.getItem('zad_services_favorites')).length,3);

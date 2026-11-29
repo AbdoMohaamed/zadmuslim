@@ -101,7 +101,7 @@
     </script>
 
     <!-- تنسيقات الموقع -->
-    <link rel="stylesheet" href="assets/css/style.css?v=112">
+    <link rel="stylesheet" href="assets/css/style.css?v=115">
 
     <!-- نظام المظهر الموحد لمنع الوميض ومزامنة المظهر -->
     <script src="assets/js/theme-controller.js"></script>
@@ -214,7 +214,7 @@
             <div class="moon" style="display:none;" aria-hidden="true">☾</div>
         </section>
 
-        <script src="assets/js/home-prayer-display.js?v=3" defer></script>
+        <script src="assets/js/home-prayer-display.js?v=4" defer></script>
 
         <section class="home-hero-compact home-verse-section">
             <!-- البطاقة السفلية: آية اليوم المصحفية مع البرواز الإسلامي الفاخر -->
@@ -301,7 +301,7 @@
                     <span class="home-strip-name">الفجر</span>
                     <span class="home-strip-time" id="home-time-fajr">--:--</span>
                 </div>
-                <div class="home-strip-item is-active" id="home-strip-dhuhr">
+                <div class="home-strip-item" id="home-strip-dhuhr">
                     <span class="home-strip-name">الظهر</span>
                     <span class="home-strip-time" id="home-time-dhuhr">--:--</span>
                 </div>
@@ -319,6 +319,7 @@
                 </div>
             </div>
 
+            <button type="button" class="btn outline" id="home-prayer-retry" hidden>إعادة المحاولة</button>
             <a class="home-prayer-action-btn" href="services.html#prayer-times">
                 <span>عرض التفاصيل</span>
                 <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
@@ -544,7 +545,7 @@
                     جزاكم الله خيرًا على زيارتكم وصالح دعواتكم لهما.
                 </p>
                 <p class="footer-text" style="font-size: 12px; margin: 6px 0 0; color: var(--muted);">
-                    لا تنسونا من صالح دعائكم <span class="footer-author" style="cursor: pointer; user-select: none; color: var(--gold-500);">— عبده محمد</span>
+                    لا تنسونا من صالح دعائكم <a class="footer-author" href="https://abdomohaamed.github.io/ABDELMABOUD27/" style="cursor: pointer; user-select: none; color: var(--gold-500);">— عبده محمد</a>
                 </p>
                 <!-- id="footer-admin-trigger" -->
             </div>
@@ -580,16 +581,16 @@
     <script src="assets/js/daily-message-data.js?v=2"></script>
     <script src="assets/js/radio-stations-data.js?v=8"></script>
     <script src="assets/js/quiz-data.js?v=3"></script>
-    <script src="assets/js/daily-quiz.js?v=3" defer></script>
+    <script src="assets/js/daily-quiz.js?v=4" defer></script>
     <script src="assets/js/islamic-stories-data.js?v=3"></script>
     <script src="assets/js/media-data.js?v=2"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="assets/js/firebase-config.js"></script>
-    <script src="assets/js/native-adhan-service.js?v=18"></script>
+    <script src="assets/js/native-adhan-service.js?v=21"></script>
     <script src="assets/js/onesignal-service.js?v=4"></script>
     <script src="assets/js/location-service.js?v=1"></script>
     <script src="assets/js/prayer-cities.js?v=1"></script>
-    <script src="assets/js/app.js?v=37"></script>
+    <script src="assets/js/app.js?v=44"></script>
     <script src="assets/js/quran.js?v=31"></script>
     <script src="assets/js/offline-audio-catalog.js?v=2"></script>
     <script src="assets/js/offline-audio.js?v=4"></script>
@@ -599,7 +600,7 @@
     <script src="assets/js/share-card-generator.js?v=3"></script>
     <script src="assets/js/smart-tasbih.js?v=2"></script>
     <script src="assets/js/prayer-guide.js?v=1"></script>
-    <script src="assets/js/app-developer.js?v=5"></script>
+    <script src="assets/js/app-developer.js?v=6"></script>
     <script src="assets/js/ask-zad-knowledge.js?v=4"></script>
     <script src="assets/js/ask-zad.js?v=10"></script>
 

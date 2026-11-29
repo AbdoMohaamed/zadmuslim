@@ -15,7 +15,10 @@
     const shareStatus = document.getElementById('daily-quiz-share-status');
     const bank = new Map(ISLAMIC_QUIZ_QUESTIONS.map(item => [item.id, item]));
     const sharedId = new URLSearchParams(location.search).get('quiz');
-    const sharedQuestion = bank.get(sharedId);
+    let sharedQuestion = bank.get(sharedId);
+    let featured;
+    let pending;
+    const customId = /^custom_[A-Za-z0-9_-]{20}$/;
     const answers = new Map();
     const dayLength = 86400000;
     let active;
@@ -63,10 +66,12 @@
         clearTimeout(rollover);
         const day = Math.floor(Date.now() / dayLength);
         // The original 40 IDs keep the published rotation stable when the bank grows.
-        const daily = bank.get('q' + (day % 40 + 1));
+        const rotation = bank.get('q' + (day % 40 + 1));
+        const daily = featured || rotation;
         const selected = sharedQuestion || daily;
         if (!selected) return;
-        const key = 'zad_daily_quiz_' + (sharedQuestion && selected !== daily ? 'shared_' + selected.id : day);
+        const key = 'zad_daily_quiz_' + (selected === rotation ? day :
+            sharedQuestion ? 'shared_' + selected.id : day + '_' + selected.id);
         if (!sharedQuestion) rollover = setTimeout(refresh, dayLength - Date.now() % dayLength + 100);
         if (key === answerKey) return;
         answerKey = key;
@@ -110,6 +115,43 @@
         card.hidden = false;
     }
 
+    async function loadManagedQuestion() {
+        const base = window.FIREBASE_CONFIG?.databaseURL;
+        if (!base || pending || sharedQuestion || typeof fetch !== 'function') return;
+        if (sharedId && !customId.test(sharedId)) return;
+        pending = true;
+        try {
+            const signal = AbortSignal.timeout(5000);
+            const read = async path => {
+                const response = await fetch(new URL(path + '.json', base), { signal, cache: 'no-store' });
+                if (!response.ok) throw Error('Question unavailable');
+                return response.json();
+            };
+            const id = sharedId || await read('quiz_home_question');
+            let selected = bank.get(id);
+            if (!selected && customId.test(id)) {
+                const item = await read('quiz_questions/' + id);
+                if (!item || typeof item.question !== 'string' || typeof item.explanation !== 'string' ||
+                    !Array.isArray(item.options) || item.options.length !== 4 ||
+                    !item.options.every(option => typeof option === 'string' && option.trim()) ||
+                    !Number.isInteger(item.correctIndex) || item.correctIndex < 0 || item.correctIndex > 3) return;
+                selected = { ...item, id };
+            }
+            if (sharedId && selected) {
+                active = null;
+                sharedQuestion = selected;
+                setExpanded(true);
+            } else {
+                featured = selected;
+            }
+            refresh();
+        } catch {
+            // The bundled rotation remains usable when the server is unavailable.
+        } finally {
+            pending = false;
+        }
+    }
+
     toggle.addEventListener('click', () => {
         setExpanded(true);
         (options.querySelector('button:not(:disabled)') || share).focus();
@@ -142,12 +184,14 @@
     });
 
     refresh();
+    loadManagedQuestion();
     if (sharedQuestion || location.hash === '#daily-quiz') {
         setExpanded(true);
         requestAnimationFrame(() => card.scrollIntoView({ block: 'start' }));
     }
-    window.addEventListener('pageshow', refresh);
+    const refreshHome = () => { refresh(); loadManagedQuestion(); };
+    window.addEventListener('pageshow', refreshHome);
     document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) refresh();
+        if (!document.hidden) refreshHome();
     });
 })();

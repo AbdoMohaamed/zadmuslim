@@ -4,7 +4,7 @@
  * يمنع أخطاء التوجيه "Response served by service worker has redirections"
  */
 
-const CACHE_NAME = "zad-muslim-v217";
+const CACHE_NAME = "zad-muslim-v233";
 const QURAN_CACHE_NAME = "sadqah-quran-cache-v1";
 const ASSETS_TO_CACHE = [
   "./assets/js/service-translations.js?v=2",
@@ -12,13 +12,13 @@ const ASSETS_TO_CACHE = [
   "./assets/js/reading-font.js?v=7",
   "./assets/js/i18n.js?v=20",
   "./assets/css/i18n.css?v=10",
-  "./assets/js/app.js?v=37",
+  "./assets/js/app.js?v=44",
   "./assets/css/loading-indicator.css?v=1",
   "./assets/js/route-loading.js?v=2",
   "./assets/js/i18n-dictionary.js?v=18",
   "./assets/css/i18n.css?v=8",
   "./assets/css/quran-reading.css?v=4",
-  "./assets/js/app-developer.js?v=5",
+  "./assets/js/app-developer.js?v=6",
   "./assets/js/offline-audio-catalog.js?v=2",
   "./assets/js/offline-audio.js?v=4",
   "./assets/css/offline-audio.css?v=1",
@@ -66,7 +66,7 @@ const ASSETS_TO_CACHE = [
   "./assets/css/radio-player.css?v=6",
   "./assets/js/radio-player.js?v=7",
   "./assets/js/location-service.js?v=1",
-  "./assets/css/style.css?v=112",
+  "./assets/css/style.css?v=118",
   "./assets/js/theme-controller.js",
   "./assets/css/user-tools.css?v=7",
   "./assets/js/data.js",
@@ -76,14 +76,14 @@ const ASSETS_TO_CACHE = [
   "./assets/js/daily-message-data.js?v=2",
   "./assets/js/radio-stations-data.js?v=8",
   "./assets/js/quiz-data.js?v=3",
-  "./assets/js/daily-quiz.js?v=3",
+  "./assets/js/daily-quiz.js?v=4",
   "./assets/js/islamic-stories-data.js?v=3",
   "./assets/js/media-data.js?v=2",
   "./assets/js/firebase-config.js",
-  "./assets/js/native-adhan-service.js?v=18",
+  "./assets/js/native-adhan-service.js?v=21",
   "./assets/js/onesignal-service.js?v=4",
   "./assets/js/quran.js?v=31",
-  "./assets/js/home-prayer-display.js?v=3",
+  "./assets/js/home-prayer-display.js?v=4",
   "./assets/js/smart-khatma.js?v=4",
   "./assets/js/share-card-generator.js?v=3",
   "./assets/branding/app-logo.png",
@@ -408,14 +408,16 @@ function armBackgroundPrayerAlarms() {
 
   const now = Date.now();
   scheduledPrayerAlarms.forEach(prayer => {
-    if (!prayer || prayer.key === "sunrise" || prayerPreferences.enabledPrayers?.[prayer.key] === false) return;
+    if (!prayer || prayer.key === "sunrise") return;
+    const rule = prayerPreferences.prayerRules?.[prayer.key];
+    if (!rule && prayerPreferences.enabledPrayers?.[prayer.key] === false) return;
 
     const targetTime = Number(prayer.timestamp);
     const delay = targetTime - now;
 
-    const minutes = prayerPreferences.prePrayerInterval || 5;
+    const minutes = rule?.minutes ?? (prayerPreferences.prePrayer === false ? 0 : prayerPreferences.prePrayerInterval || 5);
     const preAlertDelay = delay - minutes * 60000;
-    if (prayerPreferences.prePrayer !== false && preAlertDelay > 0) {
+    if (minutes > 0 && preAlertDelay > 0) {
       const preTimer = setTimeout(() => {
         const preImage = showPrayerImagesPreference ? `./assets/images/prayers/pre_${prayer.key}.jpg` : null;
         showDeviceNotification(
@@ -431,16 +433,17 @@ function armBackgroundPrayerAlarms() {
     }
 
     // 2. إشعار دخول وقت الصلاة وسماع الأذان
-    if (prayerPreferences.adhan !== false && delay > 0) {
+    const mode = rule?.mode ?? (prayerPreferences.adhan === false ? "off" : "adhan");
+    if (mode !== "off" && delay > 0) {
       const timer = setTimeout(() => {
-        showPrayerNotification(prayer);
+        showPrayerNotification(prayer, mode === "silent");
       }, delay);
       activeAlarmTimers.push(timer);
     }
   });
 }
 
-function showPrayerNotification(prayer) {
+function showPrayerNotification(prayer, silent = false) {
   const muazzinAudioFile = `${selectedMuazzinPreference || "qatami"}.mp3`;
   const soundUrl = `./assets/audio/adhan/${muazzinAudioFile}`;
   const playUrl = `./#prayer-times?playAdhan=1&prayer=${prayer.key}&muazzin=${selectedMuazzinPreference || "qatami"}&t=${Date.now()}`;
@@ -471,6 +474,13 @@ function showPrayerNotification(prayer) {
 
   if (showPrayerImagesPreference) {
     options.image = prayerImage;
+  }
+  if (silent) {
+    options.silent = true;
+    delete options.vibrate;
+    delete options.sound;
+    options.actions = [];
+    options.data = { url: "./#prayer-times" };
   }
 
   self.registration.showNotification(prayer.notification?.title ?? `🕌 حان الآن موعد ${prayer.name}`, options);

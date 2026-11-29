@@ -5,7 +5,7 @@ const approved=developer.create({name:'اسم تجريبي',whatsapp:'https://wa
 test('approved developer name and supplied contacts appear without an invented X account',()=>{
  const result=developer.answer('مين عمل التطبيق؟');
  assert.match(result.answer,/المهندس عبدالمعبود محمد، المعروف باسم عبدو محمد/);
- assert.deepEqual(result.actions,[{label:'واتساب',href:'https://wa.me/abdo_mohamed275?s=p'},{label:'فيسبوك',href:'https://www.facebook.com/share/1EqcLoYN2v/?mibextid=wwXIfr'}]);
+ assert.deepEqual(result.actions,[{label:'واتساب',href:'https://wa.me/abdo_mohamed275?s=p'},{label:'فيسبوك',href:'https://www.facebook.com/share/1EqcLoYN2v/?mibextid=wwXIfr'},{label:'الموقع الشخصي',href:'https://abdomohaamed.github.io/ABDELMABOUD27/'}]);
 });
 test('developer attribution recognizes Arabic creator and contact questions without intercepting app help',()=>{
  for(const query of ['مين عمل التطبيق','مين عامل التطبيق','مين صاحب الابليكشن','من عمل التطبيق؟','من صمّم زاد المسلم؟','مين مطورك','مين عمل تطبيق زاد','عاوز اتواصل مع صاحب التطبيق','لينك المطور']){
@@ -22,8 +22,8 @@ test('chat displays the approved contacts as safe external buttons without calli
   w.AskZad.init();w.AskZad.send('مين عبدو');
   await new Promise(resolve=>setTimeout(resolve,600));
   const links=[...w.document.querySelectorAll('.ask-zad-action-btn')];
-  assert.equal(links.length,2);
-  assert.deepEqual(links.map(a=>a.textContent),['واتساب','فيسبوك']);
+  assert.equal(links.length,3);
+  assert.deepEqual(links.map(a=>a.textContent),['واتساب','فيسبوك','الموقع الشخصي']);
   assert.ok(links.every(a=>a.target==='_blank'&&a.rel==='noopener noreferrer'));
   assert.match(w.document.querySelector('#ask-zad-messages').textContent,/عبدالمعبود محمد/);
  }finally{w.close();}

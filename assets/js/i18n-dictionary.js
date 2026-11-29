@@ -2,6 +2,43 @@
 (function(root){
  'use strict';
  const rows=`
+خلّي الموبايل مستوي ولفّ لحد ما علامة الكعبة توصل لأعلى البوصلة.|Hold the phone flat and turn until the Kaaba marker reaches the top of the compass.|فون ہموار رکھیں اور گھومیں یہاں تک کہ کعبے کی علامت قطب نما کے اوپر پہنچ جائے۔
+على الكمبيوتر، استخدم زاوية القبلة من الشمال لمعرفة الاتجاه.|On a computer, use the Qibla angle from north to find the direction.|کمپیوٹر پر سمت معلوم کرنے کے لیے شمال سے قبلے کا زاویہ استعمال کریں۔
+شغّل التوجيه|Start guidance|رہنمائی شروع کریں
+خلّي الموبايل مستوي ولفّ لحد ما الكعبة توصل للمنتصف.|Hold your phone flat and turn until the Kaaba reaches the center.|فون کو ہموار رکھیں اور گھومیں یہاں تک کہ کعبہ درمیان میں آ جائے۔
+دقة الموقع|Location accuracy|مقام کی درستگی
+دقة الموقع غير متاحة|Location accuracy unavailable|مقام کی درستگی دستیاب نہیں
+اتجاه تقريبي من مركز المدينة|Approximate direction from the city center|شہر کے مرکز سے اندازاً سمت
+اتجاه القبلة قريب|Close to the Qibla direction|قبلے کی سمت قریب ہے
+ثبّت الموبايل لحظة|Hold your phone still|فون کو ایک لمحہ ساکن رکھیں
+لفّ يمينًا|Turn right|دائیں مڑیں
+لفّ يسارًا|Turn left|بائیں مڑیں
+تعذّر تحميل مواقيت الصلاة|Could not load prayer times|نماز کے اوقات لوڈ نہیں ہو سکے
+إعادة المحاولة|Try again|دوبارہ کوشش کریں
+مدينة ثابتة|Fixed city|مقررہ شہر
+تحديث السفر مفعّل|Travel updates on|سفر کی تازہ کاری فعال ہے
+آخر قراءة للموقع|Last location reading|مقام کی آخری ریڈنگ
+جاري تحديث المواقيت…|Updating prayer times…|نماز کے اوقات اپ ڈیٹ ہو رہے ہیں…
+جاري تحديث التنبيهات…|Updating prayer alerts…|نماز کی اطلاعات اپ ڈیٹ ہو رہی ہیں…
+التذكير القادم مجدول|Next reminder scheduled|اگلی یاد دہانی طے ہے
+الإشعار الصامت القادم مجدول|Next silent alert scheduled|اگلی خاموش اطلاع طے ہے
+الأذان القادم مجدول|Next adhan scheduled|اگلی اذان طے ہے
+تنبيهات الصلاة متوقفة|Prayer alerts are off|نماز کی اطلاعات بند ہیں
+الإشعارات غير مسموح بها|Notifications are blocked|اطلاعات کی اجازت نہیں
+اسمح بالتنبيهات الدقيقة|Allow exact alarms|عین وقت پر الارم کی اجازت دیں
+تعذّرت جدولة التنبيهات|Could not schedule alerts|اطلاعات طے نہیں ہو سکیں
+المواقيت غير متاحة للمكان الحالي|Prayer times unavailable for this location|اس مقام کے لیے نماز کے اوقات دستیاب نہیں
+المواقيت متاحة · حالة التنبيه غير مؤكدة|Prayer times available · Alert not confirmed|نماز کے اوقات دستیاب ہیں · اطلاع کی تصدیق نہیں ہوئی
+الموقع الشخصي|Personal website|ذاتی ویب سائٹ
+صوت النقرات|Tap sounds|ٹیپ کی آواز
+صوت التسبيح والعدّ وإكمال الورد.|Sound for tasbih, counting and completing your daily routine.|تسبیح، گنتی اور روزانہ ورد مکمل کرنے کی آواز۔
+تخصيص تنبيهات كل صلاة|Customize each prayer alert|ہر نماز کی یاد دہانی کی ترتیبات
+عند الموعد|At prayer time|نماز کے وقت
+قبل الموعد|Before prayer time|نماز کے وقت سے پہلے
+قبل الموعد بالدقائق|Minutes before prayer time|نماز سے کتنے منٹ پہلے
+استخدم الإعداد العام|Use general setting|عمومی ترتیب استعمال کریں
+إشعار صامت|Silent notification|خاموش اطلاع
+إشعار صلاة صامت|Silent prayer notification|نماز کی خاموش اطلاع
 تستخدم رسائل الإدارة على الهاتف خدمة OneSignal. عند تهيئة الخدمة، تعالج معرّفات التثبيت والاشتراك وبيانات الجهاز والتفاعل مع الرسائل لتوصيل الإشعارات وقياس وصولها. يمكنك تعطيل الإشعارات من إعدادات الهاتف.|The app uses OneSignal for mobile announcements. When initialized, the service processes installation and subscription identifiers, device information and notification interactions to deliver messages and measure delivery. You can turn notifications off in phone settings.|موبائل اعلانات کے لیے OneSignal استعمال ہوتا ہے۔ فعال ہونے پر یہ سروس پیغامات پہنچانے اور ترسیل جانچنے کے لیے تنصیب و رکنیت کے شناختی کوڈ، آلے کی معلومات اور اطلاعات کے ساتھ تعامل پر کارروائی کرتی ہے۔ فون کی ترتیبات سے اطلاعات بند کی جا سکتی ہیں۔
 إذا شاركت في الختمة العامة، يحفظ Firebase اسم القارئ الذي تدخله ورقم الجزء وحالته ووقت الحجز، وتظهر هذه المعلومات للمشاركين. عند إرسال بلاغ، يتلقى فريق التطبيق النص وموضع المشكلة والصفحة ومعلومات المتصفح والمنصة ووقت الإرسال عبر Firebase. يمكنك مراسلة فريق الدعم لطلب حذف هذه البيانات.|If you join the group Quran reading, Firebase stores the reader name you enter, part number, status and reservation time. Participants can see these details. When you send a report, the app team receives its text, the reported section and page, browser and platform details and submission time through Firebase. Contact support to request deletion.|اجتماعی ختم میں آپ کا درج کردہ نام، پارہ، حالت اور وقت Firebase میں محفوظ ہوتے ہیں اور شرکا کو دکھائی دیتے ہیں۔ رپورٹ بھیجنے پر ٹیم کو Firebase کے ذریعے متن، متعلقہ حصہ اور صفحہ، براؤزر، پلیٹ فارم اور وقت ملتے ہیں۔ حذف کرانے کے لیے معاونت سے رابطہ کریں۔
 عندما تنشر دعاءً على الحائط العام، يُرسل نص الدعاء واسم العرض والفئة إلى Firebase ويُحفظ المنشور مع وقت النشر ليظهر للمستخدمين الآخرين. مسح بيانات الهاتف لا يحذف المنشور العام.|When you post on the public prayer wall, the prayer text, display name and category are sent to Firebase and stored with the posting time for other users to see. Clearing phone data does not remove the public post.|عوامی دیوار پر دعا شائع کرنے پر دعا کا متن، ظاہر ہونے والا نام اور زمرہ Firebase کو بھیجے جاتے ہیں اور اشاعت کے وقت کے ساتھ دوسرے صارفین کے لیے محفوظ ہوتے ہیں۔ فون کا ڈیٹا صاف کرنے سے عوامی پوسٹ حذف نہیں ہوتی۔

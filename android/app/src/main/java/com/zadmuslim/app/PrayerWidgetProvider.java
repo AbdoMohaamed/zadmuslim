@@ -275,9 +275,11 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
 
             Calendar now = Calendar.getInstance();
             long nowMs = now.getTimeInMillis();
+            JSONObject instants = json.optJSONObject("instants");
 
             Calendar nextCal = null;
             int foundIdx = -1;
+            String nextClock = null;
 
             // 1. فحص ما إذا كانت الصلاة قد حان وقتها الآن (خلال الـ 15 دقيقة الماضية)
             for (int i = 0; i < keys.length; i++) {
@@ -292,6 +294,9 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
                 cal.set(Calendar.MINUTE, Integer.parseInt(p[1]));
                 cal.set(Calendar.SECOND, 0);
                 cal.set(Calendar.MILLISECOND, 0);
+                if (instants != null && instants.has(jsonKeys[i])) {
+                    cal.setTimeInMillis(instants.optLong(jsonKeys[i], cal.getTimeInMillis()));
+                }
 
                 long pMs = cal.getTimeInMillis();
                 if (nowMs >= pMs && (nowMs - pMs) <= (15 * 60 * 1000L)) {
@@ -316,6 +321,9 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
                 cal.set(Calendar.MINUTE, Integer.parseInt(p[1]));
                 cal.set(Calendar.SECOND, 0);
                 cal.set(Calendar.MILLISECOND, 0);
+                if (instants != null && instants.has(jsonKeys[i])) {
+                    cal.setTimeInMillis(instants.optLong(jsonKeys[i], cal.getTimeInMillis()));
+                }
 
                 if (cal.getTimeInMillis() > nowMs) {
                     nextCal = cal;
@@ -325,6 +333,21 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
             }
 
             // 3. إذا انتهت صلوات اليوم بعد العشاء، الصلاة القادمة هي فجر الغد
+            if (foundIdx == -1) {
+                long tomorrowFajr = instants == null ? 0 : instants.optLong("TomorrowFajr");
+                if (tomorrowFajr > nowMs) {
+                    foundIdx = 0;
+                    nextCal = (Calendar) now.clone();
+                    nextCal.setTimeInMillis(tomorrowFajr);
+                    nextClock = json.optString("tomorrowFajrTime");
+                } else if (instants != null) {
+                    res.prayerKey = "";
+                    res.prayerName = "";
+                    res.prayerTime12H = "--:--";
+                    res.countdownText = "";
+                    return res;
+                }
+            }
             if (foundIdx == -1) {
                 foundIdx = 0; // Fajr
                 String raw = getPrayerTimeRaw(json, "Fajr", "fajr", "05:00");
@@ -341,7 +364,7 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
 
             res.prayerKey = keys[foundIdx];
             res.prayerName = names[foundIdx];
-            String targetRaw = getPrayerTimeRaw(json, jsonKeys[foundIdx], keys[foundIdx], "");
+            String targetRaw = nextClock != null ? nextClock : getPrayerTimeRaw(json, jsonKeys[foundIdx], keys[foundIdx], "");
             res.prayerTime12H = formatPrayerTime12H(targetRaw);
 
             long diffMs = nextCal.getTimeInMillis() - nowMs;

@@ -2024,8 +2024,13 @@ function initPrayerTimes() {
     }
     // A background travel update may already have replaced the alarms for the saved coordinates.
     if (savedCity !== 'gps' || localStorage.getItem('zad_travel_updates') !== '1') fetchPrayerTimes(savedCity);
-
-
+    const refresh = () => {
+        if (document.hidden) return;
+        const city = localStorage.getItem('selected_prayer_city');
+        if (city && (city !== 'gps' || localStorage.getItem('zad_travel_updates') !== '1')) fetchPrayerTimes(city);
+    };
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('online', refresh);
 }
 
 function checkSpecialTimesNotice() {
@@ -2057,16 +2062,85 @@ function checkSpecialTimesNotice() {
 
 let prayerRequestVersion = 0;
 let prayerFetchController;
+function prayerCalendarUrl(source, date) {
+    return source + '&year=' + date.getFullYear() + '&month=' + (date.getMonth() + 1);
+}
+
+async function fetchPrayerCalendar(source, options) {
+    let saved;
+    try {
+        const cache = JSON.parse(localStorage.getItem('zad_alarm_calendar_v3:' + source) || 'null');
+        if (Array.isArray(cache?.entries) && cache.entries.length) {
+            saved = { ok: true, calendarSavedAt: cache.fetchedAt, json: async () => ({ code: 200, data: cache.entries }) };
+        }
+    } catch {}
+    if (saved && navigator.onLine === false) return saved;
+    let response;
+    try {
+        response = await fetch(source, options);
+        if (response.ok || (response.status !== 404 && response.status < 500)) return response;
+    } catch (error) {
+        if (options.signal?.aborted) throw error;
+    }
+    if (saved && !options.signal?.aborted) return saved;
+    const request = new URL(source);
+    const year = request.searchParams.get('year');
+    const month = request.searchParams.get('month');
+    const endpoint = request.searchParams.has('city') ? 'calendarByCity' : 'calendar';
+    request.searchParams.delete('year');
+    request.searchParams.delete('month');
+    request.searchParams.set('iso8601', 'true');
+    return fetch('https://api.aladhan.com/v1/' + endpoint + '/' + year + '/' + month + '?' + request.searchParams, options);
+}
+
+function prayerCalendarDate(now, zone) {
+    if (!zone) return now;
+    const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(now);
+    const date = Object.fromEntries(parts.map(part => [part.type, Number(part.value)]));
+    return new Date(date.year, date.month - 1, date.day, 12);
+}
+
+function prayerMoment(date, clock, stamp) {
+    if (typeof stamp === 'string' && Number.isFinite(Date.parse(stamp))) return new Date(stamp);
+    const [hour, minute] = (clock || '').split(' ')[0].split(':').map(Number);
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate(), hour, minute, 0);
+}
+
+function prayerCalendarDay(result, date) {
+    const day = result?.code === 200 && Array.isArray(result.data) && result.data[date.getDate() - 1];
+    const expected = [String(date.getDate()).padStart(2, '0'), String(date.getMonth() + 1).padStart(2, '0'), date.getFullYear()].join('-');
+    return day?.date?.gregorian?.date === expected ? day : null;
+}
+
+window.zadPrayerCalendarUrl = prayerCalendarUrl;
+window.zadFetchPrayerCalendar = fetchPrayerCalendar;
+window.zadPrayerCalendarDate = prayerCalendarDate;
+
+function prayerClockTimes(timings) {
+    return Object.fromEntries(Object.entries(timings || {}).map(([key, value]) =>
+        [key, typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value) ? value.slice(11, 16) : value]));
+}
+
 async function fetchPrayerTimes(cityKey) {
     const requestVersion = ++prayerRequestVersion;
     prayerFetchController?.abort();
+    window.zadPrayerLoadFailed = false;
     window.zadPrayerVerified = false;
+    if (window.Capacitor?.isNativePlatform?.()) window.NativeAdhanService?.showPrayerStatus?.('جاري تحديث المواقيت…');
+    window.zadPrayerCalendarZone = null;
+    window.zadPrayerInstants = null;
+    window.zadTomorrowPrayer = null;
     prayerTimings = null;
     window.prayerTimings = null;
     if (prayerTimerInterval) clearInterval(prayerTimerInterval);
     navigator.serviceWorker?.controller?.postMessage({ type: "SCHEDULE_PRAYERS", schedule: [] });
     let previous;
     try { previous=JSON.parse(localStorage.getItem('zad_prayer_verified')||'null'); } catch {}
+    const preferencesChanged = previous && (previous.city !== cityKey || previous.method !== (localStorage.getItem('zad_prayer_method') || '') ||
+        previous.school !== (localStorage.getItem('zad_prayer_school') || '0'));
+    if (preferencesChanged) useFallbackTimings();
     let storedSchedule;
     try { storedSchedule=JSON.parse(localStorage.getItem('zad_alarm_days')||'null'); } catch {}
     let offlinePrayer;
@@ -2079,13 +2153,23 @@ async function fetchPrayerTimes(cityKey) {
     const backgroundTravel = cityKey === 'gps' && localStorage.getItem('zad_travel_updates') === '1';
     if ((storedSchedule && storedSchedule.signature!==scheduleSignature) || !previous || previous.city!==cityKey || previous.method!==(localStorage.getItem('zad_prayer_method')||'') || previous.school!==(localStorage.getItem('zad_prayer_school')||'0') || previous.offset!==new Date().getTimezoneOffset() || previous.zone!==Intl.DateTimeFormat().resolvedOptions().timeZone) { if(!offlinePrayer?.renewed && !backgroundTravel) await window.NativeAdhanService?.cancelPrayerAlarms?.(); }
     if (requestVersion !== prayerRequestVersion) return;
+    if (preferencesChanged && window.Capacitor?.getPlatform?.() === 'ios') {
+        await window.NativeAdhanService?.updateWidget?.();
+        if (requestVersion !== prayerRequestVersion) return;
+    }
     let url;
     let cacheKey;
 
     const now = new Date();
-    const localDateStr = `${now.getFullYear()}_${String(now.getMonth() + 1).padStart(2, '0')}_${String(now.getDate()).padStart(2, '0')}`;
+    const cityZone = CITY_CONFIGS[cityKey]?.timeZone;
+    const calendarDate = prayerCalendarDate(now, cityZone);
+    const localDateStr = `${calendarDate.getFullYear()}_${String(calendarDate.getMonth() + 1).padStart(2, '0')}_${String(calendarDate.getDate()).padStart(2, '0')}`;
     const userTz = (Intl && Intl.DateTimeFormat) ? Intl.DateTimeFormat().resolvedOptions().timeZone : "";
-    const tzParam = userTz ? `&timezonestring=${encodeURIComponent(userTz)}` : "";
+    const prayerZone = cityZone || userTz;
+    const tzParam = prayerZone ? `&timezonestring=${encodeURIComponent(prayerZone)}` : "";
+    const webHost = !window.Capacitor?.isNativePlatform?.() && window.location?.hostname?.endsWith('.vercel.app');
+    const origin = webHost ? window.location.origin : 'https://zadmuslim-zeta.vercel.app';
+    const endpoint = origin + '/api/prayer-calendar';
 
     if (cityKey === "gps") {
         const savedGps = localStorage.getItem("gps_prayer_coords");
@@ -2095,8 +2179,9 @@ async function fetchPrayerTimes(cityKey) {
                 if (Number.isFinite(Number(parsed.lat)) && Number.isFinite(Number(parsed.lng)) && Math.abs(Number(parsed.lat)) <= 90 && Math.abs(Number(parsed.lng)) <= 180) {
                     const latNum = Number(parsed.lat);
                     const lngNum = Number(parsed.lng);
-                    cacheKey = `prayer_times_gps_regional_${latNum.toFixed(2)}_${lngNum.toFixed(2)}_${localDateStr}`;
-                    url = `https://api.aladhan.com/v1/timings?latitude=${latNum}&longitude=${lngNum}${tzParam}`;
+                    const latitude = latNum.toFixed(6), longitude = lngNum.toFixed(6);
+                    cacheKey = `prayer_times_gps_${latitude}_${longitude}_${localDateStr}`;
+                    url = `${endpoint}?latitude=${latitude}&longitude=${longitude}${tzParam}`;
                 }
             } catch(e) {}
         }
@@ -2107,7 +2192,7 @@ async function fetchPrayerTimes(cityKey) {
         const config = CITY_CONFIGS[cityKey];
         if (!config) { useFallbackTimings(); return; }
         cacheKey = `prayer_times_${cityKey}_${localDateStr}`;
-        url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(config.city)}&country=${encodeURIComponent(config.country)}&method=${config.method}${tzParam}`;
+        url = `${endpoint}?city=${encodeURIComponent(config.city)}&country=${encodeURIComponent(config.country)}&method=${config.method}${tzParam}`;
     }
 
     const methodOverride = localStorage.getItem('zad_prayer_method') || '';
@@ -2118,72 +2203,137 @@ async function fetchPrayerTimes(cityKey) {
     }
     const school = localStorage.getItem('zad_prayer_school') === '1' ? '1' : '0';
     url += '&school=' + school;
-    cacheKey += '_clock_v2_' + methodOverride + '_' + school + '_' + userTz + '_' + now.getTimezoneOffset();
+    cacheKey += '_calendar_v2_' + methodOverride + '_' + school + '_' + prayerZone + '_' + now.getTimezoneOffset();
     window.zadPrayerApiSource = url;
+    window.zadPrayerCalendarZone = cityZone || null;
     const markVerified = () => {
         window.zadPrayerVerified = true;
-        localStorage.setItem('zad_prayer_verified', JSON.stringify({ date: new Date().toLocaleDateString('en-CA'), city: cityKey, method: methodOverride, school, offset: new Date().getTimezoneOffset(), zone: userTz }));
+        localStorage.setItem('zad_prayer_verified', JSON.stringify({ date: new Date().toLocaleDateString('en-CA'), city: cityKey, method: methodOverride, school, offset: new Date().getTimezoneOffset(), zone: userTz, calendarDate: calendarDate.toDateString() }));
         document.dispatchEvent(new Event('zad:prayer-updated'));
     };
     const validTimings = value => ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].every(key => /^(?:[01]\d|2[0-3]):[0-5]\d/.test(value?.[key] || ''));
-    const apiDate = String(now.getDate()).padStart(2, '0') + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + now.getFullYear();
-    url = url.replace('/timings?', '/timings/' + apiDate + '?').replace('/timingsByCity?', '/timingsByCity/' + apiDate + '?');
-    const cached = localStorage.getItem(cacheKey);
+    url = prayerCalendarUrl(url, calendarDate);
+    let cached = localStorage.getItem(cacheKey);
+    if (!cached) {
+        try {
+            const month = JSON.parse(localStorage.getItem('zad_alarm_calendar_v3:' + url) || 'null');
+            const calendar = { code: 200, data: month?.entries };
+            const entry = prayerCalendarDay(calendar, calendarDate);
+            if (entry && validTimings(prayerClockTimes(entry.timings))) {
+                const tomorrow = new Date(calendarDate.getFullYear(), calendarDate.getMonth(), calendarDate.getDate() + 1);
+                const tomorrowUrl = prayerCalendarUrl(window.zadPrayerApiSource, tomorrow);
+                const nextMonth = tomorrowUrl === url ? month :
+                    JSON.parse(localStorage.getItem('zad_alarm_calendar_v3:' + tomorrowUrl) || 'null');
+                cached = JSON.stringify({
+                    timings: prayerClockTimes(entry.timings), instants: entry.timings, fetchedAt: month.fetchedAt,
+                    tomorrow: prayerCalendarDay({ code: 200, data: nextMonth?.entries }, tomorrow)?.timings
+                });
+            }
+        } catch {}
+    }
+    if (!cached && storedSchedule?.signature === scheduleSignature && storedSchedule.source === window.zadPrayerApiSource) {
+        const savedDays = storedSchedule.days || [];
+        const tomorrow = new Date(calendarDate.getFullYear(), calendarDate.getMonth(), calendarDate.getDate() + 1);
+        const entry = savedDays.find(day => day.date === calendarDate.toLocaleDateString('en-CA'));
+        if (entry) cached = JSON.stringify({
+            timings: prayerClockTimes(entry.timings), instants: entry.timings, fetchedAt: 0,
+            tomorrow: savedDays.find(day => day.date === tomorrow.toLocaleDateString('en-CA'))?.timings
+        });
+    }
+    let cachedTimings;
+    function loadTomorrow(calendar) {
+        const tomorrow = new Date(calendarDate.getFullYear(), calendarDate.getMonth(), calendarDate.getDate() + 1);
+        const tomorrowUrl = prayerCalendarUrl(window.zadPrayerApiSource, tomorrow);
+        if (tomorrowUrl === url && calendar) {
+            window.zadTomorrowPrayer = prayerCalendarDay(calendar, tomorrow)?.timings;
+            return;
+        }
+        const control = new AbortController();
+        const limit = window.setTimeout?.(() => control.abort(), 8000);
+        fetchPrayerCalendar(tomorrowUrl, { signal: control.signal }).then(response => response.ok ? response.json() : null).then(result => {
+            if (requestVersion !== prayerRequestVersion) return;
+            window.zadTomorrowPrayer = prayerCalendarDay(result, tomorrow)?.timings;
+            try {
+                const saved = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+                if (saved) localStorage.setItem(cacheKey, JSON.stringify({ ...saved, tomorrow: window.zadTomorrowPrayer }));
+            } catch {}
+            document.dispatchEvent(new Event('zad:prayer-updated'));
+            window.NativeAdhanService?.updateWidget?.(window.prayerTimings);
+        }).catch(() => {}).finally(() => window.clearTimeout?.(limit));
+    }
 
     if (cached) {
         try {
-            prayerTimings = JSON.parse(cached);
-            if (!validTimings(prayerTimings)) throw new Error("Invalid timings");
+            const saved = JSON.parse(cached);
+            if (!validTimings(saved.timings)) throw new Error("Invalid timings");
+            prayerTimings = cachedTimings = saved.timings;
+            window.zadPrayerInstants = saved.instants;
+            window.zadTomorrowPrayer = saved.tomorrow;
             window.prayerTimings = prayerTimings;
             markVerified();
             renderPrayerTimesUI(prayerTimings);
             startPrayerCountdown();
             initFastingTracker();
-            if (window.NativeAdhanService && typeof window.NativeAdhanService.schedulePrayers === "function") {
-                window.NativeAdhanService.schedulePrayers(prayerTimings);
+            if (navigator.onLine === false || Date.now() - saved.fetchedAt < 15 * 60 * 1000) {
+                window.NativeAdhanService?.schedulePrayers?.(prayerTimings);
+                return;
             }
-            return;
         } catch(e) {}
     }
 
     // Native timings are calculated for today and checked against the exact
     // location/settings context. Alarm renewal may be off while timings are valid.
-    const hasLocalTimings = validTimings(offlinePrayer?.timings);
+    const hasLocalTimings = (!cityZone || cityZone === userTz) && validTimings(offlinePrayer?.timings);
     const showLocalTimings = () => {
         if (hasLocalTimings) {
             prayerTimings=offlinePrayer.timings;window.prayerTimings=prayerTimings;
             markVerified();renderPrayerTimesUI(prayerTimings);startPrayerCountdown();initFastingTracker();
         }
     };
-    const clockChanged = () => now.getTimezoneOffset() !== new Date().getTimezoneOffset() || userTz !== Intl.DateTimeFormat().resolvedOptions().timeZone || now.toDateString() !== new Date().toDateString();
+    const clockChanged = () => now.getTimezoneOffset() !== new Date().getTimezoneOffset() || userTz !== Intl.DateTimeFormat().resolvedOptions().timeZone ||
+        now.toDateString() !== new Date().toDateString() || calendarDate.toDateString() !== prayerCalendarDate(new Date(), cityZone).toDateString();
     const fallbackToLocal = () => {
         if (requestVersion !== prayerRequestVersion) return;
         if (clockChanged()) { fetchPrayerTimes(cityKey); return; }
-        if (!hasLocalTimings) useFallbackTimings();
+        if (cachedTimings) window.NativeAdhanService?.schedulePrayers?.(cachedTimings);
+        else if (!hasLocalTimings) useFallbackTimings();
+        else if (window.Capacitor?.isNativePlatform?.()) window.NativeAdhanService?.showPrayerStatus?.('المواقيت متاحة · حالة التنبيه غير مؤكدة');
     };
-    showLocalTimings();
+    if (!cachedTimings) showLocalTimings();
     const controller = new AbortController();
     prayerFetchController = controller;
     const timeout = setTimeout(() => controller.abort(), 8000);
-    fetch(url, { cache: "no-store", signal: controller.signal })
-        .then(res => { if (!res.ok) throw new Error("Unavailable"); return res.json(); })
-        .then(result => {
+    fetchPrayerCalendar(url, { cache: "no-store", signal: controller.signal })
+        .then(async res => {
+            if (!res.ok) throw new Error("Unavailable");
+            return { result: await res.json(), fetchedAt: res.calendarSavedAt ?? Date.now() };
+        })
+        .then(({ result, fetchedAt }) => {
             if (requestVersion !== prayerRequestVersion) return;
             if (clockChanged()) {
                 fetchPrayerTimes(cityKey);
                 return;
             }
-            if (result && result.code === 200 && validTimings(result.data?.timings)) {
-                const meta = result.data.meta;
+            const day = prayerCalendarDay(result, calendarDate);
+            const timings = prayerClockTimes(day?.timings);
+            if (validTimings(timings)) {
+                window.zadLatestPrayerCalendar = { url, data: result.data, fetchedAt };
+                try {
+                    localStorage.setItem('zad_alarm_calendar_v3:' + url, JSON.stringify({ entries: result.data, fetchedAt }));
+                } catch {}
+                const meta = day.meta;
                 const context = JSON.stringify([localStorage.getItem('selected_prayer_city'),localStorage.getItem('zad_prayer_method')||'',localStorage.getItem('zad_prayer_school')||'0',localStorage.getItem('gps_prayer_coords')]);
                 localStorage.removeItem?.('zad_local_prayer_calculation');
-                if (meta?.method?.params && Number.isFinite(meta.latitude) && Number.isFinite(meta.longitude)) {
+                if ((!cityZone || cityZone === userTz) && meta?.method?.params && Number.isFinite(meta.latitude) && Number.isFinite(meta.longitude)) {
                     localStorage.setItem('zad_local_prayer_calculation', JSON.stringify({context,latitude:meta.latitude,longitude:meta.longitude,params:meta.method.params,methodId:meta.method.id,school:Number(localStorage.getItem('zad_prayer_school')||0),latitudeAdjustmentMethod:meta.latitudeAdjustmentMethod,offset:meta.offset}));
                 }
-                prayerTimings = result.data.timings;
+                prayerTimings = timings;
+                window.zadPrayerInstants = day.timings;
+                if (Number.isFinite(Date.parse(day.timings.Fajr))) loadTomorrow(result);
                 window.prayerTimings = prayerTimings;
                 markVerified();
-                localStorage.setItem(cacheKey, JSON.stringify(prayerTimings));
+                localStorage.setItem(cacheKey, JSON.stringify({ timings: prayerTimings, instants: day.timings,
+                    tomorrow: window.zadTomorrowPrayer, fetchedAt }));
                 localStorage.setItem("last_active_prayer_timings", JSON.stringify(prayerTimings));
                 renderPrayerTimesUI(prayerTimings);
                 startPrayerCountdown();
@@ -2206,7 +2356,9 @@ async function fetchPrayerTimes(cityKey) {
 }
 
 function useFallbackTimings() {
+    if (window.Capacitor?.isNativePlatform?.()) window.NativeAdhanService?.showPrayerStatus?.('المواقيت غير متاحة للمكان الحالي');
     window.zadPrayerVerified = false;
+    window.zadPrayerLoadFailed = true;
     prayerTimings = null; window.prayerTimings = null;
     if (prayerTimerInterval) clearInterval(prayerTimerInterval);
     const timer = document.getElementById('next-prayer-timer'); if (timer) timer.textContent = '--:--';
@@ -2278,16 +2430,15 @@ async function syncPrayersWithServiceWorker(timings) {
         const now = new Date();
         const prayers = {Fajr:"صلاة الفجر", Dhuhr:"صلاة الظهر", Asr:"صلاة العصر", Maghrib:"صلاة المغرب", Isha:"صلاة العشاء"};
         const schedule = [];
-        function appendDay(date, dayTimings) {
+        function appendDay(date, dayTimings, instants) {
             for (const [key, name] of Object.entries(prayers)) {
                 const time = dayTimings[key];
                 if (typeof time !== "string" || !/^(?:[01]\d|2[0-3]):[0-5]\d(?: |$)/.test(time)) continue;
-                const [hour, minute] = time.split(" ")[0].split(":").map(Number);
-                const timestamp = new Date(date.getFullYear(), date.getMonth(), date.getDate(), hour, minute).getTime();
+                const timestamp = prayerMoment(date, time, instants?.[key]).getTime();
                 schedule.push({name, key:key.toLowerCase(), timestamp, timeStr:time});
             }
         }
-        appendDay(now, timings);
+        appendDay(now, timings, window.zadPrayerInstants);
         const postToSW = (worker) => {
             if (worker && revision === webScheduleRevision && window.zadPrayerVerified && timings === window.prayerTimings) {
                 localStorage.setItem("zad_cached_prayers_schedule", JSON.stringify(schedule));
@@ -2310,15 +2461,20 @@ async function syncPrayersWithServiceWorker(timings) {
         const worker = navigator.serviceWorker.controller || (await navigator.serviceWorker.ready).active;
         postToSW(worker);
         if (!worker || !window.zadPrayerApiSource) return;
-        const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-        const date = [String(tomorrow.getDate()).padStart(2,"0"), String(tomorrow.getMonth()+1).padStart(2,"0"), tomorrow.getFullYear()].join("-");
-        const url = new URL(window.zadPrayerApiSource);
-        url.pathname += "/" + date;
-        const response = await fetch(url, {cache:"no-store", signal:AbortSignal.timeout(8000)});
-        if (!response.ok) return;
-        const result = await response.json();
-        if (result.code !== 200 || result.data?.date?.gregorian?.date !== date || !result.data.timings) return;
-        appendDay(tomorrow, result.data.timings);
+        const today = prayerCalendarDate(now, window.zadPrayerCalendarZone);
+        const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+        const source = window.zadPrayerApiSource;
+        const url = prayerCalendarUrl(source, tomorrow);
+        const latest = window.zadLatestPrayerCalendar;
+        let result = latest?.url === url ? { code: 200, data: latest.data } : null;
+        if (!result) {
+            const response = await fetchPrayerCalendar(url, {signal:AbortSignal.timeout(8000)});
+            if (!response.ok) return;
+            result = await response.json();
+        }
+        const day = prayerCalendarDay(result, tomorrow);
+        if (!day?.timings || source !== window.zadPrayerApiSource || !window.zadPrayerVerified) return;
+        appendDay(tomorrow, prayerClockTimes(day.timings), day.timings);
         postToSW(worker);
     } catch(e) {
         console.warn("Failed to sync prayers with Service Worker:", e);
@@ -2332,12 +2488,14 @@ function startPrayerCountdown() {
     const updateCountdown = () => {
         if (!prayerTimings) return;
         const verified = JSON.parse(localStorage.getItem('zad_prayer_verified') || 'null');
-        if (verified?.date !== new Date().toLocaleDateString('en-CA') || verified.offset !== new Date().getTimezoneOffset() || verified.zone !== Intl.DateTimeFormat().resolvedOptions().timeZone) {
+        const now = new Date();
+        const today = window.zadPrayerCalendarDate?.(now, window.zadPrayerCalendarZone) || now;
+        if (verified?.date !== now.toLocaleDateString('en-CA') || verified.offset !== now.getTimezoneOffset() || verified.zone !== Intl.DateTimeFormat().resolvedOptions().timeZone ||
+            (verified.calendarDate && verified.calendarDate !== today.toDateString())) {
             clearInterval(prayerTimerInterval);
             fetchPrayerTimes(localStorage.getItem('selected_prayer_city') || 'Cairo');
             return;
         }
-        const now = new Date();
         const prayersList = [
             { name: "صلاة الفجر", key: "fajr", time: prayerTimings.Fajr },
             { name: "الشروق", key: "sunrise", time: prayerTimings.Sunrise },
@@ -2348,16 +2506,22 @@ function startPrayerCountdown() {
         ];
 
         const preferences = window.NativeAdhanService.webPrayerPreferences();
+        const native = window.Capacitor?.isNativePlatform?.();
+        const instant = prayer => window.zadPrayerInstants?.[prayer.key[0].toUpperCase() + prayer.key.slice(1)];
+        const moment = prayer => typeof prayerMoment === 'function' ? prayerMoment(today, prayer.time, instant(prayer)) :
+            new Date(today.getFullYear(), today.getMonth(), today.getDate(), ...prayer.time.split(' ')[0].split(':').map(Number));
         for (const p of prayersList) {
-            if (p.key === "sunrise" || preferences.enabledPrayers[p.key] === false) continue;
-            const [ph, pm] = p.time.split(" ")[0].split(":").map(Number);
-            const pDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), ph, pm, 0);
+            const rule = preferences.prayerRules?.[p.key];
+            if (native || p.key === "sunrise" || (!rule && preferences.enabledPrayers[p.key] === false)) continue;
+            const minutes = rule?.minutes ?? (preferences.prePrayer === false ? 0 : preferences.prePrayerInterval);
+            const mode = rule?.mode ?? (preferences.adhan === false ? "off" : "adhan");
+            const pDate = moment(p);
             const diffMs = pDate.getTime() - now.getTime();
             const elapsedMs = now.getTime() - pDate.getTime();
             const dateStr = `${now.getFullYear()}_${now.getMonth()}_${now.getDate()}`;
 
             // أ) تنبيه اقتراب موعد الصلاة قبل 5 دقائق (بين 5 دقائق و 4 دقائق قبل الوقت)
-            if (preferences.prePrayer !== false && diffMs > 0 && diffMs <= preferences.prePrayerInterval * 60000) {
+            if (minutes > 0 && diffMs > 0 && diffMs <= minutes * 60000) {
                 const preKey = `pre_${p.key}_${dateStr}`;
                 if (!window._prePrayerAlertTriggered) window._prePrayerAlertTriggered = {};
                 if (!window._prePrayerAlertTriggered[preKey] && localStorage.getItem(preKey) !== "1") {
@@ -2380,7 +2544,7 @@ function startPrayerCountdown() {
             }
 
             // ب) إذا دخل وقت الصلاة في اللحظة الراهنة بالضبط (أثناء متابعة العداد التنازلي)
-            if (preferences.adhan !== false && elapsedMs >= 0 && elapsedMs <= 15 * 1000) {
+            if (mode !== "off" && elapsedMs >= 0 && elapsedMs <= 15 * 1000) {
                 const todayPrayerKey = `${p.key}_${dateStr}`;
                 const lastTriggered = localStorage.getItem("zad_last_adhan_date_key");
                 if (window._lastAdhanTriggeredKey !== todayPrayerKey && lastTriggered !== todayPrayerKey) {
@@ -2388,7 +2552,11 @@ function startPrayerCountdown() {
                     localStorage.setItem("zad_last_adhan_date_key", todayPrayerKey);
                     // صمام أمان صارم: تشغيل الأذان فقط إذا كان العداد يعمل مسبقاً والتطبيق مفتوح عند حلول الوقت وليس عند الفتح المفاجئ
                     if (window._hasPrayerCountdownStarted) {
-                        triggerPrayerAdhanNotification(p.name, p.key);
+                        if (mode === 'adhan') triggerPrayerAdhanNotification(p.name, p.key);
+                        else if (!navigator.serviceWorker?.controller && "Notification" in window && Notification.permission === "granted") {
+                            const { title, body } = prayerNotificationText(p.name);
+                            new Notification(title, { body, silent: true });
+                        }
                     }
                     break;
                 }
@@ -2400,8 +2568,7 @@ function startPrayerCountdown() {
         let nextPrayerDate = null;
 
         for (const p of prayersList) {
-            const [h, m] = p.time.split(" ")[0].split(":").map(Number);
-            const pDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
+            const pDate = moment(p);
 
             if (pDate > now) {
                 nextPrayer = p;
@@ -2413,8 +2580,13 @@ function startPrayerCountdown() {
         // إذا انتهت صلوات اليوم كلها، فالصلاة القادمة فجر الغد
         if (!nextPrayer) {
             nextPrayer = prayersList[0];
-            const [h, m] = prayersList[0].time.split(" ")[0].split(":").map(Number);
-            nextPrayerDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, h, m, 0);
+            const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+            const tomorrowStamp = window.zadTomorrowPrayer?.Fajr;
+            const [h, m] = nextPrayer.time.split(" ")[0].split(":").map(Number);
+            if (tomorrowStamp || !Number.isFinite(Date.parse(window.zadPrayerInstants?.Fajr))) {
+                nextPrayerDate = typeof prayerMoment === 'function' ? prayerMoment(tomorrow, nextPrayer.time, tomorrowStamp)
+                    : new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate(), h, m, 0);
+            }
         }
 
         // إبراز بطاقة الصلاة القادمة
@@ -2443,7 +2615,7 @@ function startPrayerCountdown() {
 
         if (nameEl) nameEl.textContent = nextPrayer.name;
         if (timerEl) {
-            timerEl.textContent = `${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+            timerEl.textContent = nextPrayerDate ? `${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}` : "--:--";
         }
     };
 
@@ -2860,6 +3032,7 @@ function getAudioContext() {
 // صوت خرزة السبحة اللطيف
 function playBeadSound(frequency = 500) {
     try {
+        if (localStorage.getItem('zad_tasbih_sound_enabled') === 'false') return;
         const ctx = getAudioContext();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
@@ -2884,6 +3057,7 @@ function playBeadSound(frequency = 500) {
 // نغمة اكتمال الورد
 function playCompletionChime() {
     try {
+        if (localStorage.getItem('zad_tasbih_sound_enabled') === 'false') return;
         const ctx = getAudioContext();
         const notes = [523.25, 659.25, 783.99, 1046.50]; // نغمات مريحة C5, E5, G5, C6
         notes.forEach((freq, idx) => {
@@ -3226,14 +3400,31 @@ function formatDuration(ms) {
    ========================================================================== */
 function initQiblaCompass() {
  const $=id=>document.getElementById(id),modal=$('qibla-modal'),open=$('btn-open-qibla');
- if(!modal||!open||modal.dataset.initialized)return;modal.dataset.initialized='true';
+ const section=modal?.closest?.('#qibla-section');
+ if(!modal||(!open&&!section)||modal.dataset.initialized)return;modal.dataset.initialized='true';
+ const visible=()=>section ? section.classList.contains('active-service-view') : modal.classList.contains('open');
  const text=$('compass-sensor-text'),dial=$('compass-dial'),pointer=$('compass-qibla-pointer');
  let bearing=null,filtered=null,active=false,epoch=0,timer=null,aligned=false,gpsBusy=false;
+ let stableSamples=0;
+ let compassLocation=null;
+ const guidance=$('qibla-guidance'),quality=$('qibla-location-quality'),viewfinder=$('qibla-viewfinder');
+ const label=value=>window.ZadI18n?.t(value)||value;
+ const number=value=>new Intl.NumberFormat(window.ZadI18n?.language||'ar').format(Math.round(value));
  const normalize=n=>(n%360+360)%360;
  const valid=(lat,lng)=>typeof lat==='number'&&typeof lng==='number'&&Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180;
- const reset=()=>{filtered=null;aligned=false;dial.style.transform='rotate(0deg)';dial.style.borderColor='';dial.style.boxShadow='';};
+ const reset=()=>{filtered=null;aligned=false;stableSamples=0;dial.style.transform='rotate(0deg)';dial.style.borderColor='';dial.style.boxShadow='';modal.dataset.qiblaAligned='false';delete modal.dataset.qiblaTracking;if(viewfinder)viewfinder.style.removeProperty('--qibla-position');if(guidance)guidance.hidden=true;};
  function refresh(){
   let coords=null,city;try{city=localStorage.getItem('selected_prayer_city');if(city==='gps'){const p=JSON.parse(localStorage.getItem('gps_prayer_coords')||'null');if(p&&valid(p.lat,p.lng))coords={...p,name:'الموقع المحفوظ — حدّثه إذا انتقلت'};}else if(typeof QIBLA_CITIES_COORDS!=='undefined')coords=QIBLA_CITIES_COORDS[city];}catch{}
+  if(compassLocation)coords=compassLocation;
+  if(quality){
+   quality.hidden=!coords;
+   if(coords){
+    const accuracy=coords.accuracy;
+    quality.textContent=Number.isFinite(accuracy)&&accuracy>0
+     ? label('دقة الموقع')+' · ±'+number(accuracy)+' '+label('متر')
+     : label(compassLocation||city==='gps'?'دقة الموقع غير متاحة':'اتجاه تقريبي من مركز المدينة');
+   }
+  }
   reset();bearing=null;
   if(coords&&valid(coords.lat,coords.lng)){
    const rad=Math.PI/180,phi=coords.lat*rad,delta=(39.8262-coords.lng)*rad;
@@ -3243,14 +3434,20 @@ function initQiblaCompass() {
   $('qibla-city-name').textContent=coords?.name||'لم يتم تحديد موقع موثوق';
   $('qibla-angle-value').textContent=bearing===null?'—':Math.round(bearing)+'° من الشمال';
   pointer.hidden=bearing===null;
+  const displayAngle=$('qibla-dial-angle'),cardinal=$('qibla-cardinal-direction');
+  if(displayAngle)displayAngle.textContent=bearing===null?'—':Math.round(bearing)+'°';
+  if(cardinal){
+   const directions=['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب'];
+   cardinal.textContent=bearing===null?'':label(directions[Math.round(bearing/45)%8]);
+  }
   if(bearing!==null)pointer.style.transform='rotate('+bearing+'deg)';
   text.textContent=bearing===null?'حدّد موقعك الحالي لحساب القبلة، خصوصًا إذا كنت داخل مكة.':'زاوية القبلة محسوبة للموقع الموضّح. فعّل البوصلة ثم ضع الهاتف مسطحًا وبالوضع الطولي، بعيدًا عن المعادن.';
  }
  function removeSensor(){epoch++;clearTimeout(timer);active=false;window.removeEventListener('deviceorientation',handle,true);window.removeEventListener('deviceorientationabsolute',handle,true);reset();}
- document.addEventListener('zad:location-updated',()=>{if(modal.classList.contains('open'))refresh();});
+ document.addEventListener('zad:location-updated',()=>{if(visible())refresh();});
  function invalid(message){reset();text.textContent=message;}
  function handle(e){
-  if(!active||!modal.classList.contains('open')||bearing===null)return;
+  if(!active||!visible()||bearing===null)return;
   if(!Number.isFinite(e.webkitCompassHeading)&&e.absolute!==true&&e.type!=='deviceorientationabsolute'){if(filtered===null)invalid('الحساس لم يوفّر اتجاه الشمال. الزاوية المعروضة للموقع فقط؛ استخدم بوصلة موثوقة لتوجيهها.');return;}
   const screenAngle=normalize(Number(window.screen?.orientation?.angle??window.orientation??0));
   if(screenAngle!==0){invalid('اجعل الشاشة في الوضع الطولي وضع الهاتف مسطحًا لقراءة الاتجاه.');return;}
@@ -3262,10 +3459,24 @@ function initQiblaCompass() {
   }else if((e.absolute===true||e.type==='deviceorientationabsolute')&&Number.isFinite(e.alpha))heading=normalize(360-e.alpha);
   if(heading===null){invalid('الحساس لم يوفّر اتجاه الشمال. الزاوية المعروضة للموقع فقط؛ استخدم بوصلة موثوقة لتوجيهها.');return;}
   clearTimeout(timer);timer=setTimeout(()=>{if(active)invalid('توقفت قراءة الحساس. اضغط تفعيل الحساس لإعادة المحاولة.');},6000);
-  filtered=filtered===null?heading:normalize(filtered+(normalize(heading-filtered+180)-180)*.35);
+  filtered=filtered===null?heading:filtered+(normalize(heading-filtered+180)-180)*.35;
   dial.style.transform='rotate('+(-filtered)+'deg)';
-  const near=Math.abs(normalize(filtered-bearing+180)-180)<=6;
+  const difference=normalize(bearing-filtered+180)-180;
+  const rawDifference=normalize(bearing-heading+180)-180;
+  stableSamples=Math.abs(difference)<=6&&Math.abs(rawDifference)<=6 ? stableSamples+1 : 0;
+  const near=stableSamples>=3;
   if(near&&!aligned&&navigator.vibrate)navigator.vibrate(40);aligned=near;
+  modal.dataset.qiblaAligned=String(near);
+  if(viewfinder){
+   modal.dataset.qiblaTracking='true';
+   const position=near?50:50+Math.max(-1,Math.min(1,difference/70))*34;
+   viewfinder.style.setProperty('--qibla-position',position+'%');
+  }
+  if(guidance){
+   guidance.hidden=false;
+   const instruction=near?'اتجاه القبلة قريب':Math.abs(difference)<=6?'ثبّت الموبايل لحظة':difference>0?'لفّ يمينًا':'لفّ يسارًا';
+   guidance.textContent=label(instruction)+(Math.abs(difference)>6?' · '+number(Math.abs(difference))+'°':'');
+  }
   dial.style.borderColor=near?'#34d399':'';
   text.textContent=near?'أنت قريب من اتجاه القبلة حسب قراءة الحساس. أبقِ الهاتف مسطحًا وبعيدًا عن المعادن.':'وجّه أعلى الهاتف نحو علامة الكعبة. قراءة الحساس تقريبية وقد تتأثر بالمجالات المغناطيسية.';
  }
@@ -3277,22 +3488,28 @@ function initQiblaCompass() {
    if(typeof DeviceOrientationEvent==='undefined'){text.textContent='حساس البوصلة غير متاح هنا. الزاوية المعروضة للموقع فقط.';return;}
    if(typeof DeviceOrientationEvent.requestPermission==='function'){
     const permission=await DeviceOrientationEvent.requestPermission(true);
-    if(ticket!==epoch||!modal.classList.contains('open'))return;
+    if(ticket!==epoch||!visible())return;
     if(permission!=='granted'){text.textContent='إذن حساس الاتجاه غير مسموح. اسمح به من إعدادات المتصفح ثم أعد المحاولة.';return;}
    }
-   if(ticket!==epoch||!modal.classList.contains('open'))return;
+   if(ticket!==epoch||!visible())return;
    active=true;window.addEventListener('deviceorientation',handle,true);window.addEventListener('deviceorientationabsolute',handle,true);
+   if(viewfinder)text.textContent=label('خلّي الموبايل مستوي ولفّ لحد ما علامة الكعبة توصل لأعلى البوصلة.');
    timer=setTimeout(()=>{if(active)invalid('لم تصل قراءة موثوقة للبوصلة. فعّل الحساس أو استخدم زاوية الشمال المعروضة مع بوصلة أخرى.');},6000);
   }catch{text.textContent='تعذّر تفعيل حساس الاتجاه. افتح الصفحة في المتصفح أو راجع أذونات الحركة.';}
  }
- open.addEventListener('click',()=>{refresh();modal.classList.add('open');setup();});
+ open?.addEventListener('click',()=>{refresh();modal.classList.add('open');setup();});
  const close=()=>{modal.classList.remove('open');removeSensor();};
  $('btn-close-qibla-modal')?.addEventListener('click',close);modal.addEventListener('click',e=>{if(e.target===modal)close();});
  $('btn-calibrate-compass')?.addEventListener('click',setup);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)removeSensor();else if(modal.classList.contains('open'))text.textContent='اضغط تفعيل الحساس لاستئناف قراءة الاتجاه.';});
+ if(section){
+  const syncView=()=>{if(visible())refresh();else removeSensor();};
+  document.addEventListener('zad:service-view-change',syncView);
+  syncView();
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)removeSensor();else if(visible())text.textContent='اضغط تفعيل الحساس لاستئناف قراءة الاتجاه.';});
  $('btn-qibla-gps')?.addEventListener('click',async()=>{
   if(gpsBusy)return;gpsBusy=true;const button=$('btn-qibla-gps');button.disabled=true;removeSensor();
-  try{if(typeof window.requestGPSPosition!=='function')throw Error('Location unavailable');const coords=await window.requestGPSPosition(false);if(!coords||!valid(coords.lat,coords.lng))throw Error("Location not updated");refresh();}
+  try{if(section){const coords=await window.ZadLocation?.current();if(!coords||!valid(coords.lat,coords.lng))throw Error('Location unavailable');compassLocation=coords;if(visible())refresh();return;}if(typeof window.requestGPSPosition!=='function')throw Error('Location unavailable');const coords=await window.requestGPSPosition(false);if(!coords||!valid(coords.lat,coords.lng))throw Error("Location not updated");refresh();}
   catch{text.textContent='تعذّر تحديد الموقع. اسمح بالموقع أو اختر مدينتك من الإعدادات.';}
   finally{gpsBusy=false;button.disabled=false;}
  });
@@ -3629,6 +3846,7 @@ function initDailyWird() {
 
     function playWirdAudio(isFull) {
         try {
+            if (localStorage.getItem('zad_tasbih_sound_enabled') === 'false') return;
             const AudioContext = window.AudioContext || window.webkitAudioContext;
             if (!AudioContext) return;
             const ctx = new AudioContext();
@@ -4566,6 +4784,7 @@ function renderDuasCardsList(duasList) {
 
 function playTasbeehClickTone() {
     try {
+        if (localStorage.getItem('zad_tasbih_sound_enabled') === 'false') return;
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (!AudioContext) return;
         const ctx = new AudioContext();

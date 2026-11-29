@@ -113,6 +113,13 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
 
         if (prayerName == null || prayerName.isEmpty()) prayerName = "الصلاة";
 
+        if (intent.getBooleanExtra("silent_prayer", false)) {
+            NotificationManager manager = context.getSystemService(NotificationManager.class);
+            if (manager != null) manager.notify("silent-prayer-" + prayerKey, 99994,
+                buildQuietPrayerNotification(context, prayerName, false, true));
+            if (pendingResult != null) pendingResult.finish();
+            return;
+        }
         if (CallAudioGuard.isBusy(context)) {
             showQuietPrayerNotification(context, prayerName, isPreAlert);
             if (pendingResult != null) pendingResult.finish();
@@ -195,10 +202,14 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
     }
 
     public static Notification buildQuietPrayerNotification(Context context, String name, boolean pre) {
-        String channelId="zad_prayer_during_call_v1";
+        return buildQuietPrayerNotification(context, name, pre, false);
+    }
+
+    private static Notification buildQuietPrayerNotification(Context context, String name, boolean pre, boolean silentPrayer) {
+        String channelId = silentPrayer ? "zad_prayer_silent_v1" : "zad_prayer_during_call_v1";
         NotificationManager manager=(NotificationManager)context.getSystemService(Context.NOTIFICATION_SERVICE);
         if(Build.VERSION.SDK_INT>=26 && manager!=null) {
-            NotificationChannel channel=new NotificationChannel(channelId,NativeLanguage.text(context, "تنبيهات الصلاة الصامتة أثناء المكالمات"),NotificationManager.IMPORTANCE_LOW);
+            NotificationChannel channel=new NotificationChannel(channelId,NativeLanguage.text(context, silentPrayer ? "إشعار صلاة صامت" : "تنبيهات الصلاة الصامتة أثناء المكالمات"),NotificationManager.IMPORTANCE_LOW);
             channel.setSound(null,null);channel.enableVibration(false);manager.createNotificationChannel(channel);
         }
         PendingIntent open=PendingIntent.getActivity(context,9994,new Intent(context,MainActivity.class),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);

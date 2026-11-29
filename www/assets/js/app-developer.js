@@ -22,6 +22,7 @@
         name:'المهندس عبدالمعبود محمد، المعروف باسم عبدو محمد',
         whatsapp:'https://wa.me/abdo_mohamed275?s=p',
         facebook:'https://www.facebook.com/share/1EqcLoYN2v/?mibextid=wwXIfr',
+        website:'https://abdomohaamed.github.io/ABDELMABOUD27/',
         x:''
     };
     const normalize=text=>String(text||'').normalize('NFC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\u0600-\u06FFa-z0-9\s]/gi,' ').replace(/\s+/g,' ').trim().toLowerCase();
@@ -36,7 +37,7 @@
     function create(value){
         const name=typeof value.name==='string'?value.name.trim():'';
         const links=[];
-        for(const [key,label,hosts]of [['whatsapp','واتساب',['wa.me','api.whatsapp.com']],['facebook','فيسبوك',['facebook.com','www.facebook.com','m.facebook.com','fb.com']],['x','X',['x.com','www.x.com','twitter.com','www.twitter.com']]]){
+        for(const [key,label,hosts]of [['whatsapp','واتساب',['wa.me','api.whatsapp.com']],['facebook','فيسبوك',['facebook.com','www.facebook.com','m.facebook.com','fb.com']],['website','الموقع الشخصي',['abdomohaamed.github.io']],['x','X',['x.com','www.x.com','twitter.com','www.twitter.com']]]){
             try{const url=new URL(value[key]);if(url.protocol==='https:'&&!url.username&&!url.password&&!url.port&&hosts.includes(url.hostname))links.push({label,href:url.href});}catch{}
         }
         return {
@@ -46,7 +47,7 @@
                 if(!name||!isQuestion(query))return null;
                 const displayName=name===profile.name?'Engineer Abdel Maaboud Mohamed, known as Abdo Mohamed':name;
                 const answer=language==='en'?'Zad Al Muslim was developed by '+displayName+'.\n'+(links.length?'You can contact the developer using these links:':''):language==='ur'?'زاد المسلم کے ڈویلپر انجینئر عبدالمعبود محمد ہیں، جو عبدو محمد کے نام سے معروف ہیں۔\n'+(links.length?'ڈویلپر سے رابطے کے لیے یہ لنکس استعمال کریں:':''):'تطبيق زاد المسلم من تطوير '+name+'.\n'+(links.length?'تقدر تتواصل مع مطوّر التطبيق من الروابط التالية:':'');
-                return {answer,actions:links.map(link=>({...link,label:language==='en'?({'واتساب':'WhatsApp','فيسبوك':'Facebook'}[link.label]||link.label):language==='ur'?({'واتساب':'واٹس ایپ','فيسبوك':'فیس بک'}[link.label]||link.label):link.label}))};
+                return {answer,actions:links.map(link=>({...link,label:language==='en'?({'واتساب':'WhatsApp','فيسبوك':'Facebook','الموقع الشخصي':'Personal website'}[link.label]||link.label):language==='ur'?({'واتساب':'واٹس ایپ','فيسبوك':'فیس بک','الموقع الشخصي':'ذاتی ویب سائٹ'}[link.label]||link.label):link.label}))};
             },
             instruction(){return name?'معلومة ثابتة: تطبيق زاد المسلم من تطوير '+name+'. روابط المطوّر المعتمدة: '+links.map(link=>link.label+': '+link.href).join('،')+'. لا تنسب التطبيق إلى شخص آخر ولا تختلق بيانات تواصل.':'لا تتوفر بيانات معتمدة عن اسم مطوّر التطبيق أو حساباته. لا تختلق اسمًا أو رقمًا أو رابط تواصل.';}
         };
