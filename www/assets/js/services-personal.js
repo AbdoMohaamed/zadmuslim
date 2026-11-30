@@ -18,7 +18,7 @@
   let hideRecent=read('zad_services_recent_hidden',false)===true;
   const area=document.createElement('div');area.className='services-personal';area.id='services-personal';
   area.innerHTML='<section id="services-favorites" hidden aria-label="خدماتك المفضلة"><h2>مفضلتك</h2><div class="services-personal-links"></div></section><section id="services-recent" hidden aria-label="آخر الخدمات"><div class="services-personal-heading"><h2>استخدمتها مؤخرًا</h2><button type="button" id="services-hide-recent">إخفاء</button></div><div class="services-personal-links"></div></section><div class="services-personal-tools"><button type="button" id="services-show-recent" hidden>إظهار آخر الخدمات</button><span id="services-offline-count"></span></div><p id="services-personal-status" role="status" aria-live="polite"></p>';
-  (directory.querySelector('.category-filter-pills') || directory.querySelector('#services-search-results') || directory.querySelector('.services-search-wrapper')).after(area);
+  directory.querySelector('.services-directory-content').prepend(area);
   const $=id=>document.getElementById(id);
   const say=text=>{$('services-personal-status').textContent=text;};
   const title=id=>{const node=byId.get(id).querySelector('h3');return (window.ZadI18n?.originalText(node)||node.textContent).trim();};

@@ -95,13 +95,13 @@ test('English and Urdu service search retain Arabic aliases and stable favorite 
  const {dom,errors}=await load('services.html',{storage:{zad_language:'en'}});
  try{
   const w=dom.window,d=w.document,input=d.getElementById('servicesSearch');assert.deepEqual(errors,[]);
-  const card=d.querySelector('.service-card[href="#azkar"]');assert.match(card.textContent,/Daily adhkar/);
+  const card=d.querySelector('.service-card[href="#azkar"]');assert.match(card.textContent,/Morning and evening adhkar/);
   for(const query of ['adhkar','أذكار']){input.value=query;w.filterServices();assert.notEqual(card.style.display,'none');}
   input.value='';w.filterServices();card.parentElement.querySelector('.service-favorite').click();await new Promise(r=>setTimeout(r,0));
   const favorites=w.localStorage.getItem('zad_services_favorites');assert.match(favorites,/#azkar/);
   w.ZadI18n.set('ur');await new Promise(r=>setTimeout(r,0));input.value='اذکار';w.filterServices();
   assert.notEqual(card.style.display,'none');assert.equal(w.localStorage.getItem('zad_services_favorites'),favorites);
-  w.ZadI18n.set('ar');await new Promise(r=>setTimeout(r,0));assert.match(card.textContent,/أذكار اليوم وحصن المسلم/);
+  w.ZadI18n.set('ar');await new Promise(r=>setTimeout(r,0));assert.match(card.textContent,/أذكار الصباح والمساء/);
  }finally{dom.window.close();}
 });
 
@@ -758,8 +758,8 @@ test('single service has one return control and preserves directory position',as
  w.scrollTo=opts=>{restored=opts.top;};Object.defineProperty(w,'scrollY',{value:510,configurable:true});
  w.filterCategory('الصلاة');d.querySelector('a[href="#prayer-times"]').click();
  assert.equal(d.body.classList.contains('single-service-mode'),true);assert.equal(d.getElementById('serviceFocusHeader').style.display,'block');
- assert.equal(d.querySelectorAll('button[onclick="closeServiceFocusView(true)"]').length,1);assert.equal(d.getElementById('floatingBackToServices'),null);assert.equal(d.getElementById('serviceFocusBottomBar'),null);
- const back=d.getElementById('btnServiceFocusBack');assert.equal(back.getAttribute('aria-label'),'رجوع للخدمات');back.click();await new Promise(r=>setTimeout(r,35));
+ assert.equal(d.querySelectorAll('button[onclick="returnFromService()"]').length,1);assert.equal(d.getElementById('floatingBackToServices'),null);assert.equal(d.getElementById('serviceFocusBottomBar'),null);
+ const back=d.getElementById('btnServiceFocusBack');assert.equal(back.getAttribute('aria-label'),'رجوع');back.click();await new Promise(r=>setTimeout(r,35));
  assert.equal(d.body.classList.contains('services-hub-mode'),true);assert.equal(d.getElementById('serviceFocusHeader').style.display,'none');assert.equal(restored,510);assert.match(d.querySelector('.cat-pill-btn.active').textContent,/الصلاة/);assert.deepEqual(errors,[]);w.close();
 });
 
@@ -1003,4 +1003,28 @@ for (const platform of ['ios', 'android']) test(`${platform} backup export waits
  w.Capacitor.Plugins.BackupFiles.saveBackup=async()=>({cancelled:true});await button.onclick();assert.match(d.getElementById('zad-backup-status').textContent,/إلغاء/);
  w.Capacitor.Plugins.BackupFiles.saveBackup=async()=>{throw Error('فشل الحفظ');};await button.onclick();assert.match(d.getElementById('zad-backup-status').textContent,/تعذّر/);assert.equal(button.disabled,false);
  }finally{h.dom.window.close();}
+});
+
+test('Hisn al-Muslim opens sleep adhkar and the daily card returns to morning', async () => {
+ const {dom,errors}=await load('services.html');
+ const w=dom.window,d=w.document;
+ try {
+  d.querySelector('.service-card[href="#azkar?tab=sleep"]').click();
+  assert.equal(d.querySelector('.azkar-tab-btn.active').dataset.mode,'sleep');
+  const situations = d.querySelector('#azkar-tab-controls #tab-hisn-situations');
+  situations.click();
+  assert.equal(d.getElementById('hisn-situations').hidden,false);
+  assert.equal(d.getElementById('azkar-standard-content').hidden,true);
+  assert.equal(d.querySelectorAll('#hisn-situation-groups button').length,5);
+  d.getElementById('tab-sleep').click();
+  assert.equal(d.getElementById('hisn-situations').hidden,true);
+  assert.equal(d.getElementById('azkar-standard-content').hidden,false);
+  assert.equal(d.getElementById('serviceFocusTitle').textContent,'\u062d\u0635\u0646 \u0627\u0644\u0645\u0633\u0644\u0645');
+  const returned=new Promise(resolve=>w.addEventListener('popstate',resolve,{once:true}));
+  d.getElementById('btnServiceFocusBack').click();
+  await returned;
+  d.querySelector('.service-card[href="#azkar"]').click();
+  assert.equal(d.querySelector('.azkar-tab-btn.active').dataset.mode,'morning');
+  assert.deepEqual(errors,[]);
+ } finally {w.close();}
 });

@@ -59,9 +59,16 @@ function render(href){
  window.ZadRouteLoading?.show();
  document.body.classList.add('zad-radio-host');frame.src=url.href;document.getElementById('radio-panel')?.classList.remove('open');
 }
-function navigate(href){const url=target(href);if(!url)return;if(!frame)history.replaceState({...history.state,zadRadioRoute:location.href},'',location.href);history.pushState({zadRadioRoute:url.href},'',url.href);render(url.href);}
+function navigate(href){const url=target(href);if(!url)return;if(!frame)history.replaceState({...history.state,zadRadioRoute:location.href},'',location.href);const fromAppPage = url.pathname.endsWith('/services.html') && Boolean(url.hash) &&
+  !location.pathname.endsWith('/services.html');
+ history.pushState({zadRadioRoute:url.href,fromAppPage},'',url.href);render(url.href);}
+function returnToServiceEntry(){
+ if(!frame || !history.state?.fromAppPage)return false;
+ history.back();
+ return true;
+}
 window.zadNavigate=href=>{if((player?.wanted||frame)&&!player?.survivesNavigation)navigate(href);else location.assign(href);};
-window.ZadRadioHost={sync(href){const url=target(href);if(url)history.replaceState({...history.state,zadRadioRoute:url.href},'',url.href);},attach(value){player=value;},navigate,openPanel,closePanel,pause(){player?.stop();}};
+window.ZadRadioHost={sync(href){const url=target(href);if(url)history.replaceState({...history.state,zadRadioRoute:url.href},'',url.href);},attach(value){player=value;},navigate,returnToServiceEntry,openPanel,closePanel,pause(){player?.stop();}};
 document.addEventListener('click',event=>{
  if(!player?.wanted&&!frame)return;
  // Only active native playback survives unloading; the web fallback needs this host.

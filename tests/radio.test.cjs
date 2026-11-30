@@ -110,3 +110,27 @@ test('stopping an iOS recording during native shutdown prevents delayed playback
  p.select({id:'offline-test',url:'blob:saved-audio',offline:true},true);await flush();p.stop();finish();await flush();
  assert.equal(h.audio.plays.length,0);assert.equal(p.wanted,false);
 });
+
+test('server radio links update the existing station and fall back to built-in links',()=>{
+ const station={id:'cairo',url:'https://default.test/main',backupUrl:'https://default.test/backup'};
+ let publish, cached;
+ const window=new EventTarget();
+ window.RADIO_STATIONS_LIST=[station];
+ window.getFirebaseDb=()=>({ref:path=>{
+  assert.equal(path,'radio_streams');
+  return {on:(event,callback)=>{assert.equal(event,'value');publish=callback;}};
+ }});
+ const document={readyState:'complete',getElementById:()=>null,addEventListener(){}};
+ const localStorage={
+  getItem:()=>JSON.stringify({cairo:{url:'https://cached.test/live'}}),
+  setItem:(_key,value)=>{cached=JSON.parse(value);}
+ };
+ vm.runInNewContext(fs.readFileSync('assets/js/radio-stream-urls.js','utf8'),{window,document,localStorage,URL});
+ assert.equal(station.url,'https://cached.test/live');
+ publish({val:()=>({cairo:{url:'https://updated.test/live',backupUrl:'javascript:alert(1)'}})});
+ assert.equal(station.url,'https://updated.test/live');
+ assert.equal(station.backupUrl,'https://default.test/backup');
+ assert.equal(cached.cairo.url,station.url);
+ publish({val:()=>null});
+ assert.equal(station.url,'https://default.test/main');
+});

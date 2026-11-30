@@ -4809,6 +4809,9 @@ function playTasbeehClickTone() {
    ========================================================================== */
 function initAndroidBackButton() {
     function handleBackNavigation() {
+        const radioPage = document.getElementById("zad-radio-page")?.contentWindow;
+        if (radioPage?.__zadHandleBack?.()) return true;
+
         // 1. هل هناك مشغل مرئيات أو فيديو مفتوح؟
         const mediaModal = document.getElementById("media-player-modal");
         if (mediaModal && (mediaModal.classList.contains("open") || mediaModal.classList.contains("active"))) {
@@ -4867,8 +4870,8 @@ function initAndroidBackButton() {
         }
 
         // 7. إذا كان المستخدم في صفحة الخدمات (services.html) أو الإعدادات (settings.html)، الرجوع للصفحة الرئيسية
-        if (document.body.classList.contains("single-service-mode") && typeof window.closeServiceFocusView === "function") {
-            window.closeServiceFocusView();
+        if (document.body.classList.contains("single-service-mode") && typeof window.returnFromService === "function") {
+            window.returnFromService();
             return true;
         }
 

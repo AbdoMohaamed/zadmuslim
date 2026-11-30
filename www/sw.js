@@ -4,7 +4,7 @@
  * يمنع أخطاء التوجيه "Response served by service worker has redirections"
  */
 
-const CACHE_NAME = "zad-muslim-v233";
+const CACHE_NAME = "zad-muslim-v238";
 const QURAN_CACHE_NAME = "sadqah-quran-cache-v1";
 const ASSETS_TO_CACHE = [
   "./assets/js/service-translations.js?v=2",
@@ -12,10 +12,10 @@ const ASSETS_TO_CACHE = [
   "./assets/js/reading-font.js?v=7",
   "./assets/js/i18n.js?v=20",
   "./assets/css/i18n.css?v=10",
-  "./assets/js/app.js?v=44",
+  "./assets/js/app.js?v=47",
   "./assets/css/loading-indicator.css?v=1",
   "./assets/js/route-loading.js?v=2",
-  "./assets/js/i18n-dictionary.js?v=18",
+  "./assets/js/i18n-dictionary.js?v=20",
   "./assets/css/i18n.css?v=8",
   "./assets/css/quran-reading.css?v=4",
   "./assets/js/app-developer.js?v=6",
@@ -53,8 +53,10 @@ const ASSETS_TO_CACHE = [
   "./assets/js/ask-zad.js?v=10",
   "./assets/js/ask-zad-knowledge.js?v=4",
   "./assets/css/ask-zad.css?v=9",
-  "./assets/js/services-personal.js?v=5",
-  "./assets/css/services-personal.css?v=10",
+  "./assets/js/services-personal.js?v=6",
+  "./assets/css/services-personal.css?v=28",
+  "./assets/js/hisn-data.js?v=2",
+  "./assets/js/hisn-situations.js?v=3",
   "./assets/js/brand-intro.js?v=1",
   "./assets/css/brand-intro.css?v=1",
   "./assets/branding/intro-logo.png",
@@ -62,7 +64,8 @@ const ASSETS_TO_CACHE = [
   "./assets/icon-512.png?v=2",
   "./assets/icon.svg?v=2",
   "./assets/js/radio-widget.js?v=4",
-  "./assets/js/radio-navigation.js?v=5",
+  "./assets/js/radio-navigation.js?v=6",
+  "./assets/js/radio-stream-urls.js",
   "./assets/css/radio-player.css?v=6",
   "./assets/js/radio-player.js?v=7",
   "./assets/js/location-service.js?v=1",
@@ -221,6 +224,7 @@ self.addEventListener("fetch", (event) => {
   const url = event.request.url;
   // Private APIs and live prayer data must never be returned from an old cache.
   const parsedUrl = new URL(url);
+  if (parsedUrl.pathname.endsWith('/service-titles.json')) return;
   // Mosque results have their own bounded, user-refreshable local cache.
   if (['overpass-api.de', 'overpass.private.coffee', 'photon.komoot.io', 'nominatim.openstreetmap.org'].includes(parsedUrl.hostname)) return;
   if (event.request.method !== 'GET' || parsedUrl.pathname.startsWith('/api/') || url.includes('api.aladhan.com') || parsedUrl.pathname.endsWith('/admin.html') || url.includes('identitytoolkit.googleapis.com') || url.includes('securetoken.googleapis.com')) return;

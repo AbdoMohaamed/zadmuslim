@@ -44,3 +44,17 @@ test('active native playback permits normal navigation without mounting a second
  d.getElementById('services').dispatchEvent(click);
  assert.equal(intercepted,false);assert.equal(d.querySelector('iframe'),null);dom.window.close();
 });
+
+test('service back through the radio host returns to its source without stopping audio', async () => {
+ const dom = setup(), w = dom.window;
+ let stops = 0;
+ w.ZadRadioHost.attach({ wanted: true, stop() { stops++; } });
+ w.ZadRadioHost.navigate('services.html#azkar');
+ const returned = new Promise(resolve => w.addEventListener('popstate', resolve, { once: true }));
+ assert.equal(w.ZadRadioHost.returnToServiceEntry(), true);
+ await returned;
+ assert.equal(w.location.pathname, '/index.html');
+ assert.equal(w.document.querySelector('iframe'), null);
+ assert.equal(stops, 0);
+ dom.window.close();
+});

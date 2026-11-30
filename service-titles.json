@@ -10,24 +10,24 @@
     "ur": "کوئز اور چیلنجز"
   },
   "prayer-times": {
-    "ar": "مواقيت الصلاة 🕌",
-    "en": "Prayer times 🕌",
-    "ur": "نماز کے اوقات 🕌"
+    "ar": "مواقيت الصلاة",
+    "en": "Prayer times",
+    "ur": "نماز کے اوقات"
   },
   "qibla-section": {
-    "ar": "بوصلة اتجاه القبلة",
+    "ar": "بوصلة القبلة",
     "en": "Qibla compass",
     "ur": "قبلہ نما"
   },
   "prayer-guide-section": {
-    "ar": "دليل الصلاة الشامل • صفة صلاة النبي ﷺ 📖",
-    "en": "Prayer guide • How the Prophet ﷺ prayed 📖",
-    "ur": "نماز کی رہنمائی • نبی ﷺ کی نماز کا طریقہ 📖"
+    "ar": "دليل الصلاة",
+    "en": "Prayer guide",
+    "ur": "نماز کی رہنمائی"
   },
   "nearby-mosques-section": {
-    "ar": "أقرب المساجد إليك 📍",
-    "en": "Nearby mosques 📍",
-    "ur": "آپ کے قریب مساجد 📍"
+    "ar": "المساجد القريبة",
+    "en": "Nearby mosques",
+    "ur": "قریبی مساجد"
   },
   "mood-compass-section": {
     "ar": "بوصلة القلوب",
@@ -35,9 +35,9 @@
     "ur": "دل کا سکون"
   },
   "azkar": {
-    "ar": "أذكار اليوم وحصن المسلم 🤲",
-    "en": "Daily adhkar & Hisn al-Muslim 🤲",
-    "ur": "روزانہ اذکار اور حصن المسلم 🤲"
+    "ar": "أذكار الصباح والمساء",
+    "en": "Morning and evening adhkar",
+    "ur": "صبح و شام کے اذکار"
   },
   "spiritual-garden": {
     "ar": "حديقة الحسنات",
@@ -50,19 +50,19 @@
     "ur": "روزانہ عبادت کی فہرست"
   },
   "seasons": {
-    "ar": "مواسم الخيرات والأيام الفاضلة 🌙",
-    "en": "Worship seasons & blessed days 🌙",
-    "ur": "عبادت کے مواقع اور بابرکت دن 🌙"
+    "ar": "التقويم الهجري ومواسم الطاعات",
+    "en": "Hijri calendar and worship seasons",
+    "ur": "ہجری تقویم اور عبادت کے مواقع"
   },
   "categorized-duas": {
-    "ar": "الأدعية النبوية والقرآنية المصنفة 🤲",
-    "en": "Quranic & prophetic duas by topic 🤲",
-    "ur": "موضوع کے مطابق قرآنی اور مسنون دعائیں 🤲"
+    "ar": "الأدعية النبوية والقرآنية",
+    "en": "Quranic and prophetic duas",
+    "ur": "قرآنی اور مسنون دعائیں"
   },
   "asmaa-allah": {
-    "ar": "أسماء الله الحسنى ومعانيها ✨",
-    "en": "Names of Allah & their meanings ✨",
-    "ur": "اسماء الحسنیٰ اور ان کے معانی ✨"
+    "ar": "أسماء الله الحسنى",
+    "en": "Names of Allah",
+    "ur": "اسماء الحسنیٰ"
   },
   "islamic-media": {
     "ar": "مقتطفات إيمانية",
@@ -70,19 +70,19 @@
     "ur": "ایمانی کلپس"
   },
   "islamic-stories": {
-    "ar": "مكتبة قصص الأنبياء وسير الصحابة الكرام 📜",
-    "en": "Stories of the prophets and companions 📜",
-    "ur": "انبیاء اور صحابہ کے قصے 📜"
+    "ar": "قصص الأنبياء والصحابة",
+    "en": "Stories of the prophets and companions",
+    "ur": "انبیاء اور صحابہ کے قصے"
   },
   "zakat-calculator-section": {
-    "ar": "حاسبة الزكاة الشرعية الشاملة 🪙",
-    "en": "Zakat calculator 🪙",
-    "ur": "زکوٰۃ کیلکولیٹر 🪙"
+    "ar": "حاسبة الزكاة",
+    "en": "Zakat calculator",
+    "ur": "زکوٰۃ کیلکولیٹر"
   },
   "wall-of-duas": {
-    "ar": "حائط الدعاء بظهر الغيب 🌟",
-    "en": "Dua wall 🌟",
-    "ur": "دعاؤں کی دیوار 🌟"
+    "ar": "ادعُ لغيرك",
+    "en": "Make dua for others",
+    "ur": "دوسروں کے لیے دعا کریں"
   },
   "prayers": {
     "ar": "أدعية الزوار",
@@ -90,24 +90,24 @@
     "ur": "زائرین کی دعائیں"
   },
   "quran": {
-    "ar": "فضل الدعاء والصدقة للميت 🤍",
-    "en": "Dua & charity for the deceased 🤍",
-    "ur": "مرحوم کے لیے دعا اور صدقہ 🤍"
+    "ar": "فضل الدعاء والصدقة للميت",
+    "en": "Dua & charity for the deceased",
+    "ur": "مرحوم کے لیے دعا اور صدقہ"
   },
   "islamic-guide": {
-    "ar": "دليل أحكام الجنائز وفضل الصدقة ⚖️",
-    "en": "Funerals & charity guide ⚖️",
-    "ur": "جنازے اور صدقے کی رہنمائی ⚖️"
+    "ar": "دليل الجنائز",
+    "en": "Funeral guide",
+    "ur": "جنازے کی رہنمائی"
   },
   "cemetery-guide": {
-    "ar": "دليل زيارة القبور وآدابها الشرعية 🌿",
-    "en": "Grave visitation guide 🌿",
-    "ur": "زیارت قبور کی رہنمائی 🌿"
+    "ar": "دليل زيارة القبور وآدابها الشرعية",
+    "en": "Grave visitation guide",
+    "ur": "زیارت قبور کی رہنمائی"
   },
   "quran-khatma": {
-    "ar": "المصحف الشريف والختمة الجماعية 📖",
-    "en": "Mushaf & group khatma 📖",
-    "ur": "مصحف اور اجتماعی ختم قرآن 📖"
+    "ar": "المصحف الشريف والختمة الجماعية",
+    "en": "Mushaf & group khatma",
+    "ur": "مصحف اور اجتماعی ختم قرآن"
   },
   "islamic-quiz": {
     "ar": "المسابقة الإسلامية",
@@ -128,5 +128,10 @@
     "ar": "الختمة الجماعية",
     "en": "Group khatma",
     "ur": "اجتماعی ختم قرآن"
+  },
+  "azkar?tab=sleep": {
+    "ar": "حصن المسلم",
+    "en": "Hisn al-Muslim",
+    "ur": "حصن المسلم"
   }
 }

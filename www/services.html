@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <link rel="stylesheet" href="assets/css/loading-indicator.css?v=1">
     <script src="assets/js/route-loading.js?v=2"></script>
-    <script src="assets/js/i18n-dictionary.js?v=18"></script>
+    <script src="assets/js/i18n-dictionary.js?v=20"></script>
     <script src="assets/js/service-translations.js?v=2"></script>
     <script src="assets/js/i18n.js?v=20"></script>
     <link rel="stylesheet" href="assets/css/i18n.css?v=10">
@@ -60,11 +60,11 @@
 <link rel="stylesheet" href="assets/css/radio-player.css?v=6">
 <link rel="stylesheet" href="assets/css/offline-audio.css?v=1">
 <link rel="stylesheet" href="assets/css/quran-reading.css?v=4">
-<script src="assets/js/radio-navigation.js?v=5"></script>
+<script src="assets/js/radio-navigation.js?v=6"></script>
 <link rel="stylesheet" href="assets/css/brand-intro.css?v=1">
 <script defer src="assets/js/brand-intro.js?v=1"></script>
-<link rel="stylesheet" href="assets/css/services-personal.css?v=10">
-<script src="assets/js/services-personal.js?v=5"></script>
+<link rel="stylesheet" href="assets/css/services-personal.css?v=28">
+<script src="assets/js/services-personal.js?v=6"></script>
 <link rel="stylesheet" href="assets/css/ask-zad.css?v=9">
     <link rel="stylesheet" href="assets/css/reading-font.css?v=4">
     <script defer src="assets/js/reading-font.js?v=7"></script>
@@ -110,8 +110,10 @@
         <!-- رأس الصفحة -->
         <div class="section-head" style="margin-top: 0; margin-bottom: 12px;">
             <div>
-                <span class="eyebrow" style="color: var(--green); font-size: 13px; font-weight: 800; display: block; margin-bottom: 4px;">✦ فهرس المنصة الشامل</span>
-                <h1 class="services-page-title" style="margin: 0; font-weight: 900; color: var(--ink);">الخدمات</h1>
+                <div class="services-title-row">
+                    <h1 class="services-page-title" style="margin: 0; font-weight: 900; color: var(--ink);">الخدمات</h1>
+                    <span id="services-total" hidden data-i18n-skip></span>
+                </div>
                 <p class="services-page-desc" style="color: var(--muted); margin: 6px 0 0;">اختار تصنيفًا أو ابحث عن الخدمة اللي محتاجها.</p>
             </div>
         </div>
@@ -129,21 +131,22 @@
         <!-- أزرار تبويب التصنيفات السريعة والواضحة -->
         <div class="category-filter-pills" role="group" aria-label="تصنيف الخدمات">
             <button type="button" class="cat-pill-btn active" data-category-filter="all" aria-pressed="true" onclick="filterCategory('all', this)"><i class="fa-solid fa-border-all" aria-hidden="true"></i><span>الكل</span></button>
-            <button type="button" class="cat-pill-btn" data-category-filter="القرآن الكريم" aria-pressed="false" onclick="filterCategory('القرآن الكريم', this)"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>القرآن</span></button>
-            <button type="button" class="cat-pill-btn" data-category-filter="الصلاة" aria-pressed="false" onclick="filterCategory('الصلاة', this)"><i class="fa-solid fa-clock" aria-hidden="true"></i><span>الصلاة</span></button>
-            <button type="button" class="cat-pill-btn" data-category-filter="الأذكار" aria-pressed="false" onclick="filterCategory('الأذكار', this)"><i class="fa-solid fa-sun" aria-hidden="true"></i><span>الأذكار</span></button>
-            <button type="button" class="cat-pill-btn" data-category-filter="الدعاء والسكينة" aria-pressed="false" onclick="filterCategory('الدعاء والسكينة', this)"><i class="fa-solid fa-heart" aria-hidden="true"></i><span>الدعاء</span></button>
+            <button type="button" class="cat-pill-btn" data-category-filter="القرآن الكريم" aria-pressed="false" onclick="filterCategory('القرآن الكريم', this)"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>القرآن الكريم</span></button>
+            <button type="button" class="cat-pill-btn" data-category-filter="الصلاة" aria-pressed="false" onclick="filterCategory('الصلاة', this)"><i class="fa-solid fa-clock" aria-hidden="true"></i><span>الصلاة والقبلة</span></button>
+            <button type="button" class="cat-pill-btn" data-category-filter="الأذكار" aria-pressed="false" onclick="filterCategory('الأذكار', this)"><i class="fa-solid fa-sun" aria-hidden="true"></i><span>الأذكار والتسبيح</span></button>
+            <button type="button" class="cat-pill-btn" data-category-filter="الدعاء والسكينة" aria-pressed="false" onclick="filterCategory('الدعاء والسكينة', this)"><i class="fa-solid fa-heart" aria-hidden="true"></i><span>الدعاء والسكينة</span></button>
             <button type="button" id="services-more-categories" class="category-more-btn" aria-expanded="false" aria-controls="services-extra-categories" onclick="toggleMoreCategories()"><i class="fa-solid fa-chevron-down more-arrow" aria-hidden="true"></i><span class="more-label">المزيد</span></button>
             <div id="services-extra-categories" class="services-extra-categories" hidden>
                 <button type="button" class="cat-pill-btn" data-category-filter="الورد والمتابعة" aria-pressed="false" onclick="filterCategory('الورد والمتابعة', this)"><i class="fa-solid fa-seedling" aria-hidden="true"></i><span>وردي ومتابعتي</span></button>
-                <button type="button" class="cat-pill-btn" data-category-filter="المواسم والتقويم" aria-pressed="false" onclick="filterCategory('المواسم والتقويم', this)"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><span>مواسم الطاعات</span></button>
+                <button type="button" class="cat-pill-btn" data-category-filter="المواسم والتقويم" aria-pressed="false" onclick="filterCategory('المواسم والتقويم', this)"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><span>التقويم والمواسم</span></button>
                 <button type="button" class="cat-pill-btn" data-category-filter="المعرفة الإسلامية" aria-pressed="false" onclick="filterCategory('المعرفة الإسلامية', this)"><i class="fa-solid fa-book" aria-hidden="true"></i><span>تعلّم واكتشف</span></button>
                 <button type="button" class="cat-pill-btn" data-category-filter="التحديات" aria-pressed="false" onclick="filterCategory('التحديات', this)"><i class="fa-solid fa-trophy" aria-hidden="true"></i><span>مسابقات وتحديات</span></button>
-                <button type="button" class="cat-pill-btn" data-category-filter="الزكاة" aria-pressed="false" onclick="filterCategory('الزكاة', this)"><i class="fa-solid fa-calculator" aria-hidden="true"></i><span>حاسبة الزكاة</span></button>
-                <button type="button" class="cat-pill-btn" data-category-filter="للمتوفى" aria-pressed="false" onclick="filterCategory('للمتوفى', this)"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i><span>صدقة للمتوفى</span></button>
+                <button type="button" class="cat-pill-btn" data-category-filter="الزكاة" aria-pressed="false" onclick="filterCategory('الزكاة', this)"><i class="fa-solid fa-calculator" aria-hidden="true"></i><span>الزكاة</span></button>
+                <button type="button" class="cat-pill-btn" data-category-filter="للمتوفى" aria-pressed="false" onclick="filterCategory('للمتوفى', this)"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i><span>دعاء وصدقة للمتوفى</span></button>
             </div>
         </div>
 
+        <div class="services-directory-content">
         <div id="noResultsBox" class="no-results">
             <div style="font-size: 40px; margin-bottom: 10px;">🔍</div>
             <h3 style="margin-bottom: 6px; color: var(--ink);">لا توجد خدمة مطابقة</h3>
@@ -189,7 +192,7 @@
         </section>
 
         <section class="category-block" data-category="الصلاة">
-            <div class="category-title-wrap"><span aria-hidden="true">🕌</span><h2 class="category-title">الصلاة والقبلة والمساجد</h2></div>
+            <div class="category-title-wrap"><span aria-hidden="true">🕌</span><h2 class="category-title">الصلاة والقبلة</h2></div>
             <p class="category-desc">مواقيت الصلاة واتجاه القبلة وتعلّم الصلاة وأقرب مسجد.</p>
             <div class="services-grid">
                 <a class="service-card" href="#prayer-times">
@@ -205,7 +208,7 @@
                 <a class="service-card" href="#qibla-section">
                     <div class="service-card-top">
                         <div class="service-icon-box"><i class="fa-solid fa-compass" aria-hidden="true"></i></div>
-                        <div class="service-info"><h3>بوصلة اتجاه القبلة</h3><p>اتجاه القبلة</p></div>
+                        <div class="service-info"><h3>بوصلة القبلة</h3><p>اتجاه القبلة</p></div>
                     </div>
                     <span class="service-action-link">فتح البوصلة ←</span>
                 </a>
@@ -223,7 +226,7 @@
                     <div class="service-card-top">
                         <div class="service-icon-box">🗺️</div>
                         <div class="service-info">
-                            <h3>مساجد قريبة منك</h3>
+                            <h3>المساجد القريبة</h3>
                             <p>اعثر على المساجد القريبة.</p>
                         </div>
                     </div>
@@ -240,8 +243,18 @@
                     <div class="service-card-top">
                         <div class="service-icon-box">🤲</div>
                         <div class="service-info">
-                            <h3>أذكار اليوم وحصن المسلم</h3>
+                            <h3>أذكار الصباح والمساء</h3>
                             <p>أذكار يومك مع حفظ تقدمك.</p>
+                        </div>
+                    </div>
+                    <span class="service-action-link">تصفح الأذكار ←</span>
+                </a>
+                <a class="service-card" href="#azkar?tab=sleep">
+                    <div class="service-card-top">
+                        <div class="service-icon-box"><i class="fa-solid fa-book-open" aria-hidden="true"></i></div>
+                        <div class="service-info">
+                            <h3>حصن المسلم</h3>
+                            <p>أذكار النوم وبعد الصلاة والرقية الشرعية.</p>
                         </div>
                     </div>
                     <span class="service-action-link">تصفح الأذكار ←</span>
@@ -287,7 +300,7 @@
                     <div class="service-card-top">
                         <div class="service-icon-box">🤲</div>
                         <div class="service-info">
-                            <h3>حائط الدعاء</h3>
+                            <h3>ادعُ لغيرك</h3>
                             <p>اطلب الدعاء لنفسك أو لغيرك، وادعُ لأصحاب الطلبات.</p>
                         </div>
                     </div>
@@ -324,14 +337,14 @@
         </section>
 
         <section class="category-block" data-category="المواسم والتقويم">
-            <div class="category-title-wrap"><span aria-hidden="true">🗓️</span><h2 class="category-title">مواسم الطاعات والتقويم</h2></div>
+            <div class="category-title-wrap"><span aria-hidden="true">🗓️</span><h2 class="category-title">التقويم والمواسم</h2></div>
             <p class="category-desc">التقويم الهجري والمناسبات ومواسم الطاعات.</p>
             <div class="services-grid">
                 <a class="service-card" href="#seasons">
                     <div class="service-card-top">
                         <div class="service-icon-box">📅</div>
                         <div class="service-info">
-                            <h3>مواسم الطاعات والتقويم</h3>
+                            <h3>التقويم الهجري ومواسم الطاعات</h3>
                             <p>التقويم الهجري ومواسم الطاعات.</p>
                         </div>
                     </div>
@@ -369,6 +382,7 @@
                     <span class="service-action-link">تصفح المقتطفات ←</span>
                 </a>
             </div>
+            <a class="service-directory-shortcut" href="#prayer-guide-section">دليل الصلاة</a>
         </section>
 
         <section class="category-block" data-category="التحديات">
@@ -415,14 +429,14 @@
         </section>
 
         <section class="category-block" data-category="للمتوفى">
-            <div class="category-title-wrap"><span aria-hidden="true">🤍</span><h2 class="category-title">صدقة ودعاء للمتوفى</h2></div>
+            <div class="category-title-wrap"><span aria-hidden="true">🤍</span><h2 class="category-title">دعاء وصدقة للمتوفى</h2></div>
             <p class="category-desc">صفحة صدقة جارية ودعوات للمتوفى ودليل الجنائز.</p>
             <div class="services-grid">
                 <a class="service-card" href="index.html#sadaqa">
                     <div class="service-card-top">
                         <div class="service-icon-box">🕊️</div>
                         <div class="service-info">
-                            <h3>صدقة جارية</h3>
+                            <h3>بطاقة دعاء للمتوفى</h3>
                             <p>أنشئ رابطاً مخصصاً لفقيدك واجمع له الدعوات وقراءات القرآن.</p>
                         </div>
                     </div>
@@ -442,7 +456,7 @@
                     <div class="service-card-top">
                         <div class="service-icon-box">⚖️</div>
                         <div class="service-info">
-                            <h3>أحكام الجنائز وفضل الصدقة</h3>
+                            <h3>دليل الجنائز</h3>
                             <p>دليل أحكام الجنائز والصدقة.</p>
                         </div>
                     </div>
@@ -450,6 +464,7 @@
                 </a>
             </div>
         </section>
+        </div>
     </main>
 
     <!-- ==========================================
@@ -461,7 +476,7 @@
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6h14M5 18h14"/></svg>
  <select data-language-select aria-label="لغة التطبيق"><option value="ar" translate="no" lang="ar">العربية</option><option value="en" translate="no" lang="en">English</option><option value="ur" translate="no" lang="ur">اردو</option></select>
 </label>
-            <button type="button" class="btn-focus-back" id="btnServiceFocusBack" aria-label="رجوع للخدمات" title="رجوع للخدمات" onclick="closeServiceFocusView(true)">
+            <button type="button" class="btn-focus-back" id="btnServiceFocusBack" aria-label="رجوع" title="رجوع" onclick="returnFromService()">
                 <i class="fa-solid fa-arrow-right"></i>
             </button>
             <div class="service-focus-meta">
@@ -1224,7 +1239,19 @@
                         <i class="fa-solid fa-shield-halved"></i>
                         <span>الرقية الشرعية</span>
                     </button>
+                    <button type="button" class="azkar-tab-btn" id="tab-hisn-situations" aria-controls="hisn-situations" aria-pressed="false">
+                        <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                        <span data-i18n-skip>أذكار حسب الموقف</span>
+                    </button>
                 </div>
+
+                <section id="hisn-situations" hidden data-i18n-skip aria-labelledby="hisn-situations-title">
+                    <h2 id="hisn-situations-title"></h2>
+                    <div id="hisn-situation-groups"></div>
+                    <div id="hisn-situation-choices" role="group" aria-labelledby="hisn-situations-title"></div>
+                    <div id="hisn-situation-list"></div>
+                </section>
+                <div id="azkar-standard-content">
 
                 <!-- إشعار التوقيت التلقائي الذكي -->
                 <div class="azkar-time-hint" id="azkar-time-hint">
@@ -1264,6 +1291,7 @@
                     <div class="azkar-cards-container" id="azkar-cards-container">
                         <!-- يُملأ من js/azkar-data.js و js/app.js -->
                     </div>
+                </div>
                 </div>
             </div>
         </section>
@@ -3671,18 +3699,41 @@
             function toggleMoreCategories() {
                 setMoreCategories(document.getElementById('services-extra-categories').hidden);
             }
+            const directorySearchIndex = new WeakMap();
+            function matchesServiceSearch(card, words) {
+                if (!words.length) return true;
+                const visible = card.textContent;
+                const canonical = window.ZadI18n?.originalText(card) || visible;
+                let entry = directorySearchIndex.get(card);
+                if (!entry || entry.visible !== visible || entry.canonical !== canonical) {
+                    const aliases = serviceSearchAliases[card.getAttribute('href')] || '';
+                    entry = { visible, canonical, text: normalizeServiceSearch(canonical + ' ' + visible + ' ' + aliases) };
+                    directorySearchIndex.set(card, entry);
+                }
+                return words.every(word => entry.text.includes(word));
+            }
             function renderServices() {
                 const query = normalizeServiceSearch(document.getElementById('servicesSearch').value);
+                const words = query ? query.split(/\s+/) : [];
                 const dir = document.getElementById('services-directory');
                 dir.classList.toggle('is-filtering', !!query || servicesCategory !== 'all');
                 dir.dataset.activeCategory = servicesCategory;
                 let total = 0;
-                document.querySelectorAll('.category-block').forEach(block => {
+                const allServices = dir.querySelectorAll('.category-block .service-card').length;
+                const language = document.documentElement.lang || 'ar';
+                const formattedTotal = allServices.toLocaleString(language);
+                const totalLabels = {
+                    ar: 'إجمالي الخدمات',
+                    en: 'Total services',
+                    ur: 'کل خدمات'
+                };
+                const totalLabel = document.getElementById('services-total');
+                totalLabel.textContent = (totalLabels[language] || totalLabels.ar) + ' · ' + formattedTotal;
+                totalLabel.hidden = false;
+                dir.querySelectorAll('.category-block').forEach(block => {
                     let count = 0;
                     block.querySelectorAll('.service-card').forEach(card => {
-                        const canonical=window.ZadI18n?.originalText(card)||card.textContent;
-                        const searchable=normalizeServiceSearch(canonical+' '+card.textContent+' '+(serviceSearchAliases[card.getAttribute('href')]||''));
-                        const match = (!query || query.split(/\s+/).every(word=>searchable.includes(word))) && (servicesCategory === 'all' || block.dataset.category === servicesCategory);
+                        const match = (servicesCategory === 'all' || block.dataset.category === servicesCategory) && matchesServiceSearch(card, words);
                         card.style.display = match ? 'flex' : 'none';
                         if (card.parentElement.classList.contains('service-card-shell')) card.parentElement.hidden=!match;
                         if (match) count++;
@@ -3694,13 +3745,22 @@
                         if (!resultCount) {
                             resultCount = document.createElement('span');
                             resultCount.className = 'category-result-count';
+                            resultCount.setAttribute('data-i18n-skip', '');
                             heading.append(resultCount);
                         }
-                        resultCount.textContent = '· ' + (count === 1 ? 'خدمة واحدة' : count === 2 ? 'خدمتان' : count + (count >= 3 && count <= 10 ? ' خدمات' : ' خدمة'));
+                        const countText = count.toLocaleString(language);
+                        const arabicCount = count === 1 ? 'خدمة واحدة' : count === 2 ? 'خدمتان' :
+                            countText + (count >= 3 && count <= 10 ? ' خدمات' : ' خدمة');
+                        const countLabels = {
+                            ar: arabicCount,
+                            en: countText + (count === 1 ? ' service' : ' services'),
+                            ur: countText + (count === 1 ? ' خدمت' : ' خدمات')
+                        };
+                        resultCount.textContent = countLabels[language] || arabicCount;
                     }
                 });
-                document.querySelectorAll('.cat-pill-btn').forEach(button => {
-                    const active = button.getAttribute('onclick').includes("'" + servicesCategory + "'");
+                dir.querySelectorAll('.category-filter-pills .cat-pill-btn').forEach(button => {
+                    const active = button.dataset.categoryFilter === servicesCategory;
                     button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));
                 });
                 const extra=document.getElementById('services-extra-categories');
@@ -3750,14 +3810,17 @@
         <script src="assets/js/media-data.js?v=2"></script>
         <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="assets/js/firebase-config.js"></script>
+    <script src="assets/js/hisn-data.js?v=2"></script>
+    <script src="assets/js/hisn-situations.js?v=3"></script>
         <script src="assets/js/native-adhan-service.js?v=21"></script>
         <script src="assets/js/onesignal-service.js?v=4"></script>
         <script src="assets/js/location-service.js?v=1"></script>
     <script src="assets/js/prayer-cities.js?v=1"></script>
-    <script src="assets/js/app.js?v=44"></script>
+    <script src="assets/js/app.js?v=47"></script>
         <script src="assets/js/quran.js?v=31"></script>
         <script src="assets/js/offline-audio-catalog.js?v=2"></script>
     <script src="assets/js/offline-audio.js?v=4"></script>
+    <script src="assets/js/radio-stream-urls.js"></script>
     <script src="assets/js/radio-player.js?v=7"></script>
     <script src="assets/js/extended-modules.js?v=50"></script>
         <script src="assets/js/smart-khatma.js?v=4"></script>
@@ -3992,29 +4055,139 @@
 
             // خريطة أسماء وأيقونات الخدمات لوضع التركيز
             const SERVICE_TITLES = {
+                'azkar?tab=sleep': 'حصن المسلم',
                 'smart-dhikr-panel': 'السبحة',
                 'challenges': 'مسابقات وتحديات',
-                'prayer-times': 'مواقيت الصلاة والقبلة 🕌',
-                'qibla-section': 'بوصلة اتجاه القبلة',
-                'prayer-guide-section': 'دليل الصلاة الشامل • صفة صلاة النبي ﷺ 📖',
-                'nearby-mosques-section': 'أقرب المساجد إليك 📍',
+                'prayer-times': 'مواقيت الصلاة',
+                'qibla-section': 'بوصلة القبلة',
+                'prayer-guide-section': 'دليل الصلاة',
+                'nearby-mosques-section': 'المساجد القريبة',
                 'mood-compass-section': 'بوصلة القلوب',
-                'azkar': 'أذكار اليوم وحصن المسلم 🤲',
+                'azkar': 'أذكار الصباح والمساء',
                 'spiritual-garden': 'حديقة الحسنات',
                 'daily-wird': 'الورد اليومي',
-                'seasons': 'مواسم الخيرات والأيام الفاضلة 🌙',
-                'categorized-duas': 'الأدعية النبوية والقرآنية المصنفة 🤲',
-                'asmaa-allah': 'أسماء الله الحسنى ومعانيها ✨',
+                'seasons': 'التقويم الهجري ومواسم الطاعات',
+                'categorized-duas': 'الأدعية النبوية والقرآنية',
+                'asmaa-allah': 'أسماء الله الحسنى',
                 'islamic-media': 'مقتطفات إيمانية',
-                'islamic-stories': 'مكتبة قصص الأنبياء وسير الصحابة الكرام 📜',
-                'zakat-calculator-section': 'حاسبة الزكاة الشرعية الشاملة 🪙',
-                'wall-of-duas': 'حائط الدعاء بظهر الغيب 🌟',
+                'islamic-stories': 'قصص الأنبياء والصحابة',
+                'zakat-calculator-section': 'حاسبة الزكاة',
+                'wall-of-duas': 'ادعُ لغيرك',
                 'prayers': 'أدعية الزوار',
-                'quran': 'فضل الدعاء والصدقة للميت 🤍',
-                'islamic-guide': 'دليل أحكام الجنائز وفضل الصدقة ⚖️',
-                'cemetery-guide': 'دليل زيارة القبور وآدابها الشرعية 🌿',
-                'quran-khatma': 'المصحف الشريف والختمة الجماعية 📖'
+                'quran': 'فضل الدعاء والصدقة للميت',
+                'islamic-guide': 'دليل الجنائز',
+                'cemetery-guide': 'دليل زيارة القبور وآدابها الشرعية',
+                'quran-khatma': 'المصحف الشريف والختمة الجماعية'
             };
+
+            const serviceTitleCacheKey = 'zad_service_titles_v1';
+            const extraServiceTitleKeys = [
+                'islamic-quiz', 'seven-day-challenge', 'quran-khatma?tab=mushaf', 'quran-khatma?tab=khatma'
+            ];
+            const serviceTitleKeys = new Set([...Object.keys(SERVICE_TITLES), ...extraServiceTitleKeys]);
+            const serviceTitleLanguages = ['ar', 'en', 'ur'];
+            const serviceTitleCards = Array.from(document.querySelectorAll('.service-card[href^="#"]'), card => ({
+                key: card.getAttribute('href').slice(1),
+                heading: card.querySelector('.service-info h3')
+            })).filter(({ key, heading }) => serviceTitleKeys.has(key) && heading);
+            let remoteServiceTitles = {};
+            let activeServiceTitle;
+            let serviceTitleRequest;
+
+            function parseServiceTitles(config) {
+                if (!config || typeof config !== 'object' || Array.isArray(config)) {
+                    throw new Error('Invalid service title configuration');
+                }
+                const titles = {};
+                for (const [key, translations] of Object.entries(config)) {
+                    if (!serviceTitleKeys.has(key)) continue;
+                    if (!translations || typeof translations !== 'object' || Array.isArray(translations)) {
+                        throw new Error('Invalid service title translations');
+                    }
+                    titles[key] = {};
+                    for (const language of serviceTitleLanguages) {
+                        if (!Object.prototype.hasOwnProperty.call(translations, language)) continue;
+                        const value = translations[language];
+                        if (typeof value !== 'string' || !value.trim() || value.length > 120) {
+                            throw new Error('Invalid service title');
+                        }
+                        titles[key][language] = value.trim();
+                    }
+                }
+                return titles;
+            }
+
+            function renderServiceTitle(heading, key, fallback) {
+                const language = window.ZadI18n?.language || 'ar';
+                const remote = remoteServiceTitles[key]?.[language] ?? remoteServiceTitles[fallback]?.[language];
+                if (remote !== undefined) {
+                    if (!heading.hasAttribute('data-i18n-skip')) {
+                        heading.dataset.serviceTitleOriginal = window.ZadI18n?.originalText(heading) || heading.textContent;
+                    }
+                    heading.setAttribute('data-i18n-skip', '');
+                    if (heading.textContent !== remote) heading.textContent = remote;
+                } else if (heading.hasAttribute('data-service-title-original')) {
+                    heading.removeAttribute('data-i18n-skip');
+                    heading.textContent = heading.dataset.serviceTitleOriginal;
+                    delete heading.dataset.serviceTitleOriginal;
+                    return true;
+                }
+                return false;
+            }
+
+            function renderRemoteServiceTitles() {
+                let restoredOriginal = false;
+                for (const { key, heading } of serviceTitleCards) {
+                    if (renderServiceTitle(heading, key)) restoredOriginal = true;
+                }
+                const focusedTitle = document.getElementById('serviceFocusTitle');
+                if (activeServiceTitle && focusedTitle &&
+                    renderServiceTitle(focusedTitle, activeServiceTitle.key, activeServiceTitle.fallback)) {
+                    restoredOriginal = true;
+                }
+                if (restoredOriginal) window.ZadI18n?.refresh();
+                renderServices();
+            }
+
+            async function refreshServiceTitles() {
+                if (serviceTitleRequest) return serviceTitleRequest;
+                const native = window.Capacitor?.isNativePlatform?.();
+                const url = native ? 'https://zadmuslim-zeta.vercel.app/service-titles.json' : 'service-titles.json';
+                serviceTitleRequest = (async () => {
+                    const controller = new AbortController();
+                    const timeout = setTimeout(() => controller.abort(), 8000);
+                    try {
+                        const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
+                        if (!response.ok) return;
+                        const titles = parseServiceTitles(await response.json());
+                        if (JSON.stringify(titles) === JSON.stringify(remoteServiceTitles)) return;
+                        remoteServiceTitles = titles;
+                        try { localStorage.setItem(serviceTitleCacheKey, JSON.stringify(titles)); } catch {}
+                        renderRemoteServiceTitles();
+                    } catch {
+                        // The last valid titles stay available offline.
+                    } finally {
+                        clearTimeout(timeout);
+                    }
+                })();
+                try { await serviceTitleRequest; } finally { serviceTitleRequest = undefined; }
+            }
+
+            try {
+                remoteServiceTitles = parseServiceTitles(JSON.parse(localStorage.getItem(serviceTitleCacheKey) || '{}'));
+            } catch {}
+            if (Object.keys(remoteServiceTitles).length) renderRemoteServiceTitles();
+            void refreshServiceTitles();
+            window.addEventListener('zad:language-change', () => {
+                if (Object.keys(remoteServiceTitles).length) renderRemoteServiceTitles();
+            });
+            window.addEventListener('pageshow', event => {
+                if (event.persisted) void refreshServiceTitles();
+            });
+            window.addEventListener('online', refreshServiceTitles);
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') void refreshServiceTitles();
+            });
 
             function findServiceSection(id) {
                 const sectionId = id === 'islamic-quiz' || id === 'seven-day-challenge' ? 'challenges' : id;
@@ -4062,7 +4235,20 @@
                 const titleEl = document.getElementById('serviceFocusTitle');
                 if (titleEl) {
                     const challengeTitle = targetSection.id === 'challenges' && (challengeMode === 'quiz' ? 'المسابقة الإسلامية' : challengeMode === 'weekly' ? 'تحدي 7 أيام' : '');
+                    titleEl.removeAttribute('data-i18n-skip');
+                    delete titleEl.dataset.serviceTitleOriginal;
                     titleEl.textContent = challengeTitle || SERVICE_TITLES[targetSection.id] || (targetSection.querySelector('.section-title')?.textContent.trim() || 'الخدمة المحددة');
+                    const tab = params.get('tab');
+                    const modeKey = challengeTitle && (challengeMode === 'quiz' ? 'islamic-quiz' : 'seven-day-challenge');
+                    const tabKey = targetSection.id === 'quran-khatma' && (tab === 'mushaf' || tab === 'khatma')
+                        ? 'quran-khatma?tab=' + tab : cleanId === 'azkar' && ['sleep', 'post_prayer', 'roqya'].includes(tab)
+                            ? 'azkar?tab=sleep' : '';
+                    if (tabKey === 'azkar?tab=sleep') titleEl.textContent = SERVICE_TITLES[tabKey];
+                    activeServiceTitle = {
+                        key: modeKey || tabKey || targetSection.id,
+                        fallback: tabKey ? targetSection.id : undefined
+                    };
+                    renderServiceTitle(titleEl, activeServiceTitle.key, activeServiceTitle.fallback);
                 }
 
                 if (pushHistory) {
@@ -4079,8 +4265,11 @@
                 if (targetSection.id === 'challenges') {
                     showChallengeMode(challengeMode === 'quiz' || challengeMode === 'weekly' ? challengeMode : null);
                 }
-                if (cleanId === 'azkar' && ['morning','evening'].includes(params.get('tab'))) {
-                    document.getElementById('tab-'+params.get('tab'))?.click();
+                if (cleanId === 'azkar') {
+                    const mode = params.get('tab') || 'morning';
+                    if (['morning', 'evening', 'sleep', 'post_prayer', 'roqya'].includes(mode)) {
+                        document.getElementById('tab-' + mode)?.click();
+                    }
                 }
                 if (cleanId === 'quran-khatma') {
                     const page = Number(params.get('page'));
@@ -4132,6 +4321,31 @@
                         link.classList.remove('active');
                     }
                 });
+            }
+
+            function rememberServiceEntryPage() {
+                if (window.ZadRadioEmbedded || history.state?.fromServicesDirectory ||
+                    history.state?.fromAppPage !== undefined) return;
+
+                let fromAppPage = false;
+                if (document.referrer && history.length > 1) {
+                    const source = new URL(document.referrer);
+                    const appPages = ['./', 'index.html', 'settings.html'];
+                    fromAppPage = source.origin === location.origin &&
+                        appPages.some(page => source.pathname === new URL(page, location.href).pathname);
+                }
+                history.replaceState({ ...history.state, fromAppPage }, '');
+            }
+
+            function returnFromService() {
+                if (!history.state?.fromServicesDirectory) {
+                    if (window.ZadRadioEmbedded && parent.ZadRadioHost?.returnToServiceEntry?.()) return;
+                    if (history.state?.fromAppPage) {
+                        history.back();
+                        return;
+                    }
+                }
+                closeServiceFocusView(true);
             }
 
             function closeServiceFocusView(pushHistory = true) {
@@ -4186,6 +4400,7 @@
                     const cleanId = window.location.hash.substring(1).split('?')[0];
                     const targetSection = findServiceSection(cleanId);
                     if (targetSection && targetSection.classList.contains('service-view-section')) {
+                        rememberServiceEntryPage();
                         openServiceView(window.location.hash, false);
                     }
                 }
@@ -4207,7 +4422,7 @@
             }
 
             // ربط بطاقات الخدمات للدخول في وضع التركيز
-            document.querySelectorAll('.service-card').forEach(card => {
+            document.querySelectorAll('.service-card, .service-directory-shortcut').forEach(card => {
                 card.addEventListener('click', function (e) {
                     const href = this.getAttribute('href');
                     if (this.dataset.openRadio) {

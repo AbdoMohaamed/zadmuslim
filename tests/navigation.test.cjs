@@ -27,3 +27,32 @@ test('canonical home and services link settings and mobile starts on index',()=>
     assert.equal(config.server?.appStartPath,undefined);
     assert.ok(!fs.readFileSync('sw.js','utf8').includes('"./app.html"'));
 });
+
+test('service back follows the entry page and falls back to the directory for direct links', () => {
+    const html = fs.readFileSync('services.html', 'utf8');
+    const handlers = html.match(/function rememberServiceEntryPage\(\) \{[\s\S]*?(?=function closeServiceFocusView)/)[0];
+
+    for (const [referrer, state, length, expected] of [
+        ['https://zad.test/', null, 2, 'back'],
+        ['https://zad.test/index.html', null, 2, 'back'],
+        ['https://zad.test/settings.html', null, 2, 'back'],
+        ['https://zad.test/index.html', null, 1, 'directory'],
+        ['https://outside.test/index.html', null, 2, 'directory'],
+        ['', null, 2, 'directory'],
+        ['', { fromAppPage: true }, 2, 'back'],
+        ['', { fromServicesDirectory: true }, 2, 'directory']
+    ]) {
+        let action;
+        const history = {
+            state, length,
+            replaceState(nextState) { this.state = nextState; },
+            back() { action = 'back'; }
+        };
+        vm.runInNewContext(handlers + 'rememberServiceEntryPage(); returnFromService();', {
+            URL, history, window: {}, document: { referrer },
+            location: new URL('https://zad.test/services.html#prayer-times'),
+            closeServiceFocusView() { action = 'directory'; }
+        });
+        assert.equal(action, expected, referrer);
+    }
+});

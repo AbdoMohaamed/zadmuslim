@@ -54,6 +54,59 @@
       ".read": true,
       ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
     },
+    "radio_streams": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$id": {
+        ".validate": "$id.matches(/^[a-zA-Z0-9_-]{1,64}$/) && newData.hasChildren(['url'])",
+        "url": {
+          ".validate": "newData.isString() && newData.val().length <= 2048 && newData.val().matches(/^https:\\/\\/[^\\s@]+$/)"
+        },
+        "backupUrl": {
+          ".validate": "newData.isString() && newData.val().length <= 2048 && newData.val().matches(/^https:\\/\\/[^\\s@]+$/)"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "hisn_situations": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$id": {
+        ".validate": "$id.matches(/^[A-Za-z0-9_-]{1,64}$/) && ((newData.child('removed').val() === true && !newData.child('group').exists()) || (!newData.child('removed').exists() && newData.hasChildren(['group','titleAr','titleEn','titleUr','textAr','textEn','textUr','source'])))",
+        "removed": {
+          ".validate": "newData.val() === true"
+        },
+        "group": {
+          ".validate": "newData.isString() && newData.val().matches(/^(home|travel|mosque|food|hardship)$/)"
+        },
+        "titleAr": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 160"
+        },
+        "titleEn": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 160"
+        },
+        "titleUr": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 160"
+        },
+        "textAr": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000"
+        },
+        "textEn": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000"
+        },
+        "textUr": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000"
+        },
+        "source": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 240"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
     "quiz_questions": {
       ".read": true,
       ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",

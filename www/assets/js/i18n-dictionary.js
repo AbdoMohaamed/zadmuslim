@@ -2,6 +2,23 @@
 (function(root){
  'use strict';
  const rows=`
+دعاء وصدقة للمتوفى|Dua & charity for the deceased|مرحوم کے لیے دعا اور صدقہ
+الصلاة والقبلة|Prayer & Qibla|نماز اور قبلہ
+التقويم والمواسم|Calendar & worship seasons|تقویم اور عبادت کے مواقع
+بطاقة دعاء للمتوفى|Dua card for the deceased|مرحوم کے لیے دعا کا کارڈ
+بوصلة القبلة|Qibla compass|قبلہ نما
+دليل الصلاة|Prayer guide|نماز کی رہنمائی
+المساجد القريبة|Nearby mosques|قریبی مساجد
+أذكار الصباح والمساء|Morning and evening adhkar|صبح و شام کے اذکار
+حصن المسلم|Hisn al-Muslim|حصن المسلم
+التقويم الهجري ومواسم الطاعات|Hijri calendar and worship seasons|ہجری تقویم اور عبادت کے مواقع
+ادعُ لغيرك|Make dua for others|دوسروں کے لیے دعا کریں
+دليل الجنائز|Funeral guide|جنازے کی رہنمائی
+الأدعية النبوية والقرآنية|Quranic and prophetic duas|قرآنی اور مسنون دعائیں
+أسماء الله الحسنى|Names of Allah|اسماء الحسنیٰ
+قصص الأنبياء والصحابة|Stories of the prophets and companions|انبیاء اور صحابہ کے قصے
+حاسبة الزكاة|Zakat calculator|زکوٰۃ کیلکولیٹر
+أذكار النوم وبعد الصلاة والرقية الشرعية.|Adhkar for sleep and after prayer, plus ruqyah.|سونے اور نماز کے بعد کے اذکار اور شرعی رقیہ۔
 خلّي الموبايل مستوي ولفّ لحد ما علامة الكعبة توصل لأعلى البوصلة.|Hold the phone flat and turn until the Kaaba marker reaches the top of the compass.|فون ہموار رکھیں اور گھومیں یہاں تک کہ کعبے کی علامت قطب نما کے اوپر پہنچ جائے۔
 على الكمبيوتر، استخدم زاوية القبلة من الشمال لمعرفة الاتجاه.|On a computer, use the Qibla angle from north to find the direction.|کمپیوٹر پر سمت معلوم کرنے کے لیے شمال سے قبلے کا زاویہ استعمال کریں۔
 شغّل التوجيه|Start guidance|رہنمائی شروع کریں

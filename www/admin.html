@@ -1290,6 +1290,8 @@
             <i class="fa-solid fa-film text-gold"></i>
             <span>مقتطفات</span>
         </button>
+        <button type="button" class="admin-tab-btn" data-tab="tab-radio-streams">روابط الراديو</button>
+        <button type="button" class="admin-tab-btn" data-tab="tab-hisn">حصن المسلم</button>
         <button type="button" class="admin-tab-btn" data-tab="tab-quiz">
             <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
             <span>الأسئلة</span>
@@ -2022,6 +2024,47 @@
             </div>
         </div>
 
+        <div id="tab-radio-streams" class="tab-content">
+            <h2>روابط بث الراديو</h2>
+            <form id="radio-stream-admin-form">
+                <fieldset disabled>
+                    <label for="radio-admin-station">المحطة</label>
+                    <select id="radio-admin-station" name="station" class="form-input"></select>
+                    <label for="radio-admin-url">رابط البث الأساسي</label>
+                    <input id="radio-admin-url" type="url" name="url" class="form-input" maxlength="2048" required dir="ltr">
+                    <label for="radio-admin-backup">رابط البث الاحتياطي (اختياري)</label>
+                    <input id="radio-admin-backup" type="url" name="backupUrl" class="form-input" maxlength="2048" dir="ltr">
+                    <button type="submit" class="btn">حفظ الروابط</button>
+                    <button type="button" id="radio-stream-restore" class="btn">استعادة الروابط الأصلية</button>
+                </fieldset>
+            </form>
+            <p id="radio-stream-admin-status" role="status"></p>
+        </div>
+        <div id="tab-hisn" class="tab-content">
+            <h2>إدارة أذكار المواقف</h2>
+            <form id="hisn-admin-form">
+                <label for="hisn-admin-group">الموقف</label>
+                <select id="hisn-admin-group" name="group" class="form-input" required></select>
+                <label for="hisn-title-Ar">العنوان (العربية)</label>
+                <input id="hisn-title-Ar" class="form-input" name="titleAr" maxlength="160" required>
+                <label for="hisn-text-Ar">النص (العربية)</label>
+                <textarea id="hisn-text-Ar" class="form-input" name="textAr" maxlength="2000" rows="3" required></textarea>
+                <label for="hisn-title-En">العنوان (الإنجليزية)</label>
+                <input id="hisn-title-En" class="form-input" name="titleEn" maxlength="160" required>
+                <label for="hisn-text-En">النص (الإنجليزية)</label>
+                <textarea id="hisn-text-En" class="form-input" name="textEn" maxlength="2000" rows="3" required></textarea>
+                <label for="hisn-title-Ur">العنوان (الأردو)</label>
+                <input id="hisn-title-Ur" class="form-input" name="titleUr" maxlength="160" required>
+                <label for="hisn-text-Ur">النص (الأردو)</label>
+                <textarea id="hisn-text-Ur" class="form-input" name="textUr" maxlength="2000" rows="3" required></textarea>
+                <label for="hisn-admin-source">المصدر</label>
+                <input id="hisn-admin-source" name="source" class="form-input" maxlength="240" required>
+                <button type="submit" class="btn">حفظ الذكر</button>
+                <button type="button" id="hisn-admin-cancel" class="btn">إلغاء التعديل</button>
+            </form>
+            <p id="hisn-admin-status" role="status"></p>
+            <ul id="hisn-admin-list"></ul>
+        </div>
         <div id="tab-quiz" class="tab-content">
             <section class="admin-card">
                 <h2>سؤال الصفحة الرئيسية</h2>
@@ -3720,5 +3763,10 @@
         // Run Auth Check
         checkAuth();
     </script>
+    <script src="assets/js/hisn-data.js?v=2"></script>
+    <script src="assets/js/hisn-admin.js"></script>
+    <script src="assets/js/radio-stations-data.js?v=8"></script>
+    <script src="assets/js/radio-stream-urls.js"></script>
+    <script src="assets/js/radio-stream-admin.js?v=2"></script>
 </body>
 </html>
