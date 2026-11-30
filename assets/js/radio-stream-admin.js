@@ -3,6 +3,7 @@
     const status = document.getElementById('radio-stream-admin-status');
     const { station, url, backupUrl } = form.elements;
     const restore = document.getElementById('radio-stream-restore');
+    const retry = document.getElementById('radio-stream-retry');
     const stations = window.RADIO_STATIONS_LIST;
     const { isStreamUrl } = window.ZadRadioStreamUrls;
     let ref;
@@ -23,17 +24,25 @@
         restore.disabled = !ref || busy || !Object.hasOwn(overrides, station.value);
     }
 
-    async function run(operation, success) {
+    async function run(operation, success, loading = false) {
         if (busy) return;
         busy = true;
+        retry.hidden = true;
+        if (loading) ref = undefined;
         form.querySelector('fieldset').disabled = true;
         status.textContent = 'جارٍ الاتصال…';
         try {
             await operation();
             show();
             status.textContent = success;
-        } catch {
-            status.textContent = 'تعذّر تنفيذ العملية. تحقق من الاتصال وصلاحيات الأدمن وقواعد Firebase.';
+        } catch (error) {
+            const denied = /permission[_ -]denied/i.test(error?.code || error?.message || '');
+            status.textContent = denied
+                ? (loading ? 'Firebase رفض قراءة روابط الراديو. تأكّد من نشر قواعد radio_streams.' :
+                    'Firebase رفض الحفظ. تأكّد من صلاحية حساب الأدمن وقواعد الكتابة.')
+                : (loading ? 'تعذّر تحميل روابط الراديو. تحقق من الاتصال وحاول مرة أخرى.' :
+                    'تعذّر حفظ روابط الراديو. تحقق من الاتصال وحاول مرة أخرى.');
+            retry.hidden = !loading;
         } finally {
             busy = false;
             form.querySelector('fieldset').disabled = !ref;
@@ -41,13 +50,15 @@
         }
     }
 
-    document.querySelector('[data-tab="tab-radio-streams"]').addEventListener('click', () => run(async () => {
+    const loadStreams = () => run(async () => {
         const database = window.firebase?.apps?.length && window.firebase.database();
         if (!database) throw new Error('Firebase unavailable');
         const streams = database.ref('radio_streams');
         overrides = (await streams.once('value')).val() || {};
         ref = streams;
-    }, ''));
+    }, '', true);
+    document.querySelector('[data-tab="tab-radio-streams"]').addEventListener('click', loadStreams);
+    retry.addEventListener('click', loadStreams);
 
     station.addEventListener('change', show);
     form.addEventListener('submit', event => {
