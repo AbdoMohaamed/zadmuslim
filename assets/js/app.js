@@ -467,7 +467,7 @@ function initDailyQuranVerse() {
     const verseIndex = (now.getFullYear() * 366 + dayOfYear) % DAILY_QURAN_VERSES.length;
     const todayVerse = DAILY_QURAN_VERSES[verseIndex];
 
-    textEl.textContent = "«" + todayVerse.text + "»";
+    textEl.textContent = todayVerse.text;
     refEl.textContent = todayVerse.ref;
 
     if (shareBtn) {
@@ -1624,6 +1624,31 @@ function getAzkarListByMode(mode) {
     }
 }
 
+let currentAzkarView = "list";
+let currentAzkarFocusIndex = 0;
+
+function formatAzkarRepeatLabel(count) {
+    const n = Number(count) || 1;
+    if (n === 1) return "مرة واحدة";
+    if (n === 2) return "مرتان";
+    if (n <= 10) return `${n} مرات`;
+    return `${n} مرة`;
+}
+
+async function shareAzkarItem(item) {
+    const shareUrl = window.ZAD_APP_SHARE_URL || window.location.href;
+    const msg = `📿 ${item.text}\n\n✨ ${item.virtue || ""}\n\n🌸 من تطبيق زاد المسلم (صدقة جارية)\n📲 ${shareUrl}`;
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+        try {
+            await navigator.share({ title: "ذكر من زاد المسلم", text: msg });
+            return;
+        } catch (err) {
+            if (err && err.name === "AbortError") return;
+        }
+    }
+    copyTextToClipboard(msg);
+}
+
 function initSmartAzkar() {
     const currentHour = new Date().getHours();
     if (currentHour >= 3 && currentHour < 12) {
@@ -1634,6 +1659,77 @@ function initSmartAzkar() {
         currentAzkarMode = "sleep";
     }
 
+    try {
+        currentAzkarView = localStorage.getItem("zad_azkar_view_mode") === "focus" ? "focus" : "list";
+    } catch {
+        currentAzkarView = "list";
+    }
+
+    const viewBtns = document.querySelectorAll(".azkar-view-btn");
+    const syncAzkarViewBtns = () => {
+        viewBtns.forEach(btn => {
+            const active = btn.dataset.azkarView === currentAzkarView;
+            btn.classList.toggle("active", active);
+            btn.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+    };
+
+    viewBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            const next = btn.dataset.azkarView === "focus" ? "focus" : "list";
+            if (next === currentAzkarView) return;
+            currentAzkarView = next;
+            currentAzkarFocusIndex = 0;
+            try { localStorage.setItem("zad_azkar_view_mode", currentAzkarView); } catch {}
+            syncAzkarViewBtns();
+            renderAzkarCards();
+        });
+    });
+
+    const stepAzkarFocus = (delta) => {
+        const list = getAzkarListByMode(currentAzkarMode);
+        if (currentAzkarView !== "focus" || list.length <= 1) return;
+        const nextIdx = Math.max(0, Math.min(list.length - 1, currentAzkarFocusIndex + delta));
+        if (nextIdx === currentAzkarFocusIndex) return;
+        currentAzkarFocusIndex = nextIdx;
+        renderAzkarCards();
+    };
+
+    document.getElementById("btn-azkar-focus-prev")?.addEventListener("click", () => stepAzkarFocus(-1));
+    document.getElementById("btn-azkar-focus-next")?.addEventListener("click", () => stepAzkarFocus(1));
+
+    const resetBtn = document.getElementById("btn-azkar-reset-pack");
+    resetBtn?.addEventListener("click", () => {
+        const cacheKey = `azkar_progress_${currentAzkarMode}_${new Date().toDateString()}`;
+        azkarProgressMap = {};
+        try { localStorage.removeItem(cacheKey); } catch {}
+        currentAzkarFocusIndex = 0;
+        renderAzkarCards();
+        showToast?.("تمت إعادة ضبط أذكار هذه الباقة 🔄");
+    });
+
+    const container = document.getElementById("azkar-cards-container");
+    if (container && !container.dataset.swipeReady) {
+        container.dataset.swipeReady = "true";
+        let startX = null, startY = null;
+        container.addEventListener("touchstart", (e) => {
+            if (currentAzkarView !== "focus" || e.touches.length !== 1) return;
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+        }, { passive: true });
+        container.addEventListener("touchend", (e) => {
+            if (currentAzkarView !== "focus" || startX === null || e.changedTouches.length !== 1) return;
+            const dx = e.changedTouches[0].clientX - startX;
+            const dy = e.changedTouches[0].clientY - startY;
+            startX = null; startY = null;
+            if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+            const isRtl = (getComputedStyle(container).direction || document.documentElement.dir) === "rtl";
+            if (isRtl) stepAzkarFocus(dx > 0 ? 1 : -1);
+            else stepAzkarFocus(dx < 0 ? 1 : -1);
+        }, { passive: true });
+    }
+
+    syncAzkarViewBtns();
     updateAzkarModeUI();
 
     const azkarTabs = document.querySelectorAll(".azkar-tab-btn");
@@ -1642,6 +1738,7 @@ function initSmartAzkar() {
             const mode = btn.dataset.mode;
             if (mode) {
                 currentAzkarMode = mode;
+                currentAzkarFocusIndex = 0;
                 updateAzkarModeUI();
             }
         });
@@ -1674,35 +1771,97 @@ function renderAzkarCards() {
     container.innerHTML = "";
 
     const cacheKey = `azkar_progress_${currentAzkarMode}_${new Date().toDateString()}`;
-    azkarProgressMap = JSON.parse(localStorage.getItem(cacheKey) || "{}");
+    try { azkarProgressMap = JSON.parse(localStorage.getItem(cacheKey) || "{}"); } catch { azkarProgressMap = {}; }
 
     let completedCount = 0;
+    list.forEach(item => {
+        const remaining = (typeof azkarProgressMap[item.id] === "number") ? azkarProgressMap[item.id] : item.count;
+        if (remaining <= 0) completedCount++;
+    });
 
-    list.forEach((item) => {
+    const isFocus = currentAzkarView === "focus";
+    container.classList.toggle("is-focus-mode", isFocus);
+
+    const focusBar = document.getElementById("azkar-focus-bar");
+    const focusCounter = document.getElementById("azkar-focus-counter");
+    const focusFill = document.getElementById("azkar-focus-progress-fill");
+    const focusPrev = document.getElementById("btn-azkar-focus-prev");
+    const focusNext = document.getElementById("btn-azkar-focus-next");
+
+    if (currentAzkarFocusIndex >= list.length) currentAzkarFocusIndex = Math.max(0, list.length - 1);
+    if (currentAzkarFocusIndex < 0) currentAzkarFocusIndex = 0;
+
+    if (focusBar) {
+        focusBar.hidden = !isFocus || list.length === 0;
+        if (isFocus && list.length > 0) {
+            if (focusCounter) focusCounter.textContent = `${currentAzkarFocusIndex + 1} / ${list.length}`;
+            if (focusFill) focusFill.style.width = `${(((currentAzkarFocusIndex + 1) / list.length) * 100).toFixed(1)}%`;
+            if (focusPrev) focusPrev.disabled = currentAzkarFocusIndex <= 0;
+            if (focusNext) focusNext.disabled = currentAzkarFocusIndex >= list.length - 1;
+        }
+    }
+
+    const entries = isFocus && list.length > 0
+        ? [{ item: list[currentAzkarFocusIndex], index: currentAzkarFocusIndex }]
+        : list.map((item, index) => ({ item, index }));
+
+    entries.forEach(({ item, index }) => {
         const remaining = (typeof azkarProgressMap[item.id] === "number") ? azkarProgressMap[item.id] : item.count;
         const isFinished = remaining <= 0;
-        if (isFinished) completedCount++;
+        const total = Math.max(1, Number(item.count) || 1);
+        const doneSoFar = Math.max(0, total - Math.max(0, remaining));
+        const pct = Math.round((doneSoFar / total) * 100);
+        const repeatLabel = formatAzkarRepeatLabel(total);
 
-        const card = document.createElement("div");
-        card.className = `azkar-card ${isFinished ? 'is-finished' : ''}`;
+        const card = document.createElement("article");
+        card.className = `azkar-card${isFinished ? " is-finished" : ""}${isFocus ? " is-focus-card" : ""}`;
         card.id = `azkar-card-${item.id}`;
 
+        const btnLabel = isFinished
+            ? "تم الذكر بنجاح"
+            : (doneSoFar === 0
+                ? (total === 1 ? "أتممت الذكر · مرة واحدة" : `ابدأ الذكر · ${repeatLabel}`)
+                : `تبقى ${remaining} من ${total}`);
+
         card.innerHTML = `
-            <div class="azkar-text">"${escapeHTML(item.text)}"</div>
-            <div class="azkar-virtue">
-                <i class="fa-solid fa-award text-gold"></i>
-                <span>${escapeHTML(item.virtue)}</span>
+            <div class="azkar-card-top">
+                <span class="azkar-index-pill">ذكر ${index + 1} من ${list.length}</span>
+                <span class="azkar-repeat-pill">${repeatLabel}</span>
             </div>
-            <div class="azkar-footer">
-                <div class="azkar-count-badge">
-                    <span>التكرار المستحب: <strong>${item.count} مرات</strong></span>
+            <div class="azkar-text">${escapeHTML(item.text)}</div>
+            ${item.virtue ? `
+                <div class="azkar-virtue">
+                    <i class="fa-solid fa-award text-gold" aria-hidden="true"></i>
+                    <span>${escapeHTML(item.virtue)}</span>
                 </div>
-                <button type="button" class="azkar-tap-btn" onclick="handleAzkarTap('${item.id}', ${item.count})">
-                    <i class="fa-solid ${isFinished ? 'fa-check-double' : 'fa-hand-pointer'}"></i>
-                    <span>${isFinished ? 'تم الذكر بنجاح' : `تبقى: ${remaining}`}</span>
+            ` : ""}
+            <div class="azkar-footer">
+                <button type="button" class="azkar-tap-btn${isFinished ? " all-done" : ""}" style="--azkar-progress:${pct}%;" onclick="handleAzkarTap('${item.id}', ${total})">
+                    <span class="azkar-tap-progress" aria-hidden="true"></span>
+                    <span class="azkar-tap-content">
+                        <i class="fa-solid ${isFinished ? "fa-check-double" : "fa-hand-pointer"}" aria-hidden="true"></i>
+                        <span class="azkar-tap-label">${btnLabel}</span>
+                    </span>
                 </button>
+                <div class="azkar-icon-actions">
+                    <button type="button" class="btn-azkar-action btn-copy-azkar" title="نسخ الذكر" aria-label="نسخ الذكر">
+                        <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="btn-azkar-action btn-share-azkar" title="مشاركة الذكر" aria-label="مشاركة الذكر">
+                        <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
+                    </button>
+                </div>
             </div>
         `;
+
+        card.querySelector(".btn-copy-azkar")?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            copyTextToClipboard(`📿 ${item.text}\n\n✨ ${item.virtue || ""}\n\n🕊️ زاد المسلم: ${window.ZAD_APP_SHARE_URL || ""}`);
+        });
+        card.querySelector(".btn-share-azkar")?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            shareAzkarItem(item);
+        });
 
         container.appendChild(card);
     });
@@ -1713,13 +1872,14 @@ function renderAzkarCards() {
 window.handleAzkarTap = function(itemId, totalCount) {
     const list = getAzkarListByMode(currentAzkarMode);
     const cacheKey = `azkar_progress_${currentAzkarMode}_${new Date().toDateString()}`;
+    const total = Math.max(1, Number(totalCount) || 1);
 
-    let remaining = (typeof azkarProgressMap[itemId] === "number") ? azkarProgressMap[itemId] : totalCount;
+    let remaining = (typeof azkarProgressMap[itemId] === "number") ? azkarProgressMap[itemId] : total;
     if (remaining <= 0) return;
 
     remaining--;
     azkarProgressMap[itemId] = remaining;
-    localStorage.setItem(cacheKey, JSON.stringify(azkarProgressMap));
+    try { localStorage.setItem(cacheKey, JSON.stringify(azkarProgressMap)); } catch {}
 
     if ("vibrate" in navigator) navigator.vibrate(25);
     playBeadSound(520 + (remaining * 20));
@@ -1730,13 +1890,18 @@ window.handleAzkarTap = function(itemId, totalCount) {
 
     const card = document.getElementById(`azkar-card-${itemId}`);
     if (card) {
-        const btn = card.querySelector(".azkar-tap-btn span");
+        const tapBtn = card.querySelector(".azkar-tap-btn");
+        const label = card.querySelector(".azkar-tap-label") || card.querySelector(".azkar-tap-btn span");
         const icon = card.querySelector(".azkar-tap-btn i");
+        const pct = Math.round(((total - remaining) / total) * 100);
+        if (tapBtn) tapBtn.style.setProperty("--azkar-progress", `${pct}%`);
+
         if (remaining > 0) {
-            if (btn) btn.textContent = `تبقى: ${remaining}`;
+            if (label) label.textContent = `تبقى ${remaining} من ${total}`;
         } else {
             card.classList.add("is-finished");
-            if (btn) btn.textContent = "تم الذكر بنجاح";
+            if (tapBtn) tapBtn.classList.add("all-done");
+            if (label) label.textContent = "تم الذكر بنجاح";
             if (icon) icon.className = "fa-solid fa-check-double";
             playCompletionChime();
 
@@ -1744,13 +1909,21 @@ window.handleAzkarTap = function(itemId, totalCount) {
                 window.addSpiritualGardenDeed("azkar", 5);
             }
 
-            // انتقال سلس وتلقائي للذكر التالي
-            setTimeout(() => {
-                const nextCard = card.nextElementSibling;
-                if (nextCard && typeof nextCard.scrollIntoView === "function") {
-                    nextCard.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-                }
-            }, 450);
+            if (currentAzkarView === "focus") {
+                setTimeout(() => {
+                    if (currentAzkarFocusIndex < list.length - 1) {
+                        currentAzkarFocusIndex++;
+                        renderAzkarCards();
+                    }
+                }, 480);
+            } else {
+                setTimeout(() => {
+                    const nextCard = card.nextElementSibling;
+                    if (nextCard && typeof nextCard.scrollIntoView === "function") {
+                        nextCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                    }
+                }, 450);
+            }
         }
     }
 
@@ -1770,11 +1943,13 @@ function updateAzkarSummary(completed, total) {
     const completedEl = document.getElementById("azkar-completed-count");
     const totalEl = document.getElementById("azkar-total-count");
     const fillEl = document.getElementById("azkar-progress-fill");
+    const pctEl = document.getElementById("azkar-progress-pct");
+    const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
 
     if (completedEl) completedEl.textContent = completed;
     if (totalEl) totalEl.textContent = total;
+    if (pctEl) pctEl.textContent = `${pct}%`;
     if (fillEl) {
-        const pct = total > 0 ? (completed / total) * 100 : 0;
         fillEl.style.width = `${pct}%`;
     }
 }
@@ -2014,6 +2189,7 @@ function initPrayerTimes() {
                 }
             }
         });
+        initPrayerCityPicker(citySelect);
     }
 
     checkSpecialTimesNotice();
@@ -2031,6 +2207,195 @@ function initPrayerTimes() {
     };
     document.addEventListener('visibilitychange', refresh);
     window.addEventListener('online', refresh);
+}
+
+function initPrayerCityPicker(citySelect) {
+    const selectorWrap = document.getElementById('prayer-location-selector');
+    const triggerBtn = document.getElementById('btn-open-city-picker');
+    const triggerLabel = document.getElementById('prayer-city-trigger-label');
+    const triggerMeta = document.getElementById('prayer-city-trigger-meta');
+    const gpsChip = document.getElementById('btn-gps-location');
+    const sheet = document.getElementById('prayer-city-picker-sheet');
+    const closeBtn = document.getElementById('btn-close-city-picker');
+    const pickerGpsBtn = document.getElementById('btn-picker-gps');
+    const pickerGpsStatus = document.getElementById('picker-gps-status');
+    const searchInput = document.getElementById('prayer-city-search');
+    const clearSearchBtn = document.getElementById('btn-clear-city-search');
+    const listEl = document.getElementById('prayer-city-list');
+    if (!citySelect || !selectorWrap || !triggerBtn || !sheet || !listEl) return;
+
+    selectorWrap.classList.add('has-custom-city-picker');
+    const tr = text => window.ZadI18n?.t(text) || text;
+    const normalize = value => String(value || '')
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670]/g, '')
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .trim();
+
+    const syncUI = () => {
+        const value = citySelect.value || localStorage.getItem('selected_prayer_city') || 'Cairo';
+        const isGps = value === 'gps';
+        const option = [...citySelect.options].find(o => o.value === value);
+        const rawLabel = isGps
+            ? tr('موقعي الحالي (GPS)')
+            : (option?.textContent?.trim() || CITY_CONFIGS?.[value]?.label || value);
+        if (triggerLabel) triggerLabel.textContent = rawLabel.replace(/^📍\s*/, '');
+
+        const savedGps = window.ZadLocation?.saved?.();
+        const zone = window.zadPrayerCalendarZone || CITY_CONFIGS?.[value]?.timeZone || '';
+        if (triggerMeta) {
+            if (isGps) {
+                triggerMeta.textContent = zone ? `${tr('تحديد تلقائي')} · ${zone}` : tr('تحديد تلقائي (GPS)');
+            } else {
+                const travelOff = tr('مدينة ثابتة');
+                triggerMeta.textContent = zone ? `${travelOff} · ${zone}` : travelOff;
+            }
+        }
+        selectorWrap.classList.toggle('is-gps-active', isGps);
+        gpsChip?.classList.toggle('is-active', isGps);
+        const triggerIcon = triggerBtn.querySelector('.prayer-city-trigger-icon i');
+        if (triggerIcon) {
+            triggerIcon.className = isGps ? 'fa-solid fa-location-crosshairs' : 'fa-solid fa-location-dot';
+        }
+        if (pickerGpsStatus) {
+            const actionBadge = pickerGpsBtn?.querySelector('.prayer-picker-gps-action');
+            if (savedGps && Number.isFinite(savedGps.lat) && Number.isFinite(savedGps.lng)) {
+                const acc = Number.isFinite(savedGps.accuracy) ? ` · ${tr('دقة')} ${Math.round(savedGps.accuracy)}م` : '';
+                const zText = isGps && zone ? ` · ${zone}` : '';
+                pickerGpsStatus.textContent = `${tr('موقع محفوظ')}${acc}${zText}`;
+                if (actionBadge) actionBadge.textContent = tr(isGps ? 'تحديث' : 'تفعيل');
+            } else {
+                pickerGpsStatus.textContent = tr('تحديد تلقائي دقيق لموقعك الحالي حول العالم');
+                if (actionBadge) actionBadge.textContent = tr('تحديد');
+            }
+        }
+    };
+
+    const renderList = (query = '') => {
+        const q = normalize(query);
+        const current = citySelect.value || localStorage.getItem('selected_prayer_city') || 'Cairo';
+        listEl.innerHTML = '';
+        let total = 0;
+
+        const appendGroup = (title, options) => {
+            const matched = options.filter(opt => {
+                if (opt.value === 'gps') return false;
+                if (!q) return true;
+                const cfg = CITY_CONFIGS?.[opt.value];
+                const haystack = normalize([opt.textContent, opt.value, cfg?.city, cfg?.country, cfg?.label].filter(Boolean).join(' '));
+                return haystack.includes(q);
+            });
+            if (!matched.length) return;
+            const groupEl = document.createElement('div');
+            groupEl.className = 'prayer-city-group';
+            if (title) {
+                const heading = document.createElement('div');
+                heading.className = 'prayer-city-group-title';
+                heading.textContent = tr(title);
+                groupEl.appendChild(heading);
+            }
+            for (const opt of matched) {
+                total++;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'prayer-city-option' + (opt.value === current ? ' is-selected' : '');
+                btn.setAttribute('role', 'option');
+                btn.setAttribute('aria-selected', opt.value === current ? 'true' : 'false');
+                const labelSpan = document.createElement('span');
+                labelSpan.textContent = opt.textContent.trim();
+                btn.appendChild(labelSpan);
+                if (opt.value === current) {
+                    const check = document.createElement('i');
+                    check.className = 'fa-solid fa-circle-check prayer-city-option-check';
+                    check.setAttribute('aria-hidden', 'true');
+                    btn.appendChild(check);
+                }
+                btn.addEventListener('click', () => {
+                    citySelect.value = opt.value;
+                    citySelect.dispatchEvent(new Event('change', { bubbles: true }));
+                    closeSheet();
+                });
+                groupEl.appendChild(btn);
+            }
+            listEl.appendChild(groupEl);
+        };
+
+        const groups = [...citySelect.querySelectorAll('optgroup')];
+        if (groups.length) {
+            groups.forEach(group => appendGroup(group.label, [...group.querySelectorAll('option')]));
+            const ungrouped = [...citySelect.children].filter(el => el.tagName === 'OPTION' && el.value !== 'gps');
+            if (ungrouped.length) appendGroup(tr('مدن أخرى'), ungrouped);
+        } else {
+            appendGroup('', [...citySelect.querySelectorAll('option')]);
+        }
+
+        if (!total) {
+            const empty = document.createElement('div');
+            empty.className = 'prayer-city-empty';
+            empty.textContent = tr('لم يتم العثور على مدينة مطابقة — يمكنك استخدام موقعك الحالي (GPS) لأي مكان في العالم.');
+            listEl.appendChild(empty);
+        }
+    };
+
+    const closeSheet = () => {
+        if (sheet.open) {
+            if (typeof sheet.close === 'function') sheet.close();
+            else sheet.removeAttribute('open');
+        }
+        triggerBtn.setAttribute('aria-expanded', 'false');
+    };
+
+    const openSheet = () => {
+        syncUI();
+        if (searchInput) searchInput.value = '';
+        if (clearSearchBtn) clearSearchBtn.hidden = true;
+        renderList('');
+        if (!sheet.open) {
+            if (typeof sheet.showModal === 'function') sheet.showModal();
+            else sheet.setAttribute('open', '');
+        }
+        triggerBtn.setAttribute('aria-expanded', 'true');
+        listEl.querySelector('.prayer-city-option.is-selected')?.scrollIntoView?.({ block: 'nearest' });
+    };
+
+    triggerBtn.addEventListener('click', openSheet);
+    closeBtn?.addEventListener('click', closeSheet);
+    sheet.addEventListener('close', () => triggerBtn.setAttribute('aria-expanded', 'false'));
+    sheet.addEventListener('click', (event) => {
+        if (event.target === sheet) closeSheet();
+    });
+    pickerGpsBtn?.addEventListener('click', () => {
+        closeSheet();
+        if (typeof window.requestGPSPosition === 'function') {
+            window.requestGPSPosition(false);
+        } else {
+            citySelect.value = 'gps';
+            citySelect.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    });
+    searchInput?.addEventListener('input', () => {
+        if (clearSearchBtn) clearSearchBtn.hidden = !searchInput.value;
+        renderList(searchInput.value);
+    });
+    clearSearchBtn?.addEventListener('click', () => {
+        if (searchInput) {
+            searchInput.value = '';
+            searchInput.focus();
+        }
+        clearSearchBtn.hidden = true;
+        renderList('');
+    });
+
+    citySelect.addEventListener('change', syncUI);
+    document.addEventListener('zad:location-updated', syncUI);
+    document.addEventListener('zad:prayer-updated', syncUI);
+    window.addEventListener('zad:language-change', () => {
+        syncUI();
+        if (sheet.open) renderList(searchInput?.value || '');
+    });
+    syncUI();
 }
 
 function checkSpecialTimesNotice() {
@@ -2062,6 +2427,14 @@ function checkSpecialTimesNotice() {
 
 let prayerRequestVersion = 0;
 let prayerFetchController;
+function prayerTimeZone(value) {
+    if (typeof value !== 'string' || !value) return null;
+    try {
+        return new Intl.DateTimeFormat('en', {timeZone:value}).resolvedOptions().timeZone;
+    } catch {
+        return null;
+    }
+}
 function prayerCalendarUrl(source, date) {
     return source + '&year=' + date.getFullYear() + '&month=' + (date.getMonth() + 1);
 }
@@ -2071,7 +2444,7 @@ async function fetchPrayerCalendar(source, options) {
     try {
         const cache = JSON.parse(localStorage.getItem('zad_alarm_calendar_v3:' + source) || 'null');
         if (Array.isArray(cache?.entries) && cache.entries.length) {
-            saved = { ok: true, calendarSavedAt: cache.fetchedAt, json: async () => ({ code: 200, data: cache.entries }) };
+            saved = { ok: true, calendarSavedAt: cache.fetchedAt, json: async () => ({ code: 200, data: cache.entries, zadPolicy: cache.zadPolicy ?? { configVersion: cache.configVersion } }) };
         }
     } catch {}
     if (saved && navigator.onLine === false) return saved;
@@ -2089,6 +2462,7 @@ async function fetchPrayerCalendar(source, options) {
     const endpoint = request.searchParams.has('city') ? 'calendarByCity' : 'calendar';
     request.searchParams.delete('year');
     request.searchParams.delete('month');
+    request.searchParams.delete('automaticMethod');
     request.searchParams.set('iso8601', 'true');
     return fetch('https://api.aladhan.com/v1/' + endpoint + '/' + year + '/' + month + '?' + request.searchParams, options);
 }
@@ -2129,9 +2503,13 @@ async function fetchPrayerTimes(cityKey) {
     window.zadPrayerLoadFailed = false;
     window.zadPrayerVerified = false;
     if (window.Capacitor?.isNativePlatform?.()) window.NativeAdhanService?.showPrayerStatus?.('جاري تحديث المواقيت…');
+    window.zadPrayerApiSource = null;
     window.zadPrayerCalendarZone = null;
     window.zadPrayerInstants = null;
     window.zadTomorrowPrayer = null;
+    window.zadLocalPrayerDays = null;
+    const localNotice = document.getElementById?.('prayer-local-source');
+    if (localNotice) localNotice.hidden = true;
     prayerTimings = null;
     window.prayerTimings = null;
     if (prayerTimerInterval) clearInterval(prayerTimerInterval);
@@ -2144,38 +2522,72 @@ async function fetchPrayerTimes(cityKey) {
     let storedSchedule;
     try { storedSchedule=JSON.parse(localStorage.getItem('zad_alarm_days')||'null'); } catch {}
     let offlinePrayer;
+    const gpsCoords = cityKey === 'gps' ? localStorage.getItem('gps_prayer_coords') : null;
+    const gpsUnchanged = () => cityKey !== 'gps' || gpsCoords === localStorage.getItem('gps_prayer_coords');
+    const savedGps = cityKey === 'gps' ? window.ZadLocation?.saved?.() : null;
+    const gpsKey = savedGps ? [savedGps.lat.toFixed(6), savedGps.lng.toFixed(6)].join(',') : null;
+    let gpsZone = null;
+    if (gpsKey) {
+        try {
+            const saved = JSON.parse(localStorage.getItem('zad_gps_prayer_zone') || 'null');
+            if (saved?.key === gpsKey) gpsZone = prayerTimeZone(saved.zone);
+        } catch {}
+    }
     const localContext=JSON.stringify([cityKey,localStorage.getItem('zad_prayer_method')||'',localStorage.getItem('zad_prayer_school')||'0',localStorage.getItem('gps_prayer_coords')]);
     if(window.Capacitor?.getPlatform?.()==='android') {
-        try {offlinePrayer=await window.Capacitor.Plugins.AdhanNative?.getLocalPrayerTimings?.({context:localContext});} catch {}
+        const city = CITY_CONFIGS[cityKey];
+        const methodAngles = {
+            2:{Fajr:15,Isha:15}, 3:{Fajr:18,Isha:17}, 4:{Fajr:18.5,Isha:'90 min'}, 5:{Fajr:19.5,Isha:17.5},
+            8:{Fajr:19.5,Isha:'90 min'}, 9:{Fajr:18,Isha:17.5}, 10:{Fajr:18,Isha:'90 min'},
+            11:{Fajr:20,Isha:18}, 12:{Fajr:12,Isha:12}, 13:{Fajr:18,Isha:17}, 14:{Fajr:16,Isha:15},
+            15:{Fajr:18,Isha:18}, 16:{Fajr:18.2,Isha:18.2}
+        };
+        const legacyCoords = { Riyadh:[24.7136,46.6753], Makkah:[21.3891,39.8579], Cairo:[30.0444,31.2357] }[cityKey];
+        const coords = cityKey === 'gps' && savedGps && Number.isFinite(Number(savedGps.lat)) && Number.isFinite(Number(savedGps.lng))
+            ? [Number(savedGps.lat), Number(savedGps.lng)]
+            : (Number.isFinite(city?.lat) && Number.isFinite(city?.lng) ? [city.lat, city.lng] : legacyCoords);
+        const method = Number(localStorage.getItem('zad_prayer_method') || city?.method || (cityKey === 'gps' ? 3 : 0));
+        const angles = methodAngles[method];
+        const fallbackZone = cityKey === 'gps'
+            ? (gpsZone || ((Intl && Intl.DateTimeFormat) ? Intl.DateTimeFormat().resolvedOptions().timeZone : ''))
+            : city?.timeZone;
+        let fallback;
+        try { fallback=JSON.parse(localStorage.getItem('zad_local_prayer_calculation')||'null'); } catch {}
+        if (fallback?.context !== localContext) fallback = coords && angles ? {
+            context:localContext, latitude:coords[0], longitude:coords[1], timeZone:fallbackZone || '',
+            methodId:method, params:angles, school:Number(localStorage.getItem('zad_prayer_school')||0)
+        } : undefined;
+        try {offlinePrayer=await window.Capacitor.Plugins.AdhanNative?.getLocalPrayerTimings?.({context:localContext,fallback});} catch {}
     }
-    if (requestVersion !== prayerRequestVersion) return;
+    if (requestVersion !== prayerRequestVersion || !gpsUnchanged()) return;
     const scheduleSignature=JSON.stringify([cityKey,localStorage.getItem('zad_prayer_method')||'',localStorage.getItem('zad_prayer_school')||'0',localStorage.getItem('gps_prayer_coords'),Intl.DateTimeFormat().resolvedOptions().timeZone,new Date().getTimezoneOffset()]);
     const backgroundTravel = cityKey === 'gps' && localStorage.getItem('zad_travel_updates') === '1';
     if ((storedSchedule && storedSchedule.signature!==scheduleSignature) || !previous || previous.city!==cityKey || previous.method!==(localStorage.getItem('zad_prayer_method')||'') || previous.school!==(localStorage.getItem('zad_prayer_school')||'0') || previous.offset!==new Date().getTimezoneOffset() || previous.zone!==Intl.DateTimeFormat().resolvedOptions().timeZone) { if(!offlinePrayer?.renewed && !backgroundTravel) await window.NativeAdhanService?.cancelPrayerAlarms?.(); }
-    if (requestVersion !== prayerRequestVersion) return;
+    if (requestVersion !== prayerRequestVersion || !gpsUnchanged()) return;
     if (preferencesChanged && window.Capacitor?.getPlatform?.() === 'ios') {
         await window.NativeAdhanService?.updateWidget?.();
-        if (requestVersion !== prayerRequestVersion) return;
+        if (requestVersion !== prayerRequestVersion || !gpsUnchanged()) return;
     }
     let url;
     let cacheKey;
 
     const now = new Date();
-    const cityZone = CITY_CONFIGS[cityKey]?.timeZone;
-    const calendarDate = prayerCalendarDate(now, cityZone);
-    const localDateStr = `${calendarDate.getFullYear()}_${String(calendarDate.getMonth() + 1).padStart(2, '0')}_${String(calendarDate.getDate()).padStart(2, '0')}`;
+    let cityZone = gpsZone || CITY_CONFIGS[cityKey]?.timeZone;
+    let calendarDate = prayerCalendarDate(now, cityZone);
+    const dateKey = date => `${date.getFullYear()}_${String(date.getMonth() + 1).padStart(2, '0')}_${String(date.getDate()).padStart(2, '0')}`;
+    const localDateStr = dateKey(calendarDate);
     const userTz = (Intl && Intl.DateTimeFormat) ? Intl.DateTimeFormat().resolvedOptions().timeZone : "";
-    const prayerZone = cityZone || userTz;
-    const tzParam = prayerZone ? `&timezonestring=${encodeURIComponent(prayerZone)}` : "";
+    let prayerZone = cityZone || userTz;
+    // The calendar provider resolves the zone from GPS coordinates.
+    const tzParam = cityKey !== 'gps' && prayerZone ? `&timezonestring=${encodeURIComponent(prayerZone)}` : "";
     const webHost = !window.Capacitor?.isNativePlatform?.() && window.location?.hostname?.endsWith('.vercel.app');
     const origin = webHost ? window.location.origin : 'https://zadmuslim-zeta.vercel.app';
     const endpoint = origin + '/api/prayer-calendar';
 
     if (cityKey === "gps") {
-        const savedGps = localStorage.getItem("gps_prayer_coords");
-        if (savedGps) {
+        if (gpsCoords) {
             try {
-                const parsed = JSON.parse(savedGps);
+                const parsed = JSON.parse(gpsCoords);
                 if (Number.isFinite(Number(parsed.lat)) && Number.isFinite(Number(parsed.lng)) && Math.abs(Number(parsed.lat)) <= 90 && Math.abs(Number(parsed.lng)) <= 180) {
                     const latNum = Number(parsed.lat);
                     const lngNum = Number(parsed.lng);
@@ -2196,27 +2608,49 @@ async function fetchPrayerTimes(cityKey) {
     }
 
     const methodOverride = localStorage.getItem('zad_prayer_method') || '';
-    if (/^(2|3|4|5|7|8|9|10|11|12|13|14|15)$/.test(methodOverride)) {
+    if (/^(2|3|4|5|7|8|9|10|11|12|13|14|15|16)$/.test(methodOverride)) {
         const request = new URL(url);
         request.searchParams.set('method', methodOverride);
         url = request.href;
+    } else if (cityKey !== 'gps') {
+        url += '&automaticMethod=1';
     }
     const school = localStorage.getItem('zad_prayer_school') === '1' ? '1' : '0';
     url += '&school=' + school;
-    cacheKey += '_calendar_v2_' + methodOverride + '_' + school + '_' + prayerZone + '_' + now.getTimezoneOffset();
+    const datedCacheKey = (key, zone) => key + '_calendar_v2_' + methodOverride + '_' + school + '_' + zone + '_' + now.getTimezoneOffset();
+    cacheKey = datedCacheKey(cacheKey, prayerZone);
     window.zadPrayerApiSource = url;
     window.zadPrayerCalendarZone = cityZone || null;
     const markVerified = () => {
         window.zadPrayerVerified = true;
-        localStorage.setItem('zad_prayer_verified', JSON.stringify({ date: new Date().toLocaleDateString('en-CA'), city: cityKey, method: methodOverride, school, offset: new Date().getTimezoneOffset(), zone: userTz, calendarDate: calendarDate.toDateString() }));
+        localStorage.setItem('zad_prayer_verified', JSON.stringify({ date: new Date().toLocaleDateString('en-CA'), city: cityKey, method: methodOverride, school, gpsCoords, offset: new Date().getTimezoneOffset(), zone: userTz, calendarDate: calendarDate.toDateString() }));
         document.dispatchEvent(new Event('zad:prayer-updated'));
     };
     const validTimings = value => ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].every(key => /^(?:[01]\d|2[0-3]):[0-5]\d/.test(value?.[key] || ''));
+    const localCalculationFor = (meta, policy) => {
+        const city = CITY_CONFIGS[cityKey];
+        const latitude = city?.lat ?? meta?.latitude;
+        const longitude = city?.lng ?? meta?.longitude;
+        if (policy?.allowLocalRenewal === false || !meta?.method?.params ||
+            !Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+        return { context: localContext, latitude, longitude,
+            timeZone: prayerZone, params: meta.method.params, methodId: meta.method.id,
+            school: Number(school), latitudeAdjustmentMethod: meta.latitudeAdjustmentMethod, offset: meta.offset };
+    };
+    const saveLocalCalculation = calculation => {
+        if (calculation) localStorage.setItem('zad_local_prayer_calculation', JSON.stringify(calculation));
+        else localStorage.removeItem?.('zad_local_prayer_calculation');
+    };
     url = prayerCalendarUrl(url, calendarDate);
+    let month;
+    try {
+        const legacyUrl = url.replace('&automaticMethod=1', '');
+        month = JSON.parse(localStorage.getItem('zad_alarm_calendar_v3:' + url) ||
+            localStorage.getItem('zad_alarm_calendar_v3:' + legacyUrl) || 'null');
+    } catch {}
     let cached = localStorage.getItem(cacheKey);
     if (!cached) {
         try {
-            const month = JSON.parse(localStorage.getItem('zad_alarm_calendar_v3:' + url) || 'null');
             const calendar = { code: 200, data: month?.entries };
             const entry = prayerCalendarDay(calendar, calendarDate);
             if (entry && validTimings(prayerClockTimes(entry.timings))) {
@@ -2225,7 +2659,8 @@ async function fetchPrayerTimes(cityKey) {
                 const nextMonth = tomorrowUrl === url ? month :
                     JSON.parse(localStorage.getItem('zad_alarm_calendar_v3:' + tomorrowUrl) || 'null');
                 cached = JSON.stringify({
-                    timings: prayerClockTimes(entry.timings), instants: entry.timings, fetchedAt: month.fetchedAt,
+                    timings: prayerClockTimes(entry.timings), instants: entry.timings, fetchedAt: month.fetchedAt, configVersion: month.configVersion,
+                    localCalculation: localCalculationFor(entry.meta, month.zadPolicy),
                     tomorrow: prayerCalendarDay({ code: 200, data: nextMonth?.entries }, tomorrow)?.timings
                 });
             }
@@ -2250,8 +2685,20 @@ async function fetchPrayerTimes(cityKey) {
         }
         const control = new AbortController();
         const limit = window.setTimeout?.(() => control.abort(), 8000);
-        fetchPrayerCalendar(tomorrowUrl, { signal: control.signal }).then(response => response.ok ? response.json() : null).then(result => {
-            if (requestVersion !== prayerRequestVersion) return;
+        fetchPrayerCalendar(tomorrowUrl, { signal: control.signal }).then(async response => {
+            if (!response.ok) return null;
+            const result = await response.json();
+            if (requestVersion === prayerRequestVersion && gpsUnchanged() && validTimings(prayerClockTimes(prayerCalendarDay(result, tomorrow)?.timings))) {
+                try {
+                    localStorage.setItem('zad_alarm_calendar_v3:' + tomorrowUrl, JSON.stringify({
+                        entries:result.data, fetchedAt:response.calendarSavedAt ?? Date.now(),
+                        configVersion: result.zadPolicy?.configVersion, zadPolicy: result.zadPolicy
+                    }));
+                } catch {}
+            }
+            return result;
+        }).then(result => {
+            if (requestVersion !== prayerRequestVersion || !gpsUnchanged()) return;
             window.zadTomorrowPrayer = prayerCalendarDay(result, tomorrow)?.timings;
             try {
                 const saved = JSON.parse(localStorage.getItem(cacheKey) || 'null');
@@ -2266,6 +2713,16 @@ async function fetchPrayerTimes(cityKey) {
         try {
             const saved = JSON.parse(cached);
             if (!validTimings(saved.timings)) throw new Error("Invalid timings");
+            if (saved.localCalculation !== undefined) {
+                const config = saved.localCalculation;
+                saveLocalCalculation(config?.context === localContext ? localCalculationFor({
+                    ...config, method: { id: config.methodId, params: config.params }
+                }) : null);
+            } else if (month && month.fetchedAt === saved.fetchedAt &&
+                (month.configVersion || '') === (saved.configVersion || '')) {
+                const entry = prayerCalendarDay({ code: 200, data: month.entries }, calendarDate);
+                saveLocalCalculation(localCalculationFor(entry?.meta, month.zadPolicy));
+            }
             prayerTimings = cachedTimings = saved.timings;
             window.zadPrayerInstants = saved.instants;
             window.zadTomorrowPrayer = saved.tomorrow;
@@ -2274,7 +2731,9 @@ async function fetchPrayerTimes(cityKey) {
             renderPrayerTimesUI(prayerTimings);
             startPrayerCountdown();
             initFastingTracker();
-            if (navigator.onLine === false || Date.now() - saved.fetchedAt < 15 * 60 * 1000) {
+            const activeVersion = localStorage.getItem('zad_prayer_config_version');
+            const currentVersion = !activeVersion || saved.configVersion === activeVersion;
+            if (navigator.onLine === false || (currentVersion && Date.now() - saved.fetchedAt < 15 * 60 * 1000)) {
                 window.NativeAdhanService?.schedulePrayers?.(prayerTimings);
                 return;
             }
@@ -2283,57 +2742,82 @@ async function fetchPrayerTimes(cityKey) {
 
     // Native timings are calculated for today and checked against the exact
     // location/settings context. Alarm renewal may be off while timings are valid.
-    const hasLocalTimings = (!cityZone || cityZone === userTz) && validTimings(offlinePrayer?.timings);
+    const hasLocalTimings = validTimings(offlinePrayer?.timings) && (offlinePrayer?.instants
+        ? offlinePrayer.instants.Fajr?.startsWith(localDateStr.replaceAll('_', '-') + 'T')
+        : !cityZone || cityZone === userTz);
     const showLocalTimings = () => {
         if (hasLocalTimings) {
             prayerTimings=offlinePrayer.timings;window.prayerTimings=prayerTimings;
+            window.zadPrayerInstants=offlinePrayer.instants || null;
+            window.zadLocalPrayerDays=offlinePrayer.future || null;
+            window.zadTomorrowPrayer=offlinePrayer.future?.[0] || null;
+            if (offlinePrayer.config) localStorage.setItem('zad_local_prayer_calculation',JSON.stringify(offlinePrayer.config));
             markVerified();renderPrayerTimesUI(prayerTimings);startPrayerCountdown();initFastingTracker();
         }
     };
     const clockChanged = () => now.getTimezoneOffset() !== new Date().getTimezoneOffset() || userTz !== Intl.DateTimeFormat().resolvedOptions().timeZone ||
         now.toDateString() !== new Date().toDateString() || calendarDate.toDateString() !== prayerCalendarDate(new Date(), cityZone).toDateString();
     const fallbackToLocal = () => {
-        if (requestVersion !== prayerRequestVersion) return;
+        if (requestVersion !== prayerRequestVersion || !gpsUnchanged()) return;
         if (clockChanged()) { fetchPrayerTimes(cityKey); return; }
         if (cachedTimings) window.NativeAdhanService?.schedulePrayers?.(cachedTimings);
         else if (!hasLocalTimings) useFallbackTimings();
+        else if (window.zadLocalPrayerDays) window.NativeAdhanService?.schedulePrayers?.(prayerTimings);
         else if (window.Capacitor?.isNativePlatform?.()) window.NativeAdhanService?.showPrayerStatus?.('المواقيت متاحة · حالة التنبيه غير مؤكدة');
     };
     if (!cachedTimings) showLocalTimings();
+    if (navigator.onLine === false) { fallbackToLocal(); return; }
     const controller = new AbortController();
     prayerFetchController = controller;
     const timeout = setTimeout(() => controller.abort(), 8000);
     fetchPrayerCalendar(url, { cache: "no-store", signal: controller.signal })
         .then(async res => {
             if (!res.ok) throw new Error("Unavailable");
-            return { result: await res.json(), fetchedAt: res.calendarSavedAt ?? Date.now() };
+            return { result: await res.json(), fetchedAt: res.calendarSavedAt ?? Date.now(), fromCache: res.calendarSavedAt != null };
         })
-        .then(({ result, fetchedAt }) => {
-            if (requestVersion !== prayerRequestVersion) return;
+        .then(({ result, fetchedAt, fromCache }) => {
+            if (requestVersion !== prayerRequestVersion || !gpsUnchanged()) return;
             if (clockChanged()) {
                 fetchPrayerTimes(cityKey);
                 return;
             }
+            if (gpsKey) {
+                const resolvedZone = prayerTimeZone(result.data?.[0]?.meta?.timezone);
+                if (!resolvedZone) { fallbackToLocal(); return; }
+                if (resolvedZone !== gpsZone) {
+                    localStorage.setItem('zad_gps_prayer_zone', JSON.stringify({key:gpsKey,zone:resolvedZone}));
+                    const resolvedDate = prayerCalendarDate(new Date(), resolvedZone);
+                    if (prayerCalendarUrl(window.zadPrayerApiSource, resolvedDate) !== url) {
+                        fetchPrayerTimes(cityKey);
+                        return;
+                    }
+                    cityZone = prayerZone = resolvedZone;
+                    calendarDate = resolvedDate;
+                    window.zadPrayerCalendarZone = resolvedZone;
+                    cacheKey = datedCacheKey(`prayer_times_gps_${gpsKey.replace(',', '_')}_${dateKey(calendarDate)}`, resolvedZone);
+                }
+            }
             const day = prayerCalendarDay(result, calendarDate);
             const timings = prayerClockTimes(day?.timings);
             if (validTimings(timings)) {
-                window.zadLatestPrayerCalendar = { url, data: result.data, fetchedAt };
-                try {
-                    localStorage.setItem('zad_alarm_calendar_v3:' + url, JSON.stringify({ entries: result.data, fetchedAt }));
-                } catch {}
-                const meta = day.meta;
-                const context = JSON.stringify([localStorage.getItem('selected_prayer_city'),localStorage.getItem('zad_prayer_method')||'',localStorage.getItem('zad_prayer_school')||'0',localStorage.getItem('gps_prayer_coords')]);
-                localStorage.removeItem?.('zad_local_prayer_calculation');
-                if ((!cityZone || cityZone === userTz) && meta?.method?.params && Number.isFinite(meta.latitude) && Number.isFinite(meta.longitude)) {
-                    localStorage.setItem('zad_local_prayer_calculation', JSON.stringify({context,latitude:meta.latitude,longitude:meta.longitude,params:meta.method.params,methodId:meta.method.id,school:Number(localStorage.getItem('zad_prayer_school')||0),latitudeAdjustmentMethod:meta.latitudeAdjustmentMethod,offset:meta.offset}));
+                const configVersion = result.zadPolicy?.configVersion || '';
+                if (configVersion && !fromCache) {
+                    try { localStorage.setItem('zad_prayer_config_version', configVersion); } catch {}
                 }
+                window.zadLatestPrayerCalendar = { url, data: result.data, fetchedAt, configVersion, zadPolicy: result.zadPolicy };
+                try {
+                    localStorage.setItem('zad_alarm_calendar_v3:' + url, JSON.stringify({ entries: result.data, fetchedAt, configVersion, zadPolicy: result.zadPolicy }));
+                } catch {}
+                window.zadLocalPrayerDays = null;
+                const localCalculation = localCalculationFor(day.meta, result.zadPolicy);
+                saveLocalCalculation(localCalculation);
                 prayerTimings = timings;
                 window.zadPrayerInstants = day.timings;
                 if (Number.isFinite(Date.parse(day.timings.Fajr))) loadTomorrow(result);
                 window.prayerTimings = prayerTimings;
                 markVerified();
                 localStorage.setItem(cacheKey, JSON.stringify({ timings: prayerTimings, instants: day.timings,
-                    tomorrow: window.zadTomorrowPrayer, fetchedAt }));
+                    tomorrow: window.zadTomorrowPrayer, fetchedAt, configVersion, localCalculation }));
                 localStorage.setItem("last_active_prayer_timings", JSON.stringify(prayerTimings));
                 renderPrayerTimesUI(prayerTimings);
                 startPrayerCountdown();
@@ -2356,14 +2840,25 @@ async function fetchPrayerTimes(cityKey) {
 }
 
 function useFallbackTimings() {
+    const localNotice = document.getElementById('prayer-local-source');
+    if (localNotice) localNotice.hidden = true;
+    const needsCity = localStorage.getItem('selected_prayer_city') === 'gps' && !localStorage.getItem('gps_prayer_coords');
+    if (needsCity) {
+        const trigger = document.getElementById('btn-open-city-picker');
+        const select = (trigger && trigger.offsetParent !== null) ? trigger : document.getElementById('select-prayer-city');
+        select?.focus({preventScroll:true});
+    }
     if (window.Capacitor?.isNativePlatform?.()) window.NativeAdhanService?.showPrayerStatus?.('المواقيت غير متاحة للمكان الحالي');
     window.zadPrayerVerified = false;
     window.zadPrayerLoadFailed = true;
     prayerTimings = null; window.prayerTimings = null;
     if (prayerTimerInterval) clearInterval(prayerTimerInterval);
     const timer = document.getElementById('next-prayer-timer'); if (timer) timer.textContent = '--:--';
+    const exactTimeEl = document.getElementById('next-prayer-exact-time'); if (exactTimeEl) exactTimeEl.textContent = '—';
+    const progressEl = document.getElementById('prayer-hero-progress-bar'); if (progressEl) progressEl.style.width = '0%';
+    document.querySelectorAll?.('.prayer-time-item')?.forEach(item => item.classList.remove('is-next', 'is-passed'));
     ['fajr','sunrise','dhuhr','asr','maghrib','isha'].forEach(key => {
-        const el = document.getElementById('time-' + key); if (el) el.textContent = '--:--';
+        const el = document.getElementById('time-' + key); if (el) el.textContent = '—';
     });
     const nextPrayerEl = document.getElementById('next-prayer-name');
     if (nextPrayerEl) nextPrayerEl.textContent = 'المواقيت غير متاحة';
@@ -2379,20 +2874,39 @@ function useFallbackTimings() {
     document.dispatchEvent(new Event('zad:prayer-updated'));
 }
 
-function renderPrayerTimesUI(timings) {
-    const formatTime = (timeStr) => {
-        if (!timeStr) return "--:--";
-        const clean = timeStr.split(" ")[0]; // إزالة المنطقة الزمنية إذا وجدت
-        const [h, m] = clean.split(":").map(Number);
-        const period = h >= 12 ? "م" : "ص";
-        const formattedHour = h % 12 || 12;
-        return `${formattedHour}:${String(m).padStart(2, "0")} ${period}`;
-    };
+function renderPrayerClock(el, time) {
+    if (!el) return;
+    const match = /^(\d{1,2}):([0-5]\d)(?:\s|$)/.exec(time || '');
+    const hour = match ? Number(match[1]) : NaN;
+    if (!match || hour > 23) {
+        el.textContent = '--:--';
+        return;
+    }
+    const number = (hour % 12 || 12) + ':' + match[2];
+    const english = window.ZadI18n?.language === 'en';
+    const suffix = hour < 12 ? (english ? 'AM' : 'ص') : (english ? 'PM' : 'م');
+    if (el.textContent === number + ' ' + suffix && el.lastElementChild?.className === 'prayer-clock-period') return;
+    const period = document.createElement('span');
+    period.className = 'prayer-clock-period';
+    period.textContent = ' ' + suffix;
+    el.replaceChildren(number, period);
+}
 
-    const setTime = (id, time) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = formatTime(time);
-    };
+function renderPrayerTimesUI(timings) {
+    const citySelect = document.getElementById('select-prayer-city');
+    let localNotice = document.getElementById('prayer-local-source');
+    if (!localNotice && citySelect && window.zadLocalPrayerDays) {
+        localNotice = document.createElement('small');
+        localNotice.id = 'prayer-local-source';
+        localNotice.setAttribute('role', 'status');
+        citySelect.after(localNotice);
+    }
+    if (localNotice) {
+        const language = (document.documentElement.lang || 'ar').split('-')[0];
+        localNotice.textContent = { ar:'محسوبة محليًا', en:'Calculated locally', ur:'مقامی طور پر حساب کیا گیا' }[language] || 'Calculated locally';
+        localNotice.hidden = !window.zadLocalPrayerDays;
+    }
+    const setTime = (id, time) => renderPrayerClock(document.getElementById(id), time);
 
     setTime("time-fajr", timings.Fajr);
     setTime("time-sunrise", timings.Sunrise);
@@ -2566,20 +3080,23 @@ function startPrayerCountdown() {
         // 2. تحديد الصلاة القادمة لحساب العداد التنازلي
         let nextPrayer = null;
         let nextPrayerDate = null;
+        let nextIndex = -1;
+        const prayerDates = prayersList.map(p => moment(p));
 
-        for (const p of prayersList) {
-            const pDate = moment(p);
-
-            if (pDate > now) {
-                nextPrayer = p;
-                nextPrayerDate = pDate;
+        for (let i = 0; i < prayersList.length; i++) {
+            if (prayerDates[i] > now) {
+                nextPrayer = prayersList[i];
+                nextPrayerDate = prayerDates[i];
+                nextIndex = i;
                 break;
             }
         }
 
         // إذا انتهت صلوات اليوم كلها، فالصلاة القادمة فجر الغد
+        let prevPrayerDate = null;
         if (!nextPrayer) {
             nextPrayer = prayersList[0];
+            prevPrayerDate = prayerDates[prayerDates.length - 1];
             const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
             const tomorrowStamp = window.zadTomorrowPrayer?.Fajr;
             const [h, m] = nextPrayer.time.split(" ")[0].split(":").map(Number);
@@ -2587,23 +3104,33 @@ function startPrayerCountdown() {
                 nextPrayerDate = typeof prayerMoment === 'function' ? prayerMoment(tomorrow, nextPrayer.time, tomorrowStamp)
                     : new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate(), h, m, 0);
             }
+        } else if (nextIndex > 0) {
+            prevPrayerDate = prayerDates[nextIndex - 1];
+        } else {
+            prevPrayerDate = new Date(prayerDates[prayerDates.length - 1].getTime() - 86400000);
         }
 
-        // إبراز بطاقة الصلاة القادمة
-        document.querySelectorAll(".prayer-time-item").forEach(item => {
-            item.classList.remove("is-next");
+        // إبراز بطاقة الصلاة القادمة وتخفيف الصلوات التي مضت اليوم
+        prayersList.forEach((p, idx) => {
+            const item = document.getElementById(`prayer-${p.key}`);
+            if (!item) return;
+            item.classList.remove("is-next", "is-passed");
             const statusLabel = item.querySelector(".prayer-status-label");
             if (statusLabel) statusLabel.textContent = "";
+            if (prayerDates[idx] <= now && p.key !== nextPrayer.key) {
+                item.classList.add("is-passed");
+            }
         });
 
         const activeCard = document.getElementById(`prayer-${nextPrayer.key}`);
         if (activeCard) {
             activeCard.classList.add("is-next");
+            activeCard.classList.remove("is-passed");
             const statusLabel = activeCard.querySelector(".prayer-status-label");
-            if (statusLabel) statusLabel.textContent = "الصلاة القادمة";
+            if (statusLabel) statusLabel.textContent = window.ZadI18n?.t("الصلاة القادمة") || "الصلاة القادمة";
         }
 
-        // تحديث العداد
+        // تحديث العداد والوقت الدقيق وشريط التقدم
         const diffMs = nextPrayerDate - now;
         const totalSecs = Math.max(0, Math.floor(diffMs / 1000));
         const hours = Math.floor(totalSecs / 3600);
@@ -2612,10 +3139,18 @@ function startPrayerCountdown() {
 
         const nameEl = document.getElementById("next-prayer-name");
         const timerEl = document.getElementById("next-prayer-timer");
+        const exactTimeEl = document.getElementById("next-prayer-exact-time");
+        const progressEl = document.getElementById("prayer-hero-progress-bar");
 
         if (nameEl) nameEl.textContent = nextPrayer.name;
         if (timerEl) {
             timerEl.textContent = nextPrayerDate ? `${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}` : "--:--";
+        }
+        renderPrayerClock(exactTimeEl, nextPrayer.time);
+        if (progressEl && nextPrayerDate && prevPrayerDate) {
+            const spanMs = nextPrayerDate.getTime() - prevPrayerDate.getTime();
+            const pct = spanMs > 0 ? Math.max(0, Math.min(100, ((now.getTime() - prevPrayerDate.getTime()) / spanMs) * 100)) : 0;
+            progressEl.style.width = `${pct.toFixed(1)}%`;
         }
     };
 
@@ -3547,7 +4082,11 @@ function initGPSLocation() {
         busy = true;
         lastCheck = Date.now();
         const original = btnGps?.innerHTML;
-        if (btnGps && !isSilent) { btnGps.disabled = true; btnGps.textContent = 'جارٍ تحديد الموقع...'; }
+        if (btnGps && !isSilent) {
+            btnGps.disabled = true;
+            btnGps.classList.add('is-locating');
+            btnGps.innerHTML = '<i class="fa-solid fa-location-crosshairs text-gold" aria-hidden="true"></i><span>جارٍ التحديد...</span>';
+        }
         try {
             if (isSilent) {
                 const granted = await window.ZadLocation.hasPermission();
@@ -3579,46 +4118,9 @@ function initGPSLocation() {
             await fetchPrayerTimes('gps');
             return coords;
         } catch (error) { if (!isSilent) showToast(window.ZadLocation.errorMessage(error)); }
-        finally { busy = false; if (btnGps && !isSilent) { btnGps.disabled = false; btnGps.innerHTML = original; } }
+        finally { busy = false; if (btnGps && !isSilent) { btnGps.disabled = false; btnGps.classList.remove('is-locating'); btnGps.innerHTML = original; } }
     };
     if (btnGps) btnGps.addEventListener('click', () => window.requestGPSPosition(false));
-    const travel = document.getElementById('prayer-travel-updates');
-    if (travel && window.Capacitor?.isPluginAvailable?.('PrayerTravel')) {
-        travel.hidden = false;
-        const toggle = travel.querySelector('input'), status = travel.querySelector('[role=status]');
-        const update = async (prompt = false) => {
-            toggle.checked = selectedCity() === 'gps' && localStorage.getItem('zad_travel_updates') === '1';
-            const result = await window.ZadLocation.syncTravel(prompt);
-            status.textContent = toggle.checked && !result?.authorized ? 'اسمح بالموقع دائمًا من إعدادات الهاتف لتحديث الأذان أثناء السفر.' : '';
-        };
-        toggle.onchange = async () => {
-            toggle.disabled = true;
-            try {
-                if (toggle.checked) {
-                    const dialog = travel.querySelector('.travel-disclosure');
-                    const accepted = typeof dialog.showModal === 'function'
-                        ? await new Promise(resolve => {
-                            dialog.returnValue = 'cancel';
-                            dialog.addEventListener('close', () => resolve(dialog.returnValue === 'allow'), {once: true});
-                            dialog.showModal();
-                        })
-                        : window.confirm(dialog.querySelector('p').textContent);
-                    if (!accepted) { toggle.checked = false; return; }
-                    const fix = await window.requestGPSPosition(false);
-                    if (!fix) { toggle.checked = false; return; }
-                    localStorage.setItem('zad_travel_updates','1');
-                } else localStorage.removeItem('zad_travel_updates');
-                await update(toggle.checked);
-                if (toggle.checked && window.Capacitor.getPlatform?.() === 'ios') {
-                    await window.Capacitor.Plugins.PrayerTravel.remember({minutes:window.NativeAdhanService?.getNotificationSettings().prePrayerInterval || 5});
-                }
-            } finally { toggle.disabled = false; }
-        };
-        const sync = () => update().catch(console.warn);
-        document.getElementById('select-prayer-city')?.addEventListener('change', sync);
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
-        sync();
-    }
     const refresh = () => window.requestGPSPosition(true);
     window.addEventListener('storage', event => {
         if (event.key === 'gps_prayer_coords' && selectedCity() === 'gps') {
@@ -3788,6 +4290,15 @@ function initDailyWird() {
             progressFill.style.width = `${pct}%`;
             progressFill.classList.toggle("all-done", count === total && total > 0);
         }
+
+        const ringFill = document.getElementById("wird-ring-fill");
+        const ringPct = document.getElementById("wird-ring-pct");
+        if (ringFill) {
+            const c = 163.36;
+            ringFill.style.strokeDashoffset = (c * (1 - pct / 100)).toFixed(2);
+            ringFill.classList.toggle("all-done", count === total && total > 0);
+        }
+        if (ringPct) ringPct.textContent = `${pct}%`;
 
         updateStreakAndWeekly();
     }
@@ -4586,35 +5097,275 @@ function initMuazzinSelector() {
 }
 
 /* ==========================================================================
-   21. موسوعة الأدعية النبوية المبوبة (Categorized Duas Collection)
+   21. موسوعة الأدعية النبوية والقرآنية (Categorized Duas Collection)
    ========================================================================== */
-let currentDuaCategory = "karb_debt";
+let currentDuaCategory = "all";
+let currentDuaView = "list";
+let currentDuaFocusIndex = 0;
+let currentRenderedDuas = [];
+let currentDuaSearchQuery = "";
+
+const DUA_CATEGORY_SHORT_LABELS = {
+    karb_debt: "الكرب وقضاء الدين",
+    shifa_health: "الشفاء والعافية",
+    rizq_barakah: "الرزق والتيسير",
+    family_children: "صلاح الأبناء والوالدين",
+    jawame_quran: "جوامع دعاء القرآن"
+};
+
+function normalizeDuaSearchText(value) {
+    return String(value || "")
+        .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .toLowerCase()
+        .trim();
+}
+
+function getDuaKindInfo(dua) {
+    const source = String(dua?.source || "");
+    if (/سورة\s/.test(source)) {
+        return { kind: "quran", label: "دعاء قرآني", icon: "fa-solid fa-book-quran" };
+    }
+    if (/الصالحين|مأثور/.test(source)) {
+        return { kind: "mathur", label: "دعاء مأثور", icon: "fa-solid fa-feather-pointed" };
+    }
+    return { kind: "prophetic", label: "دعاء نبوي", icon: "fa-solid fa-hands-praying" };
+}
+
+function formatDuaRepeatLabel(count) {
+    const n = Number(count) || 1;
+    if (n === 1) return "مرة واحدة";
+    if (n === 2) return "مرتان";
+    if (n <= 10) return `${n} مرات`;
+    return `${n} مرة`;
+}
+
+function getFavoriteDuaIds() {
+    try {
+        const raw = JSON.parse(localStorage.getItem("zad_favorite_duas") || "[]");
+        return new Set(Array.isArray(raw) ? raw.filter(Boolean) : []);
+    } catch {
+        return new Set();
+    }
+}
+
+function saveFavoriteDuaIds(set) {
+    try {
+        localStorage.setItem("zad_favorite_duas", JSON.stringify([...set]));
+    } catch {}
+}
+
+function getTodayCompletedDuaIds() {
+    const key = "zad_duas_done_" + new Date().toLocaleDateString("en-CA");
+    try {
+        const raw = JSON.parse(localStorage.getItem(key) || "[]");
+        return new Set(Array.isArray(raw) ? raw.filter(Boolean) : []);
+    } catch {
+        return new Set();
+    }
+}
+
+function saveTodayCompletedDuaIds(set) {
+    const key = "zad_duas_done_" + new Date().toLocaleDateString("en-CA");
+    try {
+        localStorage.setItem(key, JSON.stringify([...set]));
+    } catch {}
+}
+
+function getAllCategorizedDuaEntries() {
+    if (typeof CATEGORIZED_DUAS === "undefined") return [];
+    const entries = [];
+    Object.keys(CATEGORIZED_DUAS).forEach(catKey => {
+        const cat = CATEGORIZED_DUAS[catKey];
+        const shortLabel = DUA_CATEGORY_SHORT_LABELS[catKey] || cat.categoryName || catKey;
+        (cat.duas || []).forEach((dua, idx) => {
+            entries.push({
+                ...dua,
+                id: dua.id || `${catKey}_${idx}`,
+                _catKey: catKey,
+                _catLabel: shortLabel
+            });
+        });
+    });
+    return entries;
+}
+
+function updateDuaTabCounts() {
+    const tabContainer = document.getElementById("duas-categories-tabs");
+    if (!tabContainer || typeof CATEGORIZED_DUAS === "undefined") return;
+    const allEntries = getAllCategorizedDuaEntries();
+    const favs = getFavoriteDuaIds();
+
+    const setCount = (key, value) => {
+        const badge = tabContainer.querySelector(`[data-tab-count="${key}"]`);
+        if (badge) badge.textContent = String(value);
+    };
+
+    setCount("all", allEntries.length);
+    setCount("favorites", allEntries.filter(d => favs.has(d.id)).length);
+    Object.keys(CATEGORIZED_DUAS).forEach(catKey => {
+        setCount(catKey, (CATEGORIZED_DUAS[catKey]?.duas || []).length);
+    });
+}
+
+function updateDuaSummaryBar(list) {
+    const summaryEl = document.getElementById("duas-results-summary");
+    if (!summaryEl) return;
+    const doneSet = getTodayCompletedDuaIds();
+    const total = list.length;
+    const completedInList = list.filter(d => doneSet.has(d.id)).length;
+    const countText = total === 1 ? "دعاء واحد" : total === 2 ? "دعاءان" : total <= 10 ? `${total} أدعية` : `${total} دعاء`;
+
+    if (currentDuaSearchQuery) {
+        summaryEl.textContent = total > 0 ? `نتائج البحث: ${countText}` : "لا توجد نتائج مطابقة";
+    } else if (currentDuaCategory === "favorites") {
+        summaryEl.textContent = total > 0
+            ? `في مفضلتك: ${countText}${completedInList ? ` · أتممت ${completedInList} اليوم` : ""}`
+            : "لم تضف أدعية للمفضلة بعد";
+    } else {
+        summaryEl.textContent = completedInList > 0
+            ? `${countText} · أتممت ${completedInList} اليوم`
+            : `${countText}`;
+    }
+}
+
+function openDuaInCardGenerator(dua) {
+    const modal = document.getElementById("dua-card-modal");
+    const selectTemplate = document.getElementById("dua-template-select");
+    const customGroup = document.getElementById("custom-dua-group");
+    const customInput = document.getElementById("custom-dua-input");
+    if (!modal || !selectTemplate || !customInput) {
+        showToast?.("صانع البطاقات غير متاح في هذه الصفحة");
+        return;
+    }
+    selectTemplate.value = "custom";
+    if (customGroup) customGroup.style.display = "block";
+    customInput.value = dua.text;
+    selectTemplate.dispatchEvent(new Event("change", { bubbles: true }));
+    customInput.dispatchEvent(new Event("input", { bubbles: true }));
+    modal.classList.add("open");
+    if (typeof drawDuaCard === "function") drawDuaCard();
+}
+
+async function shareCategorizedDua(dua) {
+    const shareUrl = window.ZAD_APP_SHARE_URL || window.location.href;
+    const msg = `🤲 ${dua.title}\n\n${dua.text}\n\n📍 ${dua.source}\n\n🌸 من تطبيق زاد المسلم (صدقة جارية لوجه الله تعالى)\n📲 ${shareUrl}`;
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+        try {
+            await navigator.share({ title: dua.title, text: msg });
+            return;
+        } catch (err) {
+            if (err && err.name === "AbortError") return;
+        }
+    }
+    const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+    window.open(url, "_blank");
+}
 
 function initCategorizedDuas() {
     const tabContainer = document.getElementById("duas-categories-tabs");
     const gridContainer = document.getElementById("categorized-duas-grid");
     const searchInput = document.getElementById("duas-search-input");
     const clearSearchBtn = document.getElementById("btn-clear-duas-search");
+    const viewButtons = document.querySelectorAll(".duas-view-btn");
+    const focusPrevBtn = document.getElementById("btn-duas-focus-prev");
+    const focusNextBtn = document.getElementById("btn-duas-focus-next");
 
     if (!tabContainer || !gridContainer || typeof CATEGORIZED_DUAS === "undefined") return;
+
+    const activeTabEl = tabContainer.querySelector(".duas-tab-btn.active");
+    currentDuaCategory = activeTabEl?.dataset?.cat || "all";
+    try {
+        currentDuaView = localStorage.getItem("zad_duas_view_mode") === "focus" ? "focus" : "list";
+    } catch {
+        currentDuaView = "list";
+    }
+
+    const syncViewButtons = () => {
+        viewButtons.forEach(btn => {
+            const isActive = btn.dataset.view === currentDuaView;
+            btn.classList.toggle("active", isActive);
+            btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+        });
+    };
+
+    const setActiveCategoryTab = (catKey) => {
+        currentDuaCategory = catKey;
+        const tabs = tabContainer.querySelectorAll(".duas-tab-btn");
+        tabs.forEach(t => {
+            const active = t.dataset.cat === catKey;
+            t.classList.toggle("active", active);
+            t.setAttribute("aria-selected", active ? "true" : "false");
+        });
+    };
 
     // التبديل بين التبويبات
     const tabs = tabContainer.querySelectorAll(".duas-tab-btn");
     tabs.forEach(tab => {
         tab.addEventListener("click", () => {
-            tabs.forEach(t => t.classList.remove("active"));
-            tab.classList.add("active");
-            currentDuaCategory = tab.dataset.cat;
+            setActiveCategoryTab(tab.dataset.cat || "all");
+            currentDuaSearchQuery = "";
+            currentDuaFocusIndex = 0;
             if (searchInput) searchInput.value = "";
             if (clearSearchBtn) clearSearchBtn.style.display = "none";
             renderCategorizedDuasCards(currentDuaCategory);
         });
     });
 
-    // البحث اللحظي داخل الأدعية
+    // التبديل بين عرض القائمة ووضع التركيز
+    viewButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+            const nextView = btn.dataset.view === "focus" ? "focus" : "list";
+            if (nextView === currentDuaView) return;
+            currentDuaView = nextView;
+            currentDuaFocusIndex = 0;
+            try { localStorage.setItem("zad_duas_view_mode", currentDuaView); } catch {}
+            syncViewButtons();
+            renderDuasCardsList(currentRenderedDuas);
+        });
+    });
+
+    // تنقل وضع التركيز
+    const stepFocus = (delta) => {
+        if (currentDuaView !== "focus" || currentRenderedDuas.length <= 1) return;
+        const nextIndex = Math.max(0, Math.min(currentRenderedDuas.length - 1, currentDuaFocusIndex + delta));
+        if (nextIndex === currentDuaFocusIndex) return;
+        currentDuaFocusIndex = nextIndex;
+        renderDuasCardsList(currentRenderedDuas);
+    };
+
+    focusPrevBtn?.addEventListener("click", () => stepFocus(-1));
+    focusNextBtn?.addEventListener("click", () => stepFocus(1));
+
+    // دعم السحب باللمس في وضع التركيز
+    let touchStartX = null;
+    let touchStartY = null;
+    gridContainer.addEventListener("touchstart", (e) => {
+        if (currentDuaView !== "focus" || e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    gridContainer.addEventListener("touchend", (e) => {
+        if (currentDuaView !== "focus" || touchStartX === null || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        touchStartX = null;
+        touchStartY = null;
+        if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+        const isRtl = (getComputedStyle(gridContainer).direction || document.documentElement.dir) === "rtl";
+        // في العربية: السحب يمين ينتقل للتالي (أو حسب القراءة الطبيعية)
+        if (isRtl) stepFocus(dx > 0 ? 1 : -1);
+        else stepFocus(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    // البحث اللحظي داخل الأدعية (مع تجاهل التشكيل وتوحيد الهمزات)
     if (searchInput) {
         searchInput.addEventListener("input", (e) => {
             const query = e.target.value.trim();
+            currentDuaSearchQuery = query;
+            currentDuaFocusIndex = 0;
             if (clearSearchBtn) {
                 clearSearchBtn.style.display = query ? "inline-flex" : "none";
             }
@@ -4630,21 +5381,36 @@ function initCategorizedDuas() {
         clearSearchBtn.addEventListener("click", () => {
             if (searchInput) {
                 searchInput.value = "";
+                currentDuaSearchQuery = "";
+                currentDuaFocusIndex = 0;
                 clearSearchBtn.style.display = "none";
                 renderCategorizedDuasCards(currentDuaCategory);
+                searchInput.focus();
             }
         });
     }
 
+    syncViewButtons();
+    updateDuaTabCounts();
     renderCategorizedDuasCards(currentDuaCategory);
 }
 
 function renderCategorizedDuasCards(catKey) {
     const gridContainer = document.getElementById("categorized-duas-grid");
-    if (!gridContainer || !CATEGORIZED_DUAS[catKey]) return;
+    if (!gridContainer || typeof CATEGORIZED_DUAS === "undefined") return;
 
-    const catData = CATEGORIZED_DUAS[catKey];
-    const duasList = catData.duas || [];
+    const allEntries = getAllCategorizedDuaEntries();
+    let duasList;
+    if (catKey === "all") {
+        duasList = allEntries;
+    } else if (catKey === "favorites") {
+        const favs = getFavoriteDuaIds();
+        duasList = allEntries.filter(d => favs.has(d.id));
+    } else if (CATEGORIZED_DUAS[catKey]) {
+        duasList = allEntries.filter(d => d._catKey === catKey);
+    } else {
+        duasList = allEntries;
+    }
 
     renderDuasCardsList(duasList);
 }
@@ -4653,31 +5419,33 @@ function searchAllCategorizedDuas(query) {
     const gridContainer = document.getElementById("categorized-duas-grid");
     if (!gridContainer || typeof CATEGORIZED_DUAS === "undefined") return;
 
-    const cleanQ = query.toLowerCase().trim();
-    let matches = [];
+    const cleanQ = normalizeDuaSearchText(query);
+    const language = window.ZadI18n?.language;
+    const allEntries = getAllCategorizedDuaEntries();
 
-    Object.keys(CATEGORIZED_DUAS).forEach(k => {
-        const list = CATEGORIZED_DUAS[k].duas || [];
-        list.forEach(d => {
-            const language = window.ZadI18n?.language;
-            const fields = [d.text, d.title, d.source || ""];
-            const matchesQuery = fields.some(value => {
-                const meaning = window.ZadServiceMeanings?.[value]?.[language];
-                const label = window.ZadI18n?.t(value);
-                return [value, meaning, label].some(text => text?.toLowerCase().includes(cleanQ));
-            });
-            if (matchesQuery) {
-                matches.push(d);
-            }
+    const matches = allEntries.filter(d => {
+        const kind = getDuaKindInfo(d);
+        const fields = [d.text, d.title, d.source || "", d._catLabel || "", kind.label];
+        return fields.some(value => {
+            const meaning = window.ZadServiceMeanings?.[value]?.[language];
+            const label = window.ZadI18n?.t?.(value);
+            return [value, meaning, label].some(text => normalizeDuaSearchText(text).includes(cleanQ));
         });
     });
 
+    currentRenderedDuas = matches;
+    updateDuaSummaryBar(matches);
+
     if (matches.length === 0) {
+        const focusBar = document.getElementById("duas-focus-bar");
+        if (focusBar) focusBar.hidden = true;
+        gridContainer.classList.remove("is-focus-mode");
+        const safeQ = typeof escapeHtml === "function" ? escapeHtml(query) : String(query).replace(/[<>&"]/g, "");
         gridContainer.innerHTML = `
-            <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
-                <i class="fa-solid fa-magnifying-glass fa-2x text-gold" style="margin-bottom: 0.8rem; opacity: 0.7;"></i>
-                <p style="color: var(--text-primary); font-weight: 700; font-size: 1.1rem; margin-bottom: 0.4rem;">لم نجد دعاءً مطابقاً لكلمة "${escapeHtml(query)}"</p>
-                <p style="font-size: 0.88rem;">جرب البحث بكلمة أخرى مثل (الكرب، الشفاء، الرزق، الأبناء، الاستغفار)</p>
+            <div class="duas-empty-state">
+                <div class="duas-empty-icon"><i class="fa-solid fa-magnifying-glass text-gold" aria-hidden="true"></i></div>
+                <p class="duas-empty-title">لم نجد دعاءً مطابقاً لكلمة "${safeQ}"</p>
+                <p class="duas-empty-desc">جرب البحث بكلمة أخرى مثل (ربنا، الشفاء، الرزق، الدين، الوالدين، الهم)</p>
             </div>
         `;
         return;
@@ -4690,96 +5458,301 @@ function renderDuasCardsList(duasList) {
     const gridContainer = document.getElementById("categorized-duas-grid");
     if (!gridContainer) return;
 
+    const list = Array.isArray(duasList) ? duasList : [];
+    currentRenderedDuas = list;
+    updateDuaSummaryBar(list);
+    updateDuaTabCounts();
+
+    const focusBar = document.getElementById("duas-focus-bar");
+    const focusCounter = document.getElementById("duas-focus-counter");
+    const focusFill = document.getElementById("duas-focus-progress-fill");
+    const focusPrevBtn = document.getElementById("btn-duas-focus-prev");
+    const focusNextBtn = document.getElementById("btn-duas-focus-next");
+
     gridContainer.innerHTML = "";
 
-    duasList.forEach((dua, idx) => {
-        const card = document.createElement("div");
+    if (list.length === 0) {
+        if (focusBar) focusBar.hidden = true;
+        gridContainer.classList.remove("is-focus-mode");
+        const isFav = currentDuaCategory === "favorites" && !currentDuaSearchQuery;
+        gridContainer.innerHTML = isFav
+            ? `
+                <div class="duas-empty-state">
+                    <div class="duas-empty-icon"><i class="fa-regular fa-heart text-gold" aria-hidden="true"></i></div>
+                    <p class="duas-empty-title">قائمة المفضلة فارغة حالياً</p>
+                    <p class="duas-empty-desc">اضغط على أيقونة القلب في أي دعاء لحفظه هنا والرجوع إليه بسرعة كل يوم.</p>
+                    <button type="button" class="btn btn-outline btn-sm duas-empty-action" id="btn-duas-browse-all">استعراض كل الأدعية</button>
+                </div>
+            `
+            : `
+                <div class="duas-empty-state">
+                    <div class="duas-empty-icon"><i class="fa-solid fa-hands-praying text-gold" aria-hidden="true"></i></div>
+                    <p class="duas-empty-title">لا توجد أدعية للعرض</p>
+                    <p class="duas-empty-desc">اختر تصنيفاً آخر أو جرّب كلمة بحث مختلفة.</p>
+                </div>
+            `;
+        gridContainer.querySelector("#btn-duas-browse-all")?.addEventListener("click", () => {
+            const allTab = document.querySelector('#duas-categories-tabs .duas-tab-btn[data-cat="all"]');
+            allTab?.click();
+        });
+        return;
+    }
+
+    const isFocus = currentDuaView === "focus";
+    gridContainer.classList.toggle("is-focus-mode", isFocus);
+
+    if (currentDuaFocusIndex >= list.length) currentDuaFocusIndex = Math.max(0, list.length - 1);
+    if (currentDuaFocusIndex < 0) currentDuaFocusIndex = 0;
+
+    if (focusBar) {
+        focusBar.hidden = !isFocus;
+        if (isFocus) {
+            if (focusCounter) focusCounter.textContent = `${currentDuaFocusIndex + 1} / ${list.length}`;
+            if (focusFill) focusFill.style.width = `${(((currentDuaFocusIndex + 1) / list.length) * 100).toFixed(1)}%`;
+            if (focusPrevBtn) focusPrevBtn.disabled = currentDuaFocusIndex <= 0;
+            if (focusNextBtn) focusNextBtn.disabled = currentDuaFocusIndex >= list.length - 1;
+        }
+    }
+
+    const itemsToRender = isFocus ? [list[currentDuaFocusIndex]] : list;
+    const favSet = getFavoriteDuaIds();
+    const doneSet = getTodayCompletedDuaIds();
+    const showCategoryPill = currentDuaCategory === "all" || currentDuaCategory === "favorites" || Boolean(currentDuaSearchQuery);
+    const safe = (str) => typeof escapeHtml === "function"
+        ? escapeHtml(str)
+        : String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    itemsToRender.forEach((dua, idx) => {
+        const card = document.createElement("article");
         const duaId = dua.id || `dua_${idx}`;
-        card.className = "cat-dua-card";
+        const targetRepeat = Math.max(1, Number(dua.repeat) || 1);
+        const isFav = favSet.has(duaId);
+        const isDone = doneSet.has(duaId);
+        const kindInfo = getDuaKindInfo(dua);
+        const repeatLabel = formatDuaRepeatLabel(targetRepeat);
+
+        card.className = `cat-dua-card is-${kindInfo.kind}${isDone ? " is-finished" : ""}${isFocus ? " is-focus-card" : ""}`;
+        card.id = `cat-dua-card-${duaId}`;
         card.setAttribute("data-dua-id", duaId);
 
-        const targetRepeat = dua.repeat || 1;
+        const initialRem = isDone ? 0 : targetRepeat;
+        const initialProgress = isDone ? 100 : 0;
+        const initialRepeatHtml = isDone
+            ? `<i class="fa-solid fa-check-double" aria-hidden="true"></i><span class="btn-repeat-text">تمت القراءة</span>`
+            : `<i class="fa-solid fa-hand-pointer" aria-hidden="true"></i><span class="btn-repeat-text">${targetRepeat === 1 ? "أتممت الدعاء · مرة واحدة" : `تكرار · ${repeatLabel}`}</span>`;
 
         card.innerHTML = `
-            <div>
-                <div class="cat-dua-header">
-                    <h3 class="cat-dua-title">${dua.title}</h3>
-                    <span class="cat-dua-repeat-badge">التكرار: <strong class="repeat-counter-val">${targetRepeat}</strong> مرات</span>
+            <div class="cat-dua-top">
+                <div class="cat-dua-badges">
+                    <span class="cat-dua-type-badge is-${kindInfo.kind}">
+                        <i class="${kindInfo.icon}" aria-hidden="true"></i>
+                        <span>${safe(kindInfo.label)}</span>
+                    </span>
+                    ${showCategoryPill && dua._catLabel ? `<span class="cat-dua-cat-pill">${safe(dua._catLabel)}</span>` : ""}
                 </div>
-                <div class="cat-dua-body">" ${dua.text} "</div>
+                <button type="button" class="btn-fav-dua${isFav ? " is-active" : ""}" aria-pressed="${isFav ? "true" : "false"}" title="${isFav ? "إزالة من المفضلة" : "حفظ في المفضلة"}" aria-label="${isFav ? "إزالة من المفضلة" : "حفظ في المفضلة"}">
+                    <i class="${isFav ? "fa-solid" : "fa-regular"} fa-heart" aria-hidden="true"></i>
+                </button>
             </div>
-            <div>
-                <div class="cat-dua-meta-row">
-                    <div class="cat-dua-source">
-                        <i class="fa-solid fa-check text-gold"></i>
-                        <span>${dua.source}</span>
-                    </div>
-                </div>
-                <div class="cat-dua-actions">
-                    <button type="button" class="btn btn-outline btn-sm btn-repeat-dua" data-remaining="${targetRepeat}" title="انقر لتكرار الدعاء ونيل الأجر">
-                        <i class="fa-solid fa-hand-pointer text-gold"></i>
-                        <span class="btn-repeat-text">تكرار (<span class="rem-count">${targetRepeat}</span>)</span>
+            <h3 class="cat-dua-title">${safe(dua.title)}</h3>
+            <div class="cat-dua-body">${safe(dua.text)}</div>
+            <div class="cat-dua-source">
+                <i class="fa-solid fa-book-open-reader text-gold" aria-hidden="true"></i>
+                <span>${safe(dua.source)}</span>
+            </div>
+            <div class="cat-dua-footer">
+                <button type="button" class="btn-repeat-dua${isDone ? " all-done" : ""}" data-remaining="${initialRem}" style="--repeat-progress:${initialProgress}%;" title="انقر لتكرار الدعاء وحساب الإنجاز">
+                    <span class="btn-repeat-progress" aria-hidden="true"></span>
+                    <span class="btn-repeat-content">${initialRepeatHtml}</span>
+                </button>
+                <div class="cat-dua-icon-actions">
+                    <button type="button" class="btn-dua-action btn-copy-cat-dua" title="نسخ الدعاء" aria-label="نسخ الدعاء">
+                        <i class="fa-regular fa-copy" aria-hidden="true"></i>
                     </button>
-                    <button type="button" class="btn btn-outline btn-sm btn-copy-cat-dua" title="نسخ الدعاء">
-                        <i class="fa-solid fa-copy"></i>
-                        <span>نسخ</span>
+                    <button type="button" class="btn-dua-action btn-share-cat-dua" title="مشاركة الدعاء" aria-label="مشاركة الدعاء">
+                        <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
                     </button>
-                    <button type="button" class="btn btn-outline btn-sm btn-share-cat-dua" title="مشاركة الدعاء لواتساب">
-                        <i class="fa-brands fa-whatsapp" style="color: #25D366;"></i>
+                    <button type="button" class="btn-dua-action btn-card-cat-dua" title="تصميم كبطاقة مصورة" aria-label="تصميم كبطاقة مصورة">
+                        <i class="fa-regular fa-image" aria-hidden="true"></i>
                     </button>
                 </div>
             </div>
         `;
 
-        // 1. زر النسخ
+        // 1. زر المفضلة
+        const favBtn = card.querySelector(".btn-fav-dua");
+        favBtn?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const favs = getFavoriteDuaIds();
+            const nowFav = !favs.has(duaId);
+            if (nowFav) favs.add(duaId);
+            else favs.delete(duaId);
+            saveFavoriteDuaIds(favs);
+            favBtn.classList.toggle("is-active", nowFav);
+            favBtn.setAttribute("aria-pressed", nowFav ? "true" : "false");
+            favBtn.title = nowFav ? "إزالة من المفضلة" : "حفظ في المفضلة";
+            favBtn.setAttribute("aria-label", favBtn.title);
+            const icon = favBtn.querySelector("i");
+            if (icon) icon.className = `${nowFav ? "fa-solid" : "fa-regular"} fa-heart`;
+            updateDuaTabCounts();
+            if (currentDuaCategory === "favorites" && !nowFav) {
+                renderCategorizedDuasCards("favorites");
+            }
+            showToast?.(nowFav ? "تم حفظ الدعاء في المفضلة ❤️" : "تمت الإزالة من المفضلة");
+        });
+
+        // 2. زر النسخ
         const copyBtn = card.querySelector(".btn-copy-cat-dua");
-        if (copyBtn) {
-            copyBtn.addEventListener("click", () => {
-                const textToCopy = `🤲 *${dua.title}*\n"${dua.text}"\n📍 [${dua.source}]\n\n🕊️ صدقة جارية: ${window.ZAD_APP_SHARE_URL}`;
-                copyTextToClipboard(textToCopy);
-            });
-        }
+        copyBtn?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const textToCopy = `🤲 ${dua.title}\n\n${dua.text}\n\n📍 [${dua.source}]\n\n🕊️ صدقة جارية: ${window.ZAD_APP_SHARE_URL || ""}`;
+            copyTextToClipboard(textToCopy);
+        });
 
-        // 2. زر المشاركة لواتساب
+        // 3. زر المشاركة
         const shareBtn = card.querySelector(".btn-share-cat-dua");
-        if (shareBtn) {
-            shareBtn.addEventListener("click", () => {
-                const msg = `🤲 *${dua.title}*\n"${dua.text}"\n📍 [${dua.source}]\n\n🌸 من تطبيق زاد المسلم (صدقة جارية لوجه الله تعالى)\n📲 رابط التطبيق: ${window.ZAD_APP_SHARE_URL}`;
-                const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
-                window.open(url, "_blank");
-            });
-        }
+        shareBtn?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            shareCategorizedDua(dua);
+        });
 
-        // 3. زر التكرار التفاعلي
+        // 4. زر تصميم كبطاقة مصورة
+        const cardBtn = card.querySelector(".btn-card-cat-dua");
+        cardBtn?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openDuaInCardGenerator(dua);
+        });
+
+        // 5. زر التكرار التفاعلي مع شريط التقدم وحفظ الإنجاز اليومي
         const repeatBtn = card.querySelector(".btn-repeat-dua");
-        const remCountEl = card.querySelector(".rem-count");
-        if (repeatBtn && remCountEl) {
-            repeatBtn.addEventListener("click", () => {
-                let rem = parseInt(repeatBtn.getAttribute("data-remaining"), 10);
-                if (rem > 1) {
-                    rem--;
-                    repeatBtn.setAttribute("data-remaining", rem);
-                    remCountEl.textContent = rem;
-                    playTasbeehClickTone();
-                } else if (rem === 1) {
-                    rem = 0;
-                    repeatBtn.setAttribute("data-remaining", 0);
-                    remCountEl.textContent = "0";
-                    repeatBtn.classList.add("all-done");
-                    repeatBtn.innerHTML = '<i class="fa-solid fa-check text-emerald"></i> <span>تمت القراءة</span>';
-                    playCompletionChime();
-                    showToast(`تقبل الله دعاءك وذكرك، وجعله في ميزان حسناتك 🌿🤲`);
-                } else {
-                    // إعادة التعيين
-                    repeatBtn.setAttribute("data-remaining", targetRepeat);
-                    repeatBtn.classList.remove("all-done");
-                    repeatBtn.innerHTML = `<i class="fa-solid fa-hand-pointer text-gold"></i> <span class="btn-repeat-text">تكرار (<span class="rem-count">${targetRepeat}</span>)</span>`;
+        repeatBtn?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const contentEl = repeatBtn.querySelector(".btn-repeat-content");
+            let rem = parseInt(repeatBtn.getAttribute("data-remaining"), 10);
+            const done = getTodayCompletedDuaIds();
+
+            if (rem > 1) {
+                rem--;
+                const pct = Math.round(((targetRepeat - rem) / targetRepeat) * 100);
+                repeatBtn.setAttribute("data-remaining", String(rem));
+                repeatBtn.style.setProperty("--repeat-progress", `${pct}%`);
+                if (contentEl) {
+                    contentEl.innerHTML = `<i class="fa-solid fa-hand-pointer" aria-hidden="true"></i><span class="btn-repeat-text">تبقى ${rem} من ${targetRepeat}</span>`;
                 }
-            });
-        }
+                if ("vibrate" in navigator) navigator.vibrate(20);
+                playTasbeehClickTone();
+            } else if (rem === 1) {
+                rem = 0;
+                done.add(duaId);
+                saveTodayCompletedDuaIds(done);
+                repeatBtn.setAttribute("data-remaining", "0");
+                repeatBtn.style.setProperty("--repeat-progress", "100%");
+                card.classList.add("is-finished");
+                repeatBtn.classList.add("all-done");
+                if (contentEl) {
+                    contentEl.innerHTML = `<i class="fa-solid fa-check-double" aria-hidden="true"></i><span class="btn-repeat-text">تمت القراءة</span>`;
+                }
+                if ("vibrate" in navigator) navigator.vibrate([35, 50, 35]);
+                playCompletionChime();
+                updateDuaSummaryBar(currentRenderedDuas);
+                showToast?.("تقبل الله دعاءك وذكرك، وجعله في ميزان حسناتك 🌿🤲");
+            } else {
+                done.delete(duaId);
+                saveTodayCompletedDuaIds(done);
+                repeatBtn.setAttribute("data-remaining", String(targetRepeat));
+                repeatBtn.style.setProperty("--repeat-progress", "0%");
+                card.classList.remove("is-finished");
+                repeatBtn.classList.remove("all-done");
+                if (contentEl) {
+                    contentEl.innerHTML = `<i class="fa-solid fa-hand-pointer" aria-hidden="true"></i><span class="btn-repeat-text">${targetRepeat === 1 ? "أتممت الدعاء · مرة واحدة" : `تكرار · ${repeatLabel}`}</span>`;
+                }
+                updateDuaSummaryBar(currentRenderedDuas);
+            }
+        });
 
         gridContainer.appendChild(card);
     });
+}
+window.renderDuasCardsList = renderDuasCardsList;
+
+function updateServicesDirectoryBadges() {
+    // 1. أذكار اليوم (حسب الوقت الحالي)
+    const azkarBadge = document.getElementById("services-azkar-badge");
+    if (azkarBadge) {
+        try {
+            const mode = typeof currentAzkarMode === "string" ? currentAzkarMode : "morning";
+            const list = typeof getAzkarListByMode === "function" ? getAzkarListByMode(mode) : [];
+            const cacheKey = `azkar_progress_${mode}_${new Date().toDateString()}`;
+            const progress = JSON.parse(localStorage.getItem(cacheKey) || "{}");
+            const done = list.filter(item => progress[item.id] === 0).length;
+            if (list.length > 0 && done > 0) {
+                azkarBadge.hidden = false;
+                azkarBadge.classList.toggle("is-complete", done === list.length);
+                azkarBadge.textContent = done === list.length
+                    ? "أتممت الباقة اليوم ✓"
+                    : `أتممت ${done} من ${list.length} اليوم`;
+            } else {
+                azkarBadge.hidden = true;
+            }
+        } catch {
+            azkarBadge.hidden = true;
+        }
+    }
+
+    // 2. إجمالي تسبيح اليوم
+    const tasbihBadge = document.getElementById("services-tasbih-badge");
+    if (tasbihBadge) {
+        try {
+            const d = new Date();
+            const todayKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+            const savedDate = localStorage.getItem("zad_tasbih_today_date");
+            const todayTotal = savedDate === todayKey ? parseInt(localStorage.getItem("zad_tasbih_today") || "0", 10) : 0;
+            if (todayTotal > 0) {
+                tasbihBadge.hidden = false;
+                tasbihBadge.textContent = `اليوم: ${todayTotal} تسبيحة`;
+            } else {
+                tasbihBadge.hidden = true;
+            }
+        } catch {
+            tasbihBadge.hidden = true;
+        }
+    }
+
+    // 3. مفضلة وإنجاز الأدعية النبوية والقرآنية
+    const duasBadge = document.getElementById("services-duas-badge");
+    if (duasBadge) {
+        try {
+            const favs = getFavoriteDuaIds();
+            const done = getTodayCompletedDuaIds();
+            const parts = [];
+            if (done.size > 0) parts.push(`أتممت ${done.size} اليوم`);
+            if (favs.size > 0) parts.push(`${favs.size} في المفضلة`);
+            if (parts.length > 0) {
+                duasBadge.hidden = false;
+                duasBadge.textContent = parts.join(" · ");
+            } else {
+                duasBadge.hidden = true;
+            }
+        } catch {
+            duasBadge.hidden = true;
+        }
+    }
+}
+window.updateServicesDirectoryBadges = updateServicesDirectoryBadges;
+if (typeof document !== "undefined") {
+    const bindDirectoryBadges = () => {
+        updateServicesDirectoryBadges();
+        window.addEventListener("hashchange", updateServicesDirectoryBadges);
+        window.addEventListener("storage", updateServicesDirectoryBadges);
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) updateServicesDirectoryBadges();
+        });
+    };
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bindDirectoryBadges, { once: true });
+    } else {
+        bindDirectoryBadges();
+    }
 }
 
 function playTasbeehClickTone() {

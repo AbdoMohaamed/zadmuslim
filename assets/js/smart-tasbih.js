@@ -65,7 +65,10 @@
     let currentTarget = 33;
     let sessionCount = 0;
     let todayCount = 0;
+    let todayRounds = 0;
     let lifetimeCount = 0;
+    const STORAGE_KEY_ROUNDS_TODAY = "zad_tasbih_rounds_today";
+    const RING_CIRCUMFERENCE = 640.88;
     const isSoundEnabled = () => {
         try { return localStorage.getItem(STORAGE_KEY_SOUND) !== "false"; } catch { return true; }
     };
@@ -93,10 +96,13 @@
 
                 if (savedDate === todayKey) {
                     todayCount = parseInt(localStorage.getItem(STORAGE_KEY_TODAY) || "0", 10);
+                    todayRounds = parseInt(localStorage.getItem(STORAGE_KEY_ROUNDS_TODAY) || "0", 10);
                 } else {
                     todayCount = 0;
+                    todayRounds = 0;
                     localStorage.setItem(STORAGE_KEY_TODAY_DATE, todayKey);
                     localStorage.setItem(STORAGE_KEY_TODAY, "0");
+                    localStorage.setItem(STORAGE_KEY_ROUNDS_TODAY, "0");
                 }
 
 
@@ -111,8 +117,23 @@
             try {
                 localStorage.setItem(STORAGE_KEY_LIFETIME, lifetimeCount.toString());
                 localStorage.setItem(STORAGE_KEY_TODAY, todayCount.toString());
+                localStorage.setItem(STORAGE_KEY_ROUNDS_TODAY, todayRounds.toString());
                 localStorage.setItem(STORAGE_KEY_TODAY_DATE, getTodayKey());
             } catch (e) {}
+        },
+
+        updateProgressVisuals() {
+            const ring = document.getElementById("tasbih-progress-ring");
+            if (ring) {
+                const ratio = currentTarget > 0
+                    ? Math.min(1, Math.max(0, currentRoundCount / currentTarget))
+                    : ((currentRoundCount % 33) / 33);
+                ring.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - ratio)).toFixed(2);
+            }
+            const todayEl = document.getElementById("tasbih-today-total");
+            if (todayEl) todayEl.textContent = String(todayCount);
+            const roundsEl = document.getElementById("tasbih-rounds-today");
+            if (roundsEl) roundsEl.textContent = String(todayRounds);
         },
 
         loadRound() {
@@ -315,6 +336,7 @@
                     targetEl.textContent = `${currentRoundCount} / ${currentTarget}`;
                 }
             }
+            this.updateProgressVisuals();
 
             // فحص منح أوسمة الختمة الإيمانية
             if (window.SmartKhatmaService && typeof window.SmartKhatmaService.awardBadge === "function") {
@@ -324,6 +346,14 @@
 
             // إتمام الدورة المحددة
             if (currentTarget > 0 && currentRoundCount >= currentTarget) {
+                todayRounds++;
+                this.saveStats();
+                this.updateProgressVisuals();
+                const stage = document.getElementById("tasbih-ring-stage");
+                if (stage) {
+                    stage.classList.add("is-round-complete");
+                    setTimeout(() => stage.classList.remove("is-round-complete"), 750);
+                }
                 this.playChimeSound();
                 this.triggerHaptic("complete");
                 if (typeof window.showToast === "function") {
@@ -402,6 +432,7 @@
             if (soundText) {
                 soundText.textContent = isSoundEnabled() ? "صوت" : "صامت";
             }
+            this.updateProgressVisuals();
         },
 
         toggleSound() {

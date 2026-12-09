@@ -70,6 +70,7 @@ test('foreground countdown respects disabled alerts, selected prayers and lead t
         document:{getElementById:()=>null,querySelectorAll:()=>[],addEventListener(){}},
         localStorage:{getItem:key=>saved.get(key),setItem:(key,val)=>saved.set(key,val)},
         prayerNotificationText:(name, upcoming, minutes)=>({body:String(minutes)}),
+        renderPrayerClock(){},
         showToast:message=>toasts.push(message),triggerPrayerAdhanNotification:name=>adhans.push(name)
     };
     saved.set('zad_prayer_verified', JSON.stringify({date:now.toLocaleDateString('en-CA'),offset:now.getTimezoneOffset(),zone:Intl.DateTimeFormat().resolvedOptions().timeZone}));

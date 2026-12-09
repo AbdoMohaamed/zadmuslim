@@ -1,0 +1,137 @@
+{
+  "smart-dhikr-panel": {
+    "ar": "السبحة",
+    "en": "Tasbeeh counter",
+    "ur": "تسبیح کاؤنٹر"
+  },
+  "challenges": {
+    "ar": "مسابقات وتحديات",
+    "en": "Quizzes and challenges",
+    "ur": "کوئز اور چیلنجز"
+  },
+  "prayer-times": {
+    "ar": "مواقيت الصلاة",
+    "en": "Prayer times",
+    "ur": "نماز کے اوقات"
+  },
+  "qibla-section": {
+    "ar": "بوصلة القبلة",
+    "en": "Qibla compass",
+    "ur": "قبلہ نما"
+  },
+  "prayer-guide-section": {
+    "ar": "دليل الصلاة",
+    "en": "Prayer guide",
+    "ur": "نماز کی رہنمائی"
+  },
+  "nearby-mosques-section": {
+    "ar": "المساجد القريبة",
+    "en": "Nearby mosques",
+    "ur": "قریبی مساجد"
+  },
+  "mood-compass-section": {
+    "ar": "بوصلة القلوب",
+    "en": "Heart compass",
+    "ur": "دل کا سکون"
+  },
+  "azkar": {
+    "ar": "أذكار الصباح والمساء",
+    "en": "Morning and evening adhkar",
+    "ur": "صبح و شام کے اذکار"
+  },
+  "spiritual-garden": {
+    "ar": "حديقة الحسنات",
+    "en": "Good deeds garden",
+    "ur": "نیکیوں کا باغ"
+  },
+  "daily-wird": {
+    "ar": "الورد اليومي",
+    "en": "Daily worship checklist",
+    "ur": "روزانہ عبادت کی فہرست"
+  },
+  "seasons": {
+    "ar": "التقويم الهجري ومواسم الطاعات",
+    "en": "Hijri calendar and worship seasons",
+    "ur": "ہجری تقویم اور عبادت کے مواقع"
+  },
+  "categorized-duas": {
+    "ar": "الأدعية النبوية والقرآنية",
+    "en": "Quranic and prophetic duas",
+    "ur": "قرآنی اور مسنون دعائیں"
+  },
+  "asmaa-allah": {
+    "ar": "أسماء الله الحسنى",
+    "en": "Names of Allah",
+    "ur": "اسماء الحسنیٰ"
+  },
+  "islamic-media": {
+    "ar": "مقتطفات إيمانية",
+    "en": "Faith clips",
+    "ur": "ایمانی کلپس"
+  },
+  "islamic-stories": {
+    "ar": "قصص الأنبياء والصحابة",
+    "en": "Stories of the prophets and companions",
+    "ur": "انبیاء اور صحابہ کے قصے"
+  },
+  "zakat-calculator-section": {
+    "ar": "حاسبة الزكاة",
+    "en": "Zakat calculator",
+    "ur": "زکوٰۃ کیلکولیٹر"
+  },
+  "wall-of-duas": {
+    "ar": "ادعُ لغيرك",
+    "en": "Make dua for others",
+    "ur": "دوسروں کے لیے دعا کریں"
+  },
+  "prayers": {
+    "ar": "أدعية الزوار",
+    "en": "Visitors’ duas",
+    "ur": "زائرین کی دعائیں"
+  },
+  "quran": {
+    "ar": "فضل الدعاء والصدقة للميت",
+    "en": "Dua & charity for the deceased",
+    "ur": "مرحوم کے لیے دعا اور صدقہ"
+  },
+  "islamic-guide": {
+    "ar": "دليل الجنائز",
+    "en": "Funeral guide",
+    "ur": "جنازے کی رہنمائی"
+  },
+  "cemetery-guide": {
+    "ar": "دليل زيارة القبور وآدابها الشرعية",
+    "en": "Grave visitation guide",
+    "ur": "زیارت قبور کی رہنمائی"
+  },
+  "quran-khatma": {
+    "ar": "المصحف الشريف والختمة الجماعية",
+    "en": "Mushaf & group khatma",
+    "ur": "مصحف اور اجتماعی ختم قرآن"
+  },
+  "islamic-quiz": {
+    "ar": "المسابقة الإسلامية",
+    "en": "Islamic quiz",
+    "ur": "اسلامی کوئز"
+  },
+  "seven-day-challenge": {
+    "ar": "تحدي 7 أيام",
+    "en": "7-day challenge",
+    "ur": "۷ دن کا چیلنج"
+  },
+  "quran-khatma?tab=mushaf": {
+    "ar": "المصحف",
+    "en": "Mushaf",
+    "ur": "مصحف"
+  },
+  "quran-khatma?tab=khatma": {
+    "ar": "الختمة الجماعية",
+    "en": "Group khatma",
+    "ur": "اجتماعی ختم قرآن"
+  },
+  "azkar?tab=sleep": {
+    "ar": "حصن المسلم",
+    "en": "Hisn al-Muslim",
+    "ur": "حصن المسلم"
+  }
+}

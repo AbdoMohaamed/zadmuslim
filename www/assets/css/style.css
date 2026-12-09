@@ -5282,47 +5282,24 @@ html[data-theme="light"] .nav-links a.active {
     color: #ffffff !important;
   }
 
-        .azkar-cards-container {
-            display: flex !important;
-            flex-direction: row !important;
-            flex-wrap: nowrap !important;
-            overflow-x: auto !important;
-            overflow-y: hidden !important;
-            scroll-snap-type: x mandatory;
-            scroll-behavior: smooth;
-            -webkit-overflow-scrolling: touch;
-            gap: 1.2rem !important;
-            padding: 0.5rem 0.3rem 1.5rem !important;
-            scrollbar-width: thin;
-            scrollbar-color: var(--gold-500) rgba(255, 255, 255, 0.08);
-        }
-
-  .azkar-cards-container::-webkit-scrollbar {
-    height: 6px;
-  }
-
-  .azkar-cards-container::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.06);
-    border-radius: var(--radius-full);
-  }
-
-  .azkar-cards-container::-webkit-scrollbar-thumb {
-    background: var(--gold-500);
-    border-radius: var(--radius-full);
+  .azkar-cards-container {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 1rem !important;
+    overflow: visible !important;
+    padding: 0.25rem 0 0.75rem !important;
   }
 
   .azkar-card {
-    min-width: 82vw !important;
-    max-width: 400px !important;
-    flex: 0 0 82vw !important;
-    scroll-snap-align: center;
-    padding: 1.5rem 1.1rem !important;
-    justify-content: space-between;
+    min-width: 0 !important;
+    max-width: none !important;
+    flex: unset !important;
+    padding: 1.25rem 1.05rem !important;
   }
 
   .azkar-text {
-    font-size: 1.2rem !important;
-    line-height: 1.9 !important;
+    font-size: 1.22rem !important;
+    line-height: 2 !important;
   }
 }
 
@@ -9824,44 +9801,21 @@ input:checked + .slider-round:before {
     padding: 0.55rem 1.15rem !important;
   }
 
-  /* 2. موسوعة الأدعية النبوية المبوبة */
+  /* 2. موسوعة الأدعية النبوية والقرآنية (قائمة عمودية مريحة على الموبايل) */
   .categorized-duas-grid {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
-    gap: 1.2rem !important;
-    padding: 0.5rem 0.3rem 1.5rem !important;
-    scrollbar-width: thin;
-    scrollbar-color: var(--gold-500) rgba(255, 255, 255, 0.08);
-  }
-
-  .categorized-duas-grid::-webkit-scrollbar {
-    height: 6px;
-  }
-  .categorized-duas-grid::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.06);
-    border-radius: var(--radius-full);
-  }
-  .categorized-duas-grid::-webkit-scrollbar-thumb {
-    background: var(--gold-500);
-    border-radius: var(--radius-full);
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 1rem !important;
+    overflow: visible !important;
+    padding: 0.25rem 0 0.75rem !important;
   }
 
   .categorized-dua-card,
   .cat-dua-card {
-    min-width: 84vw !important;
-    max-width: 420px !important;
-    flex: 0 0 84vw !important;
-    scroll-snap-align: center;
-    padding: 1.5rem 1.1rem !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    flex: unset !important;
+    padding: 1.25rem 1.05rem !important;
   }
 
 
@@ -18348,7 +18302,7 @@ html.android-device .settings-header-bar {
 
     /* حماية نهاية الصفحة من التداخل مع شريط التنقل */
     body {
-        padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+        padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     /* ضبط موضع زر الراديو العائم وحجمه المتناسق لمنع حجب المحتوى */
@@ -25617,7 +25571,7 @@ body.light-theme textarea {
    ========================================================================== */
         .prayer-guide-section {
             position: relative;
-            padding: 25px 0 60px;
+            padding: 25px 0 20px;
         }
 
         .prayer-guide-box {
@@ -29232,4 +29186,4865 @@ body.light-theme .daily-quiz {
     .daily-quiz-heading { grid-template-columns: auto minmax(0, 1fr); }
     #daily-quiz-open { grid-column: 1 / -1; justify-self: stretch; }
     .daily-quiz-options { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================================
+   Prayer Times Page V2 — Modern Sacred Emerald & Gold Timeline Layout
+   ========================================================================== */
+.prayer-times-card.prayer-times-v2 {
+    --pt-card-bg: linear-gradient(180deg, rgba(8, 30, 24, 0.92) 0%, rgba(5, 20, 16, 0.96) 100%);
+    --pt-card-border: rgba(54, 96, 80, 0.55);
+    --pt-hero-bg: linear-gradient(155deg, #0d352a 0%, #07211a 60%, #051712 100%);
+    --pt-hero-border: rgba(230, 189, 112, 0.34);
+    --pt-row-bg: rgba(255, 255, 255, 0.035);
+    --pt-row-border: rgba(255, 255, 255, 0.075);
+    --pt-row-hover: rgba(230, 189, 112, 0.08);
+    --pt-next-bg: linear-gradient(135deg, rgba(230, 189, 112, 0.16) 0%, rgba(16, 185, 129, 0.12) 100%);
+    --pt-next-border: rgba(230, 189, 112, 0.72);
+    --pt-accent: #e6bd70;
+    --pt-emerald: #34d399;
+    --pt-ink: #f8fafc;
+    --pt-muted: rgba(226, 238, 232, 0.72);
+    --pt-pill-bg: rgba(255, 255, 255, 0.06);
+    padding: clamp(1rem, 2.5vw, 1.75rem);
+    border-radius: 24px;
+    background: var(--pt-card-bg);
+    border: 1px solid var(--pt-card-border);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.prayer-times-v2 .prayer-page-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0 0 1rem;
+    border-bottom: 1px solid var(--pt-row-border);
+}
+
+/* Unified Location Hub (Custom Dropdown Trigger + GPS Quick Chip) */
+.prayer-times-v2 .prayer-location-hub {
+    display: flex;
+    align-items: stretch;
+    gap: 0.55rem;
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.prayer-times-v2 .prayer-location-selector {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 16px;
+}
+
+.prayer-times-v2 .prayer-city-trigger {
+    width: 100%;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.5rem 0.85rem;
+    border-radius: 16px;
+    background: var(--pt-pill-bg);
+    border: 1px solid var(--pt-row-border);
+    color: var(--pt-ink);
+    text-align: start;
+    cursor: pointer;
+    font-family: inherit;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.prayer-times-v2 .prayer-city-trigger:hover {
+    background: var(--pt-row-hover);
+    border-color: rgba(230, 189, 112, 0.48);
+}
+
+.prayer-times-v2 .prayer-city-trigger:active {
+    transform: scale(0.988);
+}
+
+.prayer-times-v2 .prayer-city-trigger:focus-visible {
+    outline: 2px solid var(--pt-accent);
+    outline-offset: 2px;
+}
+
+.prayer-times-v2 .prayer-city-trigger-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: rgba(230, 189, 112, 0.14);
+    color: var(--pt-accent);
+    border: 1px solid rgba(230, 189, 112, 0.28);
+    font-size: 0.92rem;
+}
+
+.prayer-times-v2 .prayer-location-selector.is-gps-active .prayer-city-trigger-icon {
+    background: rgba(52, 211, 153, 0.16);
+    color: var(--pt-emerald);
+    border-color: rgba(52, 211, 153, 0.38);
+}
+
+.prayer-times-v2 .prayer-city-trigger-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 0.08rem;
+}
+
+.prayer-times-v2 .prayer-city-trigger-label {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--pt-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.25;
+}
+
+.prayer-times-v2 .prayer-city-trigger-meta {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--pt-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+}
+
+.prayer-times-v2 .prayer-city-trigger-chevron {
+    color: var(--pt-muted);
+    font-size: 0.8rem;
+    flex-shrink: 0;
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.prayer-times-v2 .prayer-city-trigger[aria-expanded="true"] .prayer-city-trigger-chevron {
+    transform: rotate(180deg);
+    color: var(--pt-accent);
+}
+
+/* Native select fallback when custom picker hasn't mounted, and visually hidden once mounted */
+.prayer-times-v2 .prayer-location-selector:not(.has-custom-city-picker) .prayer-city-trigger {
+    display: none;
+}
+
+.prayer-times-v2 .prayer-location-selector.has-custom-city-picker .prayer-city-select {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+    pointer-events: none;
+}
+
+.prayer-times-v2 .prayer-city-select {
+    width: 100%;
+    min-height: 46px;
+    padding: 0.5rem 0.9rem;
+    border-radius: 14px;
+    background: var(--pt-pill-bg);
+    border: 1px solid var(--pt-row-border);
+    color: var(--pt-ink);
+    font-size: 16px;
+    font-weight: 700;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.prayer-times-v2 #prayer-local-source {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.16rem 0.52rem;
+    border-radius: 999px;
+    background: rgba(230, 189, 112, 0.16);
+    color: var(--pt-accent);
+    border: 1px solid rgba(230, 189, 112, 0.32);
+    line-height: 1.3;
+    flex-shrink: 0;
+    margin-inline-start: 0.35rem;
+}
+
+.prayer-times-v2 #prayer-local-source[hidden] {
+    display: none;
+}
+
+/* Dedicated GPS Quick Chip beside the City Picker */
+.prayer-times-v2 .prayer-gps-chip {
+    margin: 0;
+    min-height: 48px;
+    padding: 0.55rem 0.9rem;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+    background: var(--pt-pill-bg);
+    border: 1px solid var(--pt-row-border);
+    color: var(--pt-ink);
+    font-size: 0.84rem;
+    font-weight: 700;
+    white-space: nowrap;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease, color 0.2s ease;
+}
+
+.prayer-times-v2 .prayer-gps-chip:hover {
+    background: var(--pt-row-hover);
+    border-color: rgba(230, 189, 112, 0.48);
+}
+
+.prayer-times-v2 .prayer-gps-chip:active {
+    transform: scale(0.97);
+}
+
+.prayer-times-v2 .prayer-gps-chip.is-active {
+    background: rgba(52, 211, 153, 0.15);
+    border-color: rgba(52, 211, 153, 0.48);
+    color: var(--pt-emerald);
+}
+
+.prayer-times-v2 .prayer-gps-chip.is-active i {
+    color: var(--pt-emerald);
+}
+
+.prayer-times-v2 .prayer-gps-chip.is-locating i {
+    animation: prayerSpin 1s linear infinite;
+}
+
+@keyframes prayerSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Native Schedule Status Strip */
+.prayer-times-v2 .prayer-schedule-status:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.85rem;
+    margin: 0;
+    padding: 0.7rem 0.95rem;
+    border-radius: 14px;
+    border: 1px solid rgba(52, 211, 153, 0.24);
+    border-inline-start: 3px solid var(--pt-emerald);
+    background: rgba(52, 211, 153, 0.07);
+    font-size: 0.82rem;
+    color: var(--pt-ink);
+}
+
+.prayer-times-v2 .prayer-schedule-status strong {
+    font-weight: 700;
+    color: var(--pt-accent);
+}
+
+.prayer-times-v2 .prayer-schedule-status span[role="status"] {
+    color: var(--pt-ink);
+    font-weight: 600;
+}
+
+.prayer-times-v2 .prayer-schedule-status small {
+    color: var(--pt-muted);
+    font-size: 0.76rem;
+    width: 100%;
+}
+
+.prayer-times-v2 .prayer-schedule-status a:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.26rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(230, 189, 112, 0.16);
+    border: 1px solid rgba(230, 189, 112, 0.38);
+    color: var(--pt-accent);
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-decoration: none;
+}
+
+/* Searchable City Picker Bottom Sheet (Mobile) / Modal (Desktop) */
+dialog.prayer-city-sheet {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--text-primary, #f8fafc);
+    width: min(94vw, 480px);
+    max-width: min(94vw, 480px);
+    max-height: 84vh;
+    margin: auto;
+    overflow: visible;
+}
+
+dialog.prayer-city-sheet::backdrop {
+    background: rgba(3, 12, 10, 0.68);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.prayer-city-sheet-shell {
+    display: flex;
+    flex-direction: column;
+    max-height: 84vh;
+    background: linear-gradient(180deg, #0b2c23 0%, #061c16 100%);
+    border: 1px solid rgba(230, 189, 112, 0.28);
+    border-radius: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    padding: 1rem 1.1rem 1.1rem;
+    gap: 0.85rem;
+    overflow: hidden;
+}
+
+.prayer-city-sheet-handle {
+    display: none;
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+    margin: -0.15rem auto 0.15rem;
+    flex-shrink: 0;
+}
+
+.prayer-city-sheet-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.prayer-city-sheet-header h3 {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.3;
+}
+
+.prayer-city-sheet-sub {
+    margin: 0.2rem 0 0;
+    font-size: 0.8rem;
+    color: rgba(226, 238, 232, 0.72);
+    line-height: 1.4;
+}
+
+.prayer-city-sheet-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2eee8;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.prayer-city-sheet-close:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.prayer-picker-gps-card {
+    width: 100%;
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.78rem 0.9rem;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(230, 189, 112, 0.12) 100%);
+    border: 1px solid rgba(52, 211, 153, 0.42);
+    color: #ffffff;
+    text-align: start;
+    cursor: pointer;
+    font-family: inherit;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.prayer-picker-gps-card:hover {
+    border-color: rgba(52, 211, 153, 0.7);
+}
+
+.prayer-picker-gps-card:active {
+    transform: scale(0.985);
+}
+
+.prayer-picker-gps-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: rgba(52, 211, 153, 0.2);
+    color: #6ee7b7;
+    font-size: 1rem;
+}
+
+.prayer-picker-gps-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.prayer-picker-gps-copy strong {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.prayer-picker-gps-copy small {
+    font-size: 0.76rem;
+    color: rgba(226, 238, 232, 0.78);
+    line-height: 1.35;
+}
+
+.prayer-picker-gps-action {
+    padding: 0.28rem 0.7rem;
+    border-radius: 999px;
+    background: #10b981;
+    color: #032219;
+    font-size: 0.76rem;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.prayer-city-search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.prayer-city-search-wrap > i {
+    position: absolute;
+    inset-inline-start: 0.9rem;
+    color: rgba(226, 238, 232, 0.6);
+    font-size: 0.88rem;
+    pointer-events: none;
+}
+
+.prayer-city-search-wrap input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.55rem 2.4rem;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.prayer-city-search-wrap input::placeholder {
+    color: rgba(226, 238, 232, 0.52);
+    font-size: 0.86rem;
+}
+
+.prayer-city-search-wrap input:focus {
+    border-color: rgba(230, 189, 112, 0.65);
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.prayer-city-search-clear {
+    position: absolute;
+    inset-inline-end: 0.55rem;
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: transparent;
+    color: rgba(226, 238, 232, 0.65);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+.prayer-city-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-inline-end: 0.15rem;
+    min-height: 160px;
+    max-height: 48vh;
+}
+
+.prayer-city-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.prayer-city-group-title {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #e6bd70;
+    padding: 0.1rem 0.35rem;
+    letter-spacing: 0.02em;
+}
+
+.prayer-city-option {
+    width: 100%;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.62rem 0.85rem;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.035);
+    color: #f8fafc;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.prayer-city-option:hover {
+    background: rgba(230, 189, 112, 0.1);
+    border-color: rgba(230, 189, 112, 0.32);
+}
+
+.prayer-city-option:active {
+    transform: scale(0.988);
+}
+
+.prayer-city-option.is-selected {
+    background: rgba(230, 189, 112, 0.16);
+    border-color: rgba(230, 189, 112, 0.62);
+    color: #fff8e1;
+    font-weight: 800;
+}
+
+.prayer-city-option-check {
+    color: #34d399;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+.prayer-city-empty {
+    text-align: center;
+    padding: 1.5rem 0.75rem;
+    color: rgba(226, 238, 232, 0.68);
+    font-size: 0.88rem;
+}
+
+/* Light Mode Overrides for City Picker & Location Hub */
+html[data-theme="light"] .prayer-times-v2 .prayer-city-trigger,
+body.light-theme .prayer-times-v2 .prayer-city-trigger,
+html[data-theme="light"] .prayer-times-v2 .prayer-gps-chip,
+body.light-theme .prayer-times-v2 .prayer-gps-chip {
+    background: #f5f9f6;
+    border-color: #d6e5dc;
+    color: #0d3b30;
+}
+
+html[data-theme="light"] .prayer-times-v2 .prayer-city-trigger:hover,
+body.light-theme .prayer-times-v2 .prayer-city-trigger:hover,
+html[data-theme="light"] .prayer-times-v2 .prayer-gps-chip:hover,
+body.light-theme .prayer-times-v2 .prayer-gps-chip:hover {
+    background: #ecf5ef;
+    border-color: #b8860b;
+}
+
+html[data-theme="light"] .prayer-times-v2 .prayer-gps-chip.is-active,
+body.light-theme .prayer-times-v2 .prayer-gps-chip.is-active {
+    background: #ecfdf5;
+    border-color: #059669;
+    color: #047857;
+}
+
+html[data-theme="light"] .prayer-times-v2 .prayer-schedule-status:not([hidden]),
+body.light-theme .prayer-times-v2 .prayer-schedule-status:not([hidden]) {
+    background: #f2fbf6;
+    border-color: #c6ebd9;
+    border-inline-start-color: #059669;
+    color: #0d3b30;
+}
+
+html[data-theme="light"] .prayer-city-sheet-shell,
+body.light-theme .prayer-city-sheet-shell {
+    background: #ffffff;
+    border-color: #d6e5dc;
+    box-shadow: 0 24px 60px rgba(7, 50, 39, 0.22);
+}
+
+html[data-theme="light"] .prayer-city-sheet-handle,
+body.light-theme .prayer-city-sheet-handle {
+    background: rgba(13, 59, 48, 0.18);
+}
+
+html[data-theme="light"] .prayer-city-sheet-header h3,
+body.light-theme .prayer-city-sheet-header h3 {
+    color: #0d3b30;
+}
+
+html[data-theme="light"] .prayer-city-sheet-sub,
+body.light-theme .prayer-city-sheet-sub {
+    color: #536a60;
+}
+
+html[data-theme="light"] .prayer-city-sheet-close,
+body.light-theme .prayer-city-sheet-close {
+    background: #f3f7f4;
+    border-color: #d6e5dc;
+    color: #0d3b30;
+}
+
+html[data-theme="light"] .prayer-picker-gps-card,
+body.light-theme .prayer-picker-gps-card {
+    background: linear-gradient(135deg, #ecfdf5 0%, #fef9eb 100%);
+    border-color: #10b981;
+    color: #0d3b30;
+}
+
+html[data-theme="light"] .prayer-picker-gps-icon,
+body.light-theme .prayer-picker-gps-icon {
+    background: #d1fae5;
+    color: #047857;
+}
+
+html[data-theme="light"] .prayer-picker-gps-copy strong,
+body.light-theme .prayer-picker-gps-copy strong {
+    color: #064e3b;
+}
+
+html[data-theme="light"] .prayer-picker-gps-copy small,
+body.light-theme .prayer-picker-gps-copy small {
+    color: #3f6257;
+}
+
+html[data-theme="light"] .prayer-picker-gps-action,
+body.light-theme .prayer-picker-gps-action {
+    background: #059669;
+    color: #ffffff;
+}
+
+html[data-theme="light"] .prayer-city-search-wrap > i,
+body.light-theme .prayer-city-search-wrap > i {
+    color: #5b7268;
+}
+
+html[data-theme="light"] .prayer-city-search-wrap input,
+body.light-theme .prayer-city-search-wrap input {
+    background: #f6faf7;
+    border-color: #d6e5dc;
+    color: #0d3b30;
+}
+
+html[data-theme="light"] .prayer-city-search-wrap input::placeholder,
+body.light-theme .prayer-city-search-wrap input::placeholder {
+    color: #6b8177;
+}
+
+html[data-theme="light"] .prayer-city-group-title,
+body.light-theme .prayer-city-group-title {
+    color: #9a6d14;
+}
+
+html[data-theme="light"] .prayer-city-option,
+body.light-theme .prayer-city-option {
+    background: #f8fbf9;
+    border-color: #e3eee7;
+    color: #0d3b30;
+}
+
+html[data-theme="light"] .prayer-city-option:hover,
+body.light-theme .prayer-city-option:hover {
+    background: #eef6f1;
+    border-color: #c9a14a;
+}
+
+html[data-theme="light"] .prayer-city-option.is-selected,
+body.light-theme .prayer-city-option.is-selected {
+    background: #ecfdf5;
+    border-color: #059669;
+    color: #065f46;
+}
+
+html[data-theme="light"] .prayer-city-option-check,
+body.light-theme .prayer-city-option-check {
+    color: #059669;
+}
+
+/* Native Bottom Sheet presentation on mobile (Android & iPhone) */
+@media (max-width: 767px) {
+    dialog.prayer-city-sheet {
+        position: fixed;
+        inset: auto 0 0 0;
+        width: 100%;
+        max-width: 100%;
+        max-height: 85dvh;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        overflow: hidden;
+        box-sizing: border-box;
+    }
+
+    dialog.prayer-city-sheet[open] .prayer-city-sheet-shell {
+        animation: prayerSheetSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .prayer-city-sheet-shell {
+        width: 100%;
+        max-height: 85dvh;
+        box-sizing: border-box;
+        border-radius: 24px 24px 0 0;
+        border-inline: none;
+        border-bottom: none;
+        padding: 0.7rem max(0.95rem, env(safe-area-inset-left, 0px)) calc(1rem + env(safe-area-inset-bottom, 0px)) max(0.95rem, env(safe-area-inset-right, 0px));
+        gap: 0.7rem;
+    }
+
+    .prayer-city-sheet-handle {
+        display: block;
+    }
+
+    .prayer-city-list {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none;
+    }
+
+    .prayer-picker-gps-card {
+        min-height: 54px;
+        padding: 0.7rem 0.8rem;
+    }
+}
+
+@keyframes prayerSheetSlideUp {
+    from { transform: translateY(36px); opacity: 0.75; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.prayer-times-v2 .prayer-hijri-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--pt-accent);
+    background: rgba(230, 189, 112, 0.08);
+    border: 1px solid rgba(230, 189, 112, 0.24);
+    border-radius: 999px;
+    padding: 0.42rem 0.9rem;
+    box-shadow: none;
+}
+
+.prayer-times-v2 .prayer-times-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.prayer-times-v2 .prayer-hero-column {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Hero Countdown Stage */
+.prayer-times-v2 .prayer-next-countdown.prayer-hero-stage {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.95rem;
+    padding: 1.4rem 1.35rem 1.3rem;
+    border-radius: 20px;
+    background: var(--pt-hero-bg);
+    border: 1px solid var(--pt-hero-border);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+    width: 100%;
+}
+
+.prayer-times-v2 .prayer-hero-stage::before {
+    content: "";
+    position: absolute;
+    inset-block-start: -35px;
+    inset-inline-end: -35px;
+    width: 170px;
+    height: 170px;
+    background: radial-gradient(circle, rgba(230, 189, 112, 0.16) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.prayer-times-v2 .prayer-hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    position: relative;
+    z-index: 1;
+}
+
+.prayer-times-v2 .prayer-hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--pt-accent);
+    letter-spacing: 0.01em;
+}
+
+.prayer-times-v2 .prayer-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--pt-emerald);
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.2);
+}
+
+.prayer-times-v2 .prayer-hero-exact-time {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--pt-ink);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    padding: 0.22rem 0.75rem;
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+}
+
+.prayer-times-v2 .prayer-hero-body {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.65rem 1rem;
+    position: relative;
+    z-index: 1;
+}
+
+.prayer-times-v2 .prayer-hero-name {
+    font-size: clamp(1.45rem, 3vw, 1.95rem);
+    font-weight: 800;
+    color: var(--pt-ink);
+    line-height: 1.2;
+}
+
+.prayer-times-v2 .countdown-badge.prayer-hero-timer {
+    font-size: clamp(1.4rem, 3.2vw, 1.85rem);
+    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    letter-spacing: 0.04em;
+    color: var(--pt-accent);
+    background: rgba(230, 189, 112, 0.1);
+    border: 1px solid rgba(230, 189, 112, 0.34);
+    border-radius: 14px;
+    padding: 0.32rem 0.85rem;
+    line-height: 1.25;
+}
+
+.prayer-times-v2 .prayer-hero-progress-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+}
+
+.prayer-times-v2 .prayer-hero-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--pt-emerald) 0%, var(--pt-accent) 100%);
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Prayer date and quick controls */
+.prayer-times-v2 .prayer-hijri-controls {
+    display: grid;
+    flex: 1 1 100%;
+    min-width: 0;
+    justify-items: center;
+    gap: 0.55rem;
+}
+
+.prayer-times-v2 .prayer-hijri-controls .prayer-hijri-badge {
+    width: 100%;
+    justify-content: center;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.prayer-times-v2 .prayer-hijri-controls .prayer-action-buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+}
+
+.prayer-times-v2 .prayer-hijri-controls .prayer-action-buttons .btn.btn-select-muazzin {
+    grid-column: 1 / -1;
+    flex-direction: row;
+}
+
+/* Quick Controls Dock */
+.prayer-times-v2 .prayer-controls-dock {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    width: 100%;
+}
+
+.prayer-times-v2 .prayer-action-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+    width: 100%;
+}
+
+.prayer-times-v2 .prayer-action-buttons .btn {
+    margin: 0;
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    justify-content: center;
+    gap: 0.48rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 14px;
+    background: var(--pt-row-bg);
+    border: 1px solid var(--pt-row-border);
+    color: var(--pt-ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.3;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+}
+
+.prayer-times-v2 .prayer-action-buttons .btn:hover {
+    background: var(--pt-row-hover);
+    border-color: rgba(230, 189, 112, 0.45);
+    transform: translateY(-1px);
+}
+
+.prayer-times-v2 .prayer-action-buttons .btn:active {
+    transform: scale(0.975);
+}
+
+.prayer-times-v2 .prayer-action-buttons .btn i {
+    flex-shrink: 0;
+    font-size: 0.92rem;
+}
+
+.prayer-times-v2 #prayer-travel-updates:not([hidden]) {
+    padding: 0.9rem 1rem;
+    border-radius: 16px;
+    background: var(--pt-row-bg);
+    border: 1px solid var(--pt-row-border);
+    font-size: 0.83rem;
+    color: var(--pt-muted);
+}
+
+.prayer-times-v2 .prayer-travel-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-weight: 700;
+    color: var(--pt-ink);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.prayer-times-v2 .prayer-travel-toggle-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+/* Native-style iOS / Android Toggle Switch */
+.prayer-times-v2 .prayer-switch-input {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    width: 46px;
+    height: 26px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.34);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.prayer-times-v2 .prayer-switch-input::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    inset-inline-start: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.prayer-times-v2 .prayer-switch-input:checked {
+    background: #10b981;
+    border-color: #10b981;
+}
+
+.prayer-times-v2 .prayer-switch-input:checked::after {
+    transform: translateX(20px);
+}
+
+[dir="rtl"] .prayer-times-v2 .prayer-switch-input:checked::after {
+    transform: translateX(-20px);
+}
+
+.prayer-times-v2 #prayer-travel-updates p {
+    margin: 0.45rem 0 0;
+    line-height: 1.55;
+}
+
+.prayer-times-v2 .prayer-travel-status:not(:empty) {
+    margin-top: 0.55rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 10px;
+    background: rgba(230, 189, 112, 0.12);
+    border: 1px solid rgba(230, 189, 112, 0.3);
+    color: var(--pt-accent);
+    font-weight: 600;
+}
+
+/* Vertical 6-Prayer Timeline List */
+.prayer-times-v2 .prayer-times-grid.prayer-timeline-list {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 0.55rem;
+}
+
+.prayer-times-v2 .prayer-time-item {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding: 0.82rem 1rem;
+    border-radius: 16px;
+    background: var(--pt-row-bg);
+    border: 1px solid var(--pt-row-border);
+    text-align: start;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+}
+
+.prayer-times-v2 .prayer-time-item:hover {
+    background: var(--pt-row-hover);
+    border-color: rgba(230, 189, 112, 0.35);
+    transform: translateY(-1px);
+}
+
+.prayer-times-v2 .prayer-row-start {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-width: 0;
+}
+
+.prayer-times-v2 .prayer-phase-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 0.98rem;
+    flex-shrink: 0;
+    background: rgba(230, 189, 112, 0.12);
+    color: var(--pt-accent);
+    border: 1px solid rgba(230, 189, 112, 0.2);
+}
+
+.prayer-times-v2 .prayer-time-item[data-phase="fajr"] .prayer-phase-icon {
+    background: rgba(99, 102, 241, 0.14);
+    color: #a5b4fc;
+    border-color: rgba(129, 140, 248, 0.26);
+}
+
+.prayer-times-v2 .prayer-time-item[data-phase="sunrise"] .prayer-phase-icon {
+    background: rgba(251, 191, 36, 0.12);
+    color: #fcd34d;
+    border-color: rgba(251, 191, 36, 0.24);
+}
+
+.prayer-times-v2 .prayer-time-item[data-phase="dhuhr"] .prayer-phase-icon {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+    border-color: rgba(245, 158, 11, 0.28);
+}
+
+.prayer-times-v2 .prayer-time-item[data-phase="asr"] .prayer-phase-icon {
+    background: rgba(16, 185, 129, 0.14);
+    color: #6ee7b7;
+    border-color: rgba(16, 185, 129, 0.26);
+}
+
+.prayer-times-v2 .prayer-time-item[data-phase="maghrib"] .prayer-phase-icon {
+    background: rgba(249, 115, 22, 0.15);
+    color: #fdba74;
+    border-color: rgba(249, 115, 22, 0.28);
+}
+
+.prayer-times-v2 .prayer-time-item[data-phase="isha"] .prayer-phase-icon {
+    background: rgba(56, 189, 248, 0.13);
+    color: #7dd3fc;
+    border-color: rgba(56, 189, 248, 0.25);
+}
+
+.prayer-times-v2 .prayer-row-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    min-width: 0;
+}
+
+.prayer-times-v2 .prayer-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--pt-ink);
+    line-height: 1.25;
+}
+
+.prayer-times-v2 .prayer-status-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--pt-accent);
+    min-height: 0;
+    line-height: 1.2;
+}
+
+.prayer-times-v2 .prayer-status-label:empty {
+    display: none;
+}
+
+.prayer-times-v2 .prayer-time {
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: var(--pt-ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* Sunrise subtle distinction */
+.prayer-times-v2 .prayer-time-item.is-sunrise {
+    border-style: dashed;
+    background: rgba(251, 191, 36, 0.03);
+}
+
+.prayer-times-v2 .prayer-time-item.is-sunrise .prayer-name,
+.prayer-times-v2 .prayer-time-item.is-sunrise .prayer-time {
+    opacity: 0.86;
+}
+
+/* Passed prayers gently recede */
+.prayer-times-v2 .prayer-time-item.is-passed {
+    opacity: 0.56;
+}
+
+/* Highlighted Next Prayer row */
+.prayer-times-v2 .prayer-time-item.is-next {
+    opacity: 1;
+    border-style: solid;
+    background: var(--pt-next-bg);
+    border-color: var(--pt-next-border);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(230, 189, 112, 0.18);
+    transform: none;
+}
+
+.prayer-times-v2 .prayer-time-item.is-next .prayer-phase-icon {
+    background: rgba(230, 189, 112, 0.24);
+    color: #fff6d6;
+    border-color: rgba(230, 189, 112, 0.55);
+}
+
+.prayer-times-v2 .prayer-time-item.is-next .prayer-name {
+    color: var(--pt-accent);
+    font-weight: 800;
+}
+
+.prayer-times-v2 .prayer-time-item.is-next .prayer-time {
+    color: #ffffff;
+    font-size: 1.24rem;
+}
+
+.prayer-times-v2 .prayer-time-item.is-next .prayer-status-label {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 0.12rem 0.52rem;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.16);
+    color: var(--pt-emerald);
+    border: 1px solid rgba(52, 211, 153, 0.34);
+    margin-top: 0.12rem;
+}
+
+/* Light Mode Overrides for Prayer Times V2 */
+html[data-theme="light"] .prayer-times-card.prayer-times-v2,
+body.light-theme .prayer-times-card.prayer-times-v2 {
+    --pt-card-bg: #ffffff;
+    --pt-card-border: #dce8e0;
+    --pt-hero-bg: linear-gradient(155deg, #0b3a2e 0%, #072920 100%);
+    --pt-hero-border: rgba(184, 134, 11, 0.38);
+    --pt-row-bg: #f8fbf9;
+    --pt-row-border: #e1ece5;
+    --pt-row-hover: #f0f7f2;
+    --pt-next-bg: linear-gradient(135deg, #ecfdf5 0%, #fef9eb 100%);
+    --pt-next-border: #059669;
+    --pt-accent: #9a6d14;
+    --pt-emerald: #059669;
+    --pt-ink: #0d3b30;
+    --pt-muted: #4b655c;
+    --pt-pill-bg: #f5f9f6;
+    background: var(--pt-card-bg) !important;
+    border: 1px solid var(--pt-card-border) !important;
+    box-shadow: 0 12px 30px rgba(7, 63, 53, 0.06) !important;
+}
+
+html[data-theme="light"] .prayer-times-v2 .prayer-next-countdown.prayer-hero-stage,
+body.light-theme .prayer-times-v2 .prayer-next-countdown.prayer-hero-stage {
+    background: var(--pt-hero-bg) !important;
+    border: 1px solid var(--pt-hero-border) !important;
+    box-shadow: 0 12px 26px rgba(7, 50, 39, 0.18) !important;
+    padding: 1.35rem 1.3rem !important;
+    border-radius: 20px !important;
+}
+
+html[data-theme="light"] .prayer-times-v2 .prayer-hero-eyebrow,
+body.light-theme .prayer-times-v2 .prayer-hero-eyebrow {
+    color: #ebd08c !important;
+}
+
+html[data-theme="light"] .prayer-times-v2 .prayer-hero-name,
+body.light-theme .prayer-times-v2 .prayer-hero-name,
+html[data-theme="light"] .prayer-times-v2 .prayer-hero-exact-time,
+body.light-theme .prayer-times-v2 .prayer-hero-exact-time {
+    color: #ffffff !important;
+}
+
+html[data-theme="light"] .prayer-times-v2 .countdown-badge.prayer-hero-timer,
+body.light-theme .prayer-times-v2 .countdown-badge.prayer-hero-timer {
+    background: rgba(230, 189, 112, 0.16) !important;
+    border: 1px solid rgba(230, 189, 112, 0.45) !important;
+    color: #f3d794 !important;
+    box-shadow: none !important;
+}
+
+html[data-theme="light"] .prayer-times-v2 .prayer-time-item,
+body.light-theme .prayer-times-v2 .prayer-time-item {
+    background: var(--pt-row-bg) !important;
+    border: 1px solid var(--pt-row-border) !important;
+    box-shadow: none !important;
+}
+
+html[data-theme="light"] .prayer-times-v2 .prayer-time-item.is-sunrise,
+body.light-theme .prayer-times-v2 .prayer-time-item.is-sunrise {
+    background: #fffdf7 !important;
+    border-style: dashed !important;
+    border-color: #ead7ad !important;
+}
+
+html[data-theme="light"] .prayer-times-v2 .prayer-time-item .prayer-phase-icon,
+body.light-theme .prayer-times-v2 .prayer-time-item .prayer-phase-icon {
+    background: #edf5f0;
+    color: #0b5d47;
+    border-color: #d4e6dc;
+}
+
+html[data-theme="light"] .prayer-times-v2 .prayer-time-item[data-phase="sunrise"] .prayer-phase-icon,
+body.light-theme .prayer-times-v2 .prayer-time-item[data-phase="sunrise"] .prayer-phase-icon,
+html[data-theme="light"] .prayer-times-v2 .prayer-time-item[data-phase="dhuhr"] .prayer-phase-icon,
+body.light-theme .prayer-times-v2 .prayer-time-item[data-phase="dhuhr"] .prayer-phase-icon {
+    background: #fef6e4;
+    color: #b45309;
+    border-color: #f4d89e;
+}
+
+html[data-theme="light"] .prayer-times-v2 .prayer-time-item[data-phase="maghrib"] .prayer-phase-icon,
+body.light-theme .prayer-times-v2 .prayer-time-item[data-phase="maghrib"] .prayer-phase-icon {
+    background: #fff1e6;
+    color: #c2410c;
+    border-color: #f8cca8;
+}
+
+html[data-theme="light"] .prayer-times-v2 .prayer-time-item[data-phase="fajr"] .prayer-phase-icon,
+body.light-theme .prayer-times-v2 .prayer-time-item[data-phase="fajr"] .prayer-phase-icon,
+html[data-theme="light"] .prayer-times-v2 .prayer-time-item[data-phase="isha"] .prayer-phase-icon,
+body.light-theme .prayer-times-v2 .prayer-time-item[data-phase="isha"] .prayer-phase-icon {
+    background: #eef2ff;
+    color: #3730a3;
+    border-color: #d6dcfa;
+}
+
+html[data-theme="light"] .prayer-times-v2 .prayer-time-item.is-next,
+body.light-theme .prayer-times-v2 .prayer-time-item.is-next {
+    background: var(--pt-next-bg) !important;
+    border: 1.5px solid var(--pt-next-border) !important;
+    box-shadow: 0 6px 18px rgba(5, 150, 105, 0.12) !important;
+}
+
+html[data-theme="light"] .prayer-times-v2 .prayer-time-item.is-next .prayer-phase-icon,
+body.light-theme .prayer-times-v2 .prayer-time-item.is-next .prayer-phase-icon {
+    background: #059669;
+    color: #ffffff;
+    border-color: #059669;
+}
+
+html[data-theme="light"] .prayer-times-v2 .prayer-time-item.is-next .prayer-status-label,
+body.light-theme .prayer-times-v2 .prayer-time-item.is-next .prayer-status-label {
+    background: rgba(5, 150, 105, 0.12);
+    color: #047857 !important;
+    border-color: rgba(5, 150, 105, 0.28);
+}
+
+html[data-theme="light"] .prayer-times-v2 .prayer-action-buttons .btn,
+body.light-theme .prayer-times-v2 .prayer-action-buttons .btn {
+    background: #f6faf7;
+    border-color: #dce8e0;
+    color: #0d3b30;
+}
+
+html[data-theme="light"] .prayer-times-v2 .prayer-action-buttons .btn:hover,
+body.light-theme .prayer-times-v2 .prayer-action-buttons .btn:hover {
+    background: #edf6f0;
+    border-color: #b8860b;
+}
+
+/* Mobile Layout: Topbar -> Hero Countdown -> 6-Prayer Timeline -> Quick Controls */
+#prayer-times .prayer-times-v2,
+#prayer-times .prayer-times-v2 * {
+    box-sizing: border-box;
+}
+
+@media (max-width: 899px) {
+    #prayer-times {
+        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .prayer-times-v2 .prayer-times-layout {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        gap: 0.9rem;
+    }
+
+    .prayer-times-v2 .prayer-hero-column {
+        display: contents;
+    }
+
+    .prayer-times-v2 .prayer-hero-stage {
+        order: 1;
+    }
+
+    .prayer-times-v2 .prayer-timeline-list {
+        order: 2;
+    }
+
+    .prayer-times-v2 .prayer-page-topbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.55rem;
+        padding-bottom: 0.78rem;
+    }
+
+    .prayer-times-v2 .prayer-location-hub {
+        width: 100%;
+        flex: none;
+        gap: 0.5rem;
+    }
+
+    .prayer-times-v2 .prayer-location-selector {
+        flex-wrap: wrap;
+        gap: 0.35rem;
+    }
+
+    .prayer-times-v2 #prayer-local-source {
+        margin-inline-start: 0;
+    }
+
+    .prayer-times-v2 .prayer-hijri-badge {
+        width: 100%;
+        justify-content: center;
+        font-size: 0.82rem;
+        padding: 0.38rem 0.75rem;
+    }
+
+    .prayer-times-v2 .prayer-hijri-controls .prayer-action-buttons {
+        gap: 0.4rem;
+    }
+
+    .prayer-times-v2 .prayer-hijri-controls .prayer-action-buttons .btn {
+        flex-direction: column;
+        padding: 0.45rem 0.25rem;
+    }
+}
+
+/* Android & iPhone Standard Viewports (<= 600px) */
+@media (max-width: 600px) {
+    #prayer-times > .container {
+        padding-inline: max(10px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-right, 0px));
+    }
+
+    .prayer-times-card.prayer-times-v2,
+    html[data-theme="light"] .prayer-times-card.prayer-times-v2,
+    body.light-theme .prayer-times-card.prayer-times-v2 {
+        padding: 0.9rem 0.78rem !important;
+        border-radius: 20px;
+        gap: 0.85rem;
+    }
+
+    .prayer-times-v2 .prayer-next-countdown.prayer-hero-stage,
+    html[data-theme="light"] .prayer-times-v2 .prayer-next-countdown.prayer-hero-stage,
+    body.light-theme .prayer-times-v2 .prayer-next-countdown.prayer-hero-stage {
+        padding: 1.05rem 0.95rem !important;
+        border-radius: 18px !important;
+        gap: 0.78rem;
+    }
+
+    .prayer-times-v2 .prayer-hero-body {
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 0.55rem;
+    }
+
+    .prayer-times-v2 .prayer-hero-name {
+        font-size: clamp(1.22rem, 5.2vw, 1.55rem);
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .prayer-times-v2 .countdown-badge.prayer-hero-timer,
+    html[data-theme="light"] .prayer-times-v2 .countdown-badge.prayer-hero-timer,
+    body.light-theme .prayer-times-v2 .countdown-badge.prayer-hero-timer {
+        font-size: clamp(1.16rem, 4.8vw, 1.48rem) !important;
+        padding: 0.26rem 0.65rem !important;
+        border-radius: 12px !important;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .prayer-times-v2 .prayer-hero-exact-time {
+        font-size: 0.84rem;
+        padding: 0.18rem 0.62rem;
+        white-space: nowrap;
+    }
+
+    .prayer-times-v2 .prayer-times-grid.prayer-timeline-list {
+        gap: 0.45rem;
+    }
+
+    .prayer-times-v2 .prayer-time-item {
+        padding: 0.7rem 0.82rem;
+        border-radius: 14px;
+        gap: 0.65rem;
+    }
+
+    .prayer-times-v2 .prayer-row-start {
+        gap: 0.65rem;
+    }
+
+    .prayer-times-v2 .prayer-phase-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        font-size: 0.88rem;
+    }
+
+    .prayer-times-v2 .prayer-name {
+        font-size: 0.94rem;
+    }
+
+    .prayer-times-v2 .prayer-time {
+        font-size: 1.08rem;
+    }
+
+    .prayer-times-v2 .prayer-time-item.is-next .prayer-time {
+        font-size: 1.14rem;
+    }
+
+    #prayer-times .response-hour-banner,
+    #prayer-times .fasting-tracker-banner {
+        padding: 0.9rem 0.95rem;
+        border-radius: 16px;
+        margin-bottom: 0.85rem;
+    }
+}
+
+/* Compact Phones: iPhone SE / 360px Android (<= 520px) */
+@media (max-width: 520px) {
+    .prayer-times-v2 .prayer-city-trigger {
+        min-height: 46px;
+        padding: 0.42rem 0.72rem;
+        gap: 0.55rem;
+        border-radius: 14px;
+    }
+
+    .prayer-times-v2 .prayer-city-trigger-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        font-size: 0.86rem;
+    }
+
+    .prayer-times-v2 .prayer-city-trigger-label {
+        font-size: 0.9rem;
+    }
+
+    .prayer-times-v2 .prayer-city-trigger-meta {
+        font-size: 0.71rem;
+    }
+
+    /* Compact 46x46 native GPS icon button so the city name has full room */
+    .prayer-times-v2 .prayer-gps-chip:not(.is-locating) {
+        width: 46px;
+        min-width: 46px;
+        min-height: 46px;
+        padding: 0;
+        border-radius: 14px;
+    }
+
+    .prayer-times-v2 .prayer-gps-chip:not(.is-locating) span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .prayer-times-v2 .prayer-gps-chip.is-locating {
+        min-height: 46px;
+        padding: 0.45rem 0.65rem;
+        border-radius: 14px;
+        font-size: 0.76rem;
+    }
+
+    .prayer-times-v2 .prayer-action-buttons .btn {
+        min-height: 44px;
+        padding: 0.55rem 0.6rem;
+        font-size: 0.78rem;
+        border-radius: 13px;
+        gap: 0.4rem;
+    }
+}
+
+/* Ultra-narrow screens (<= 350px) */
+@media (max-width: 350px) {
+    .prayer-times-v2 .prayer-hero-body {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.45rem;
+    }
+
+    .prayer-times-v2 .prayer-action-buttons {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Home footer: channel links and app sharing */
+.footer-community {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px 24px;
+    max-width: 620px;
+    margin: 0 auto 14px;
+    padding: 14px 12px;
+    border-block: 1px solid var(--border-color);
+}
+
+.footer-community h2 {
+    margin: 0 0 8px;
+    color: var(--text-primary, var(--ink));
+    font-size: .8125rem;
+    font-weight: 800;
+}
+
+.footer-channel-links,
+.footer-community .footer-social-shares {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.footer-channel-link,
+.footer-community .footer-social-shares .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-primary, var(--ink));
+    font-size: .75rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.footer-community .footer-social-shares .btn {
+    min-width: 44px;
+    padding: 0;
+    font-size: .875rem;
+}
+
+.footer-channel-link i { color: var(--gold-500, #c59f58); }
+
+.footer-channel-link:hover,
+.footer-community .footer-social-shares .btn:hover {
+    border-color: var(--gold-500, #c59f58);
+}
+
+.footer-channel-link:focus-visible,
+.footer-community .footer-social-shares .btn:focus-visible {
+    outline: 2px solid var(--gold-500, #c59f58);
+    outline-offset: 2px;
+}
+
+@media (min-width: 620px) {
+    .footer-share {
+        padding-inline-start: 24px;
+        border-inline-start: 1px solid var(--border-color);
+    }
+}
+
+@media (max-width: 619px) {
+    .footer-community > section { flex-basis: 100%; }
+}
+
+
+.prayer-times-v2 .prayer-time,
+.prayer-times-v2 .prayer-hero-exact-time {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .24em;
+    direction: rtl;
+    white-space: nowrap;
+}
+
+.prayer-times-v2 .prayer-clock-period {
+    font-family: var(--font-base, inherit);
+    font-size: inherit;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* ==========================================================================
+   ترقية عرض موسوعة الأدعية النبوية والقرآنية (Categorized Duas v2)
+   ========================================================================== */
+#categorized-duas .duas-categories-tabs {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 1.1rem;
+}
+
+#categorized-duas .duas-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.52rem 0.95rem;
+    font-size: 0.88rem;
+    min-height: 40px;
+}
+
+#categorized-duas .duas-tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.35rem;
+    height: 1.35rem;
+    padding: 0 0.35rem;
+    border-radius: var(--radius-full);
+    background: rgba(212, 175, 55, 0.16);
+    color: var(--gold-300);
+    font-size: 0.74rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+#categorized-duas .duas-tab-btn.active .duas-tab-count {
+    background: rgba(7, 38, 30, 0.22);
+    color: #0b1523;
+}
+
+#categorized-duas .duas-tab-favorites i {
+    color: #f472b6;
+}
+
+#categorized-duas .duas-tab-favorites.active i {
+    color: #0b1523;
+}
+
+#categorized-duas .duas-search-filter-wrapper {
+    max-width: 660px;
+    margin: 0 auto 1.15rem;
+}
+
+#categorized-duas .duas-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    padding: 0.55rem 0.85rem;
+    border-radius: 14px;
+    background: rgba(7, 56, 45, 0.42);
+    border: 1px solid rgba(212, 175, 55, 0.18);
+}
+
+#categorized-duas .duas-results-summary {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+#categorized-duas .duas-view-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.22rem;
+    border-radius: var(--radius-full);
+    background: rgba(3, 24, 18, 0.7);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+#categorized-duas .duas-view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.38rem 0.82rem;
+    border: none;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#categorized-duas .duas-view-btn.active {
+    background: linear-gradient(135deg, var(--gold-500), #e5c36a);
+    color: #0b1523;
+    font-weight: 700;
+}
+
+#categorized-duas .duas-focus-bar {
+    max-width: 700px;
+    margin: 0 auto 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 16px;
+    background: rgba(7, 56, 45, 0.52);
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+#categorized-duas .duas-focus-bar[hidden] {
+    display: none;
+}
+
+#categorized-duas .duas-focus-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1 1 180px;
+}
+
+#categorized-duas .duas-focus-counter {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--gold-300);
+    white-space: nowrap;
+    direction: ltr;
+}
+
+#categorized-duas .duas-focus-progress {
+    flex: 1;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+#categorized-duas .duas-focus-progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: var(--radius-full);
+    background: linear-gradient(90deg, var(--gold-500), #f0d78c);
+    transition: width 0.28s ease;
+}
+
+#categorized-duas .duas-focus-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+#categorized-duas .duas-focus-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radius-full);
+    border: 1px solid rgba(212, 175, 55, 0.32);
+    background: rgba(3, 24, 18, 0.75);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#categorized-duas .duas-focus-nav-btn.is-primary {
+    background: linear-gradient(135deg, var(--gold-500), #e5c36a);
+    border-color: transparent;
+    color: #0b1523;
+}
+
+#categorized-duas .duas-focus-nav-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+}
+
+#categorized-duas .categorized-duas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 1.25rem;
+    align-items: stretch;
+}
+
+#categorized-duas .categorized-duas-grid.is-focus-mode {
+    grid-template-columns: minmax(0, 700px) !important;
+    justify-content: center;
+}
+
+#categorized-duas .cat-dua-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+    padding: 1.4rem 1.35rem 1.2rem;
+    border-radius: 18px;
+    background: linear-gradient(160deg, rgba(8, 49, 40, 0.88) 0%, rgba(4, 27, 21, 0.95) 100%);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+#categorized-duas .cat-dua-card::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 1.25rem;
+    height: 3px;
+    border-radius: 0 0 6px 6px;
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.65), transparent);
+}
+
+#categorized-duas .cat-dua-card.is-quran::before {
+    background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.75), rgba(212, 175, 55, 0.65), transparent);
+}
+
+#categorized-duas .cat-dua-card.is-finished {
+    border-color: rgba(16, 185, 129, 0.5);
+    background: linear-gradient(160deg, rgba(10, 62, 48, 0.92) 0%, rgba(4, 30, 23, 0.96) 100%);
+}
+
+#categorized-duas .cat-dua-card.is-focus-card {
+    padding: 1.85rem 1.65rem 1.5rem;
+    gap: 1.2rem;
+}
+
+#categorized-duas .cat-dua-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+}
+
+#categorized-duas .cat-dua-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+#categorized-duas .cat-dua-type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.26rem 0.72rem;
+    border-radius: var(--radius-full);
+    font-size: 0.76rem;
+    font-weight: 700;
+    background: rgba(212, 175, 55, 0.14);
+    border: 1px solid rgba(212, 175, 55, 0.34);
+    color: var(--gold-300);
+}
+
+#categorized-duas .cat-dua-type-badge.is-quran {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(52, 211, 153, 0.38);
+    color: #6ee7b7;
+}
+
+#categorized-duas .cat-dua-cat-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.24rem 0.65rem;
+    border-radius: var(--radius-full);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#categorized-duas .btn-fav-dua {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+}
+
+#categorized-duas .btn-fav-dua:hover {
+    border-color: rgba(244, 114, 182, 0.55);
+    color: #f472b6;
+    transform: scale(1.06);
+}
+
+#categorized-duas .btn-fav-dua.is-active {
+    background: rgba(244, 114, 182, 0.16);
+    border-color: rgba(244, 114, 182, 0.55);
+    color: #f472b6;
+}
+
+#categorized-duas .cat-dua-title {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--gold-300);
+    line-height: 1.5;
+}
+
+#categorized-duas .cat-dua-body {
+    font-family: var(--font-quran, serif);
+    font-size: 1.32rem;
+    line-height: 2.1;
+    color: #ffffff;
+    text-align: start;
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+    background: rgba(2, 18, 14, 0.42);
+    border-inline-start: 3px solid rgba(212, 175, 55, 0.55);
+    margin: 0;
+}
+
+#categorized-duas .cat-dua-card.is-quran .cat-dua-body {
+    border-inline-start-color: rgba(52, 211, 153, 0.65);
+}
+
+#categorized-duas .cat-dua-card.is-focus-card .cat-dua-body {
+    font-size: 1.52rem;
+    line-height: 2.2;
+    padding: 1.25rem 1.2rem;
+    text-align: center;
+}
+
+#categorized-duas .cat-dua-source {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.83rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    padding: 0.25rem 0.2rem;
+}
+
+#categorized-duas .cat-dua-source i {
+    margin-top: 0.22rem;
+    flex-shrink: 0;
+}
+
+#categorized-duas .cat-dua-footer {
+    margin-top: auto;
+    padding-top: 0.85rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+}
+
+#categorized-duas .btn-repeat-dua {
+    position: relative;
+    overflow: hidden;
+    flex: 1 1 auto;
+    min-height: 42px;
+    padding: 0.52rem 0.95rem;
+    border-radius: 12px;
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    background: rgba(212, 175, 55, 0.12);
+    color: var(--gold-200, #f5e2a8);
+    font-family: var(--font-body);
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#categorized-duas .btn-repeat-dua:hover {
+    border-color: var(--gold-400);
+    background: rgba(212, 175, 55, 0.2);
+}
+
+#categorized-duas .btn-repeat-progress {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--repeat-progress, 0%);
+    background: rgba(16, 185, 129, 0.26);
+    transition: width 0.25s ease;
+    pointer-events: none;
+}
+
+#categorized-duas .btn-repeat-content {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    width: 100%;
+}
+
+#categorized-duas .btn-repeat-dua.all-done {
+    background: linear-gradient(135deg, #059669, #10b981) !important;
+    border-color: #34d399 !important;
+    color: #ffffff !important;
+    cursor: pointer !important;
+}
+
+#categorized-duas .btn-repeat-dua.all-done .btn-repeat-progress {
+    background: transparent;
+}
+
+#categorized-duas .cat-dua-icon-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+}
+
+#categorized-duas .btn-dua-action {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+#categorized-duas .btn-dua-action:hover {
+    border-color: var(--gold-400);
+    color: var(--gold-300);
+    background: rgba(212, 175, 55, 0.12);
+}
+
+#categorized-duas .duas-empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 2.75rem 1.25rem;
+    border-radius: 18px;
+    background: rgba(7, 56, 45, 0.35);
+    border: 1px dashed rgba(212, 175, 55, 0.3);
+}
+
+#categorized-duas .duas-empty-icon {
+    font-size: 2rem;
+    margin-bottom: 0.7rem;
+    opacity: 0.85;
+}
+
+#categorized-duas .duas-empty-title {
+    margin: 0 0 0.4rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+#categorized-duas .duas-empty-desc {
+    margin: 0 0 1rem;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+    #categorized-duas .duas-categories-tabs {
+        justify-content: flex-start !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        padding-bottom: 0.35rem;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    #categorized-duas .duas-categories-tabs::-webkit-scrollbar {
+        display: none;
+    }
+    #categorized-duas .duas-toolbar {
+        padding: 0.5rem 0.65rem;
+    }
+    #categorized-duas .cat-dua-body {
+        font-size: 1.24rem;
+        line-height: 2;
+        padding: 0.8rem 0.85rem;
+    }
+    #categorized-duas .cat-dua-card.is-focus-card {
+        padding: 1.35rem 1.1rem 1.15rem !important;
+    }
+    #categorized-duas .cat-dua-card.is-focus-card .cat-dua-body {
+        font-size: 1.36rem;
+        line-height: 2.1;
+    }
+}
+
+/* الوضع النهاري (Light Theme) لقسم الأدعية المحدّث */
+html[data-theme="light"] #categorized-duas .duas-tab-count,
+body.light-theme #categorized-duas .duas-tab-count,
+html.light-theme #categorized-duas .duas-tab-count {
+    background: rgba(7, 63, 53, 0.09);
+    color: #073f35;
+}
+
+html[data-theme="light"] #categorized-duas .duas-tab-btn.active .duas-tab-count,
+body.light-theme #categorized-duas .duas-tab-btn.active .duas-tab-count,
+html.light-theme #categorized-duas .duas-tab-btn.active .duas-tab-count {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+}
+
+html[data-theme="light"] #categorized-duas .duas-toolbar,
+body.light-theme #categorized-duas .duas-toolbar,
+html.light-theme #categorized-duas .duas-toolbar,
+html[data-theme="light"] #categorized-duas .duas-focus-bar,
+body.light-theme #categorized-duas .duas-focus-bar,
+html.light-theme #categorized-duas .duas-focus-bar {
+    background: #f5faf7;
+    border-color: #d7e5dd;
+}
+
+html[data-theme="light"] #categorized-duas .duas-results-summary,
+body.light-theme #categorized-duas .duas-results-summary,
+html.light-theme #categorized-duas .duas-results-summary {
+    color: #294d44;
+}
+
+html[data-theme="light"] #categorized-duas .duas-view-switch,
+body.light-theme #categorized-duas .duas-view-switch,
+html.light-theme #categorized-duas .duas-view-switch {
+    background: #e6f0eb;
+    border-color: #cfe0d6;
+}
+
+html[data-theme="light"] #categorized-duas .duas-view-btn,
+body.light-theme #categorized-duas .duas-view-btn,
+html.light-theme #categorized-duas .duas-view-btn {
+    color: #294d44;
+}
+
+html[data-theme="light"] #categorized-duas .duas-view-btn.active,
+body.light-theme #categorized-duas .duas-view-btn.active,
+html.light-theme #categorized-duas .duas-view-btn.active {
+    background: #073f35;
+    color: #ffffff;
+}
+
+html[data-theme="light"] #categorized-duas .duas-focus-counter,
+body.light-theme #categorized-duas .duas-focus-counter,
+html.light-theme #categorized-duas .duas-focus-counter {
+    color: #073f35;
+}
+
+html[data-theme="light"] #categorized-duas .duas-focus-progress,
+body.light-theme #categorized-duas .duas-focus-progress,
+html.light-theme #categorized-duas .duas-focus-progress {
+    background: #d7e5dd;
+}
+
+html[data-theme="light"] #categorized-duas .duas-focus-nav-btn,
+body.light-theme #categorized-duas .duas-focus-nav-btn,
+html.light-theme #categorized-duas .duas-focus-nav-btn {
+    background: #ffffff;
+    border-color: #c8d9cf;
+    color: #073f35;
+}
+
+html[data-theme="light"] #categorized-duas .duas-focus-nav-btn.is-primary,
+body.light-theme #categorized-duas .duas-focus-nav-btn.is-primary,
+html.light-theme #categorized-duas .duas-focus-nav-btn.is-primary {
+    background: #073f35;
+    border-color: #073f35;
+    color: #ffffff;
+}
+
+html[data-theme="light"] #categorized-duas .cat-dua-card,
+body.light-theme #categorized-duas .cat-dua-card,
+html.light-theme #categorized-duas .cat-dua-card {
+    background: #ffffff !important;
+    border: 1px solid #d9e6df !important;
+    box-shadow: 0 6px 22px rgba(7, 63, 53, 0.06) !important;
+}
+
+html[data-theme="light"] #categorized-duas .cat-dua-card.is-finished,
+body.light-theme #categorized-duas .cat-dua-card.is-finished,
+html.light-theme #categorized-duas .cat-dua-card.is-finished {
+    background: #f4fbf7 !important;
+    border-color: #7ccca9 !important;
+}
+
+html[data-theme="light"] #categorized-duas .cat-dua-type-badge,
+body.light-theme #categorized-duas .cat-dua-type-badge,
+html.light-theme #categorized-duas .cat-dua-type-badge {
+    background: #fdf6e7;
+    border-color: #e4c686;
+    color: #8a5e14;
+}
+
+html[data-theme="light"] #categorized-duas .cat-dua-type-badge.is-quran,
+body.light-theme #categorized-duas .cat-dua-type-badge.is-quran,
+html.light-theme #categorized-duas .cat-dua-type-badge.is-quran {
+    background: #eaf8f1;
+    border-color: #9ad8bc;
+    color: #066048;
+}
+
+html[data-theme="light"] #categorized-duas .cat-dua-cat-pill,
+body.light-theme #categorized-duas .cat-dua-cat-pill,
+html.light-theme #categorized-duas .cat-dua-cat-pill {
+    background: #f1f6f3;
+    border-color: #d9e6df;
+    color: #385950;
+}
+
+html[data-theme="light"] #categorized-duas .btn-fav-dua,
+body.light-theme #categorized-duas .btn-fav-dua,
+html.light-theme #categorized-duas .btn-fav-dua {
+    background: #f6faf8;
+    border-color: #d9e6df;
+    color: #6b7f78;
+}
+
+html[data-theme="light"] #categorized-duas .btn-fav-dua.is-active,
+body.light-theme #categorized-duas .btn-fav-dua.is-active,
+html.light-theme #categorized-duas .btn-fav-dua.is-active {
+    background: #fdf2f8;
+    border-color: #f472b6;
+    color: #db2777;
+}
+
+html[data-theme="light"] #categorized-duas .cat-dua-body,
+body.light-theme #categorized-duas .cat-dua-body,
+html.light-theme #categorized-duas .cat-dua-body {
+    background: #f8fbf9;
+    color: #13332c !important;
+    border-inline-start-color: #c6963d;
+}
+
+html[data-theme="light"] #categorized-duas .cat-dua-card.is-quran .cat-dua-body,
+body.light-theme #categorized-duas .cat-dua-card.is-quran .cat-dua-body,
+html.light-theme #categorized-duas .cat-dua-card.is-quran .cat-dua-body {
+    border-inline-start-color: #0e8a64;
+}
+
+html[data-theme="light"] #categorized-duas .cat-dua-source,
+body.light-theme #categorized-duas .cat-dua-source,
+html.light-theme #categorized-duas .cat-dua-source {
+    color: #4a665d;
+}
+
+html[data-theme="light"] #categorized-duas .cat-dua-footer,
+body.light-theme #categorized-duas .cat-dua-footer,
+html.light-theme #categorized-duas .cat-dua-footer {
+    border-top-color: #e4eee8;
+}
+
+html[data-theme="light"] #categorized-duas .btn-repeat-dua,
+body.light-theme #categorized-duas .btn-repeat-dua,
+html.light-theme #categorized-duas .btn-repeat-dua {
+    background: #fdf6e7;
+    border-color: #e0be76;
+    color: #7d5310;
+}
+
+html[data-theme="light"] #categorized-duas .btn-repeat-dua:hover,
+body.light-theme #categorized-duas .btn-repeat-dua:hover,
+html.light-theme #categorized-duas .btn-repeat-dua:hover {
+    background: #faeccd;
+    border-color: #c6963d;
+}
+
+html[data-theme="light"] #categorized-duas .btn-dua-action,
+body.light-theme #categorized-duas .btn-dua-action,
+html.light-theme #categorized-duas .btn-dua-action {
+    background: #f5faf7;
+    border-color: #d6e4dc;
+    color: #2b4d45;
+}
+
+html[data-theme="light"] #categorized-duas .btn-dua-action:hover,
+body.light-theme #categorized-duas .btn-dua-action:hover,
+html.light-theme #categorized-duas .btn-dua-action:hover {
+    background: #fdf6e7;
+    border-color: #c6963d;
+    color: #8a5e14;
+}
+
+html[data-theme="light"] #categorized-duas .duas-empty-state,
+body.light-theme #categorized-duas .duas-empty-state,
+html.light-theme #categorized-duas .duas-empty-state {
+    background: #f7fbf9;
+    border-color: #cfe0d6;
+}
+
+/* ==========================================================================
+   ترقية العرض الموحّد للأقسام الستة (Light & Dark Mode)
+   1. #azkar | 2. #smart-dhikr-panel | 3. #mood-compass-section
+   4. #wall-of-duas | 5. #daily-wird | 6. #seasons
+   ========================================================================== */
+
+/* --- 1. أذكار الصباح والمساء (#azkar) --- */
+#azkar .azkar-summary-card {
+    padding: 0.95rem 1.05rem;
+    margin: 0 auto 1.25rem;
+    border-radius: 16px;
+    background: rgba(7, 56, 45, 0.48);
+    border: 1px solid rgba(212, 175, 55, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+#azkar .azkar-summary-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+#azkar .azkar-time-hint {
+    margin: 0 !important;
+    padding: 0.35rem 0.78rem;
+    font-size: 0.84rem;
+}
+
+#azkar .azkar-toolbar-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+#azkar .azkar-view-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+    padding: 0.2rem;
+    border-radius: var(--radius-full);
+    background: rgba(3, 24, 18, 0.72);
+    border: 1px solid rgba(212, 175, 55, 0.22);
+}
+
+#azkar .azkar-view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.36rem;
+    padding: 0.35rem 0.78rem;
+    border: none;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#azkar .azkar-view-btn.active {
+    background: linear-gradient(135deg, var(--gold-500), #e5c36a);
+    color: #0b1523;
+    font-weight: 700;
+}
+
+#azkar .btn-azkar-reset {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    background: rgba(3, 24, 18, 0.68);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#azkar .btn-azkar-reset:hover {
+    border-color: var(--gold-400);
+    color: var(--gold-300);
+}
+
+#azkar .azkar-progress-summary {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+#azkar .azkar-progress-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.86rem;
+    margin-bottom: 0.4rem;
+}
+
+#azkar .azkar-progress-pct {
+    font-weight: 800;
+    color: var(--gold-300);
+}
+
+#azkar .azkar-focus-bar {
+    max-width: 700px;
+    margin: 0 auto 1rem;
+    padding: 0.72rem 0.95rem;
+    border-radius: 16px;
+    background: rgba(7, 56, 45, 0.52);
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+}
+
+#azkar .azkar-focus-bar[hidden] { display: none; }
+
+#azkar .azkar-focus-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    flex: 1 1 170px;
+}
+
+#azkar .azkar-focus-counter {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--gold-300);
+    direction: ltr;
+    white-space: nowrap;
+}
+
+#azkar .azkar-focus-progress {
+    flex: 1;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+#azkar .azkar-focus-progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: var(--radius-full);
+    background: linear-gradient(90deg, var(--gold-500), #f0d78c);
+    transition: width 0.28s ease;
+}
+
+#azkar .azkar-focus-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+#azkar .azkar-focus-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.42rem 0.88rem;
+    border-radius: var(--radius-full);
+    border: 1px solid rgba(212, 175, 55, 0.32);
+    background: rgba(3, 24, 18, 0.75);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.83rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#azkar .azkar-focus-nav-btn.is-primary {
+    background: linear-gradient(135deg, var(--gold-500), #e5c36a);
+    border-color: transparent;
+    color: #0b1523;
+}
+
+#azkar .azkar-focus-nav-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+}
+
+#azkar .azkar-cards-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 1.15rem;
+}
+
+#azkar .azkar-cards-container.is-focus-mode {
+    grid-template-columns: minmax(0, 700px) !important;
+    justify-content: center;
+}
+
+#azkar .azkar-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.35rem 1.25rem 1.15rem;
+    border-radius: 18px;
+    background: linear-gradient(160deg, rgba(8, 49, 40, 0.88) 0%, rgba(4, 27, 21, 0.95) 100%);
+    border: 1px solid rgba(212, 175, 55, 0.22);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+
+#azkar .azkar-card.is-finished {
+    border-color: rgba(16, 185, 129, 0.52);
+    background: linear-gradient(160deg, rgba(10, 62, 48, 0.92) 0%, rgba(4, 30, 23, 0.96) 100%);
+}
+
+#azkar .azkar-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+#azkar .azkar-index-pill {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    padding: 0.22rem 0.65rem;
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#azkar .azkar-repeat-pill {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--gold-300);
+    padding: 0.22rem 0.68rem;
+    border-radius: var(--radius-full);
+    background: rgba(212, 175, 55, 0.14);
+    border: 1px solid rgba(212, 175, 55, 0.34);
+}
+
+#azkar .azkar-text {
+    font-family: var(--font-quran, serif);
+    font-size: 1.28rem;
+    line-height: 2.08;
+    color: #ffffff;
+    padding: 0.85rem 0.95rem;
+    border-radius: 14px;
+    background: rgba(2, 18, 14, 0.42);
+    border-inline-start: 3px solid rgba(212, 175, 55, 0.55);
+    margin: 0;
+}
+
+#azkar .azkar-card.is-focus-card .azkar-text {
+    font-size: 1.46rem;
+    line-height: 2.2;
+    padding: 1.15rem 1.1rem;
+    text-align: center;
+}
+
+#azkar .azkar-footer {
+    margin-top: auto;
+    padding-top: 0.8rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+}
+
+#azkar .azkar-tap-btn {
+    position: relative;
+    overflow: hidden;
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 0.52rem 0.95rem;
+    border-radius: 12px;
+    border: 1px solid rgba(212, 175, 55, 0.42);
+    background: rgba(212, 175, 55, 0.13);
+    color: var(--gold-200, #f5e2a8);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#azkar .azkar-tap-progress {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--azkar-progress, 0%);
+    background: rgba(16, 185, 129, 0.28);
+    transition: width 0.22s ease;
+    pointer-events: none;
+}
+
+#azkar .azkar-tap-content {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    width: 100%;
+}
+
+#azkar .azkar-tap-btn.all-done,
+#azkar .azkar-card.is-finished .azkar-tap-btn {
+    background: linear-gradient(135deg, #059669, #10b981) !important;
+    border-color: #34d399 !important;
+    color: #ffffff !important;
+}
+
+#azkar .azkar-icon-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+}
+
+#azkar .btn-azkar-action {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+#azkar .btn-azkar-action:hover {
+    border-color: var(--gold-400);
+    color: var(--gold-300);
+    background: rgba(212, 175, 55, 0.12);
+}
+
+/* --- 2. السبحة (#smart-dhikr-panel) --- */
+#smart-dhikr-panel .dhikr-panel-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    padding-bottom: 0.85rem;
+}
+
+#smart-dhikr-panel .tasbih-live-stats {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+#smart-dhikr-panel .tasbih-stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.26rem 0.72rem;
+    border-radius: var(--radius-full);
+    background: rgba(212, 175, 55, 0.12);
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+#smart-dhikr-panel .tasbih-stat-chip strong {
+    color: var(--gold-300);
+    font-weight: 800;
+}
+
+#smart-dhikr-panel .tasbih-ring-stage {
+    position: relative;
+    width: 224px;
+    height: 224px;
+    margin: 0.35rem auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#smart-dhikr-panel .tasbih-progress-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    pointer-events: none;
+}
+
+#smart-dhikr-panel .tasbih-ring-track {
+    fill: none;
+    stroke: rgba(212, 175, 55, 0.16);
+    stroke-width: 7;
+}
+
+#smart-dhikr-panel .tasbih-ring-fill {
+    fill: none;
+    stroke: var(--gold-400, #d4af37);
+    stroke-width: 7;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.22s ease, stroke 0.25s ease;
+    filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.45));
+}
+
+#smart-dhikr-panel .tasbih-ring-stage.is-round-complete .tasbih-ring-fill {
+    stroke: #34d399;
+    filter: drop-shadow(0 0 14px rgba(52, 211, 153, 0.75));
+}
+
+#smart-dhikr-panel .tasbih-ring-stage .btn-quick-bead {
+    width: 184px;
+    height: 184px;
+    margin: 0;
+}
+
+#smart-dhikr-panel .btn-compact-reset {
+    margin-inline-start: auto;
+    border-style: dashed !important;
+    opacity: 0.85;
+}
+
+#smart-dhikr-panel .btn-compact-reset:hover {
+    opacity: 1;
+}
+
+/* --- 3. بوصلة القلوب (#mood-compass-section) --- */
+#mood-compass-section .mood-kicker {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--gold-300);
+    margin-bottom: 0.2rem;
+}
+
+#mood-compass-section .mood-pills-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.7rem;
+}
+
+@media (max-width: 768px) {
+    #mood-compass-section .mood-pills-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
+    }
+}
+
+#mood-compass-section .mood-pill-btn {
+    border-inline-start: 3px solid var(--mood-accent, rgba(212, 175, 55, 0.45));
+    transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+#mood-compass-section .mood-pill-btn.is-active {
+    border-color: var(--mood-accent, var(--gold-400)) !important;
+    background: rgba(212, 175, 55, 0.18) !important;
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.25);
+    transform: translateY(-2px);
+}
+
+#mood-compass-section .mood-inline-result {
+    margin-top: 1.25rem;
+    padding: 1.15rem;
+    border-radius: 16px;
+    background: rgba(3, 24, 18, 0.72);
+    border: 1px solid rgba(212, 175, 55, 0.34);
+    border-top: 3px solid var(--mood-accent, var(--gold-400));
+    animation: fadeInUp 0.25s ease;
+}
+
+#mood-compass-section .mood-inline-result[hidden] { display: none; }
+
+#mood-compass-section .mood-inline-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.85rem;
+    margin-bottom: 0.95rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#mood-compass-section .mood-inline-title {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+#mood-compass-section .mood-inline-emoji {
+    font-size: 1.65rem;
+    line-height: 1;
+}
+
+#mood-compass-section .mood-inline-label {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--gold-300);
+}
+
+#mood-compass-section .mood-inline-title h4 {
+    margin: 0.1rem 0 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+#mood-compass-section .btn-mood-close-inline {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+#mood-compass-section .btn-mood-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.24rem 0.65rem;
+    border-radius: var(--radius-full);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    background: rgba(212, 175, 55, 0.12);
+    color: var(--gold-300);
+    font-family: var(--font-body);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* --- 4. ادعُ لغيرك (#wall-of-duas) --- */
+#wall-of-duas .wall-header-wrapper {
+    padding: 1.15rem 1.2rem;
+    margin-bottom: 0.9rem;
+    gap: 0.85rem;
+}
+
+#wall-of-duas .wall-stats-strip {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.6rem !important;
+    margin-bottom: 0.95rem !important;
+}
+
+#wall-of-duas .wall-stat-item {
+    padding: 0.72rem 0.6rem !important;
+    gap: 0.5rem !important;
+}
+
+@media (max-width: 640px) {
+    #wall-of-duas .wall-stat-item {
+        flex-direction: column;
+        text-align: center;
+        padding: 0.65rem 0.4rem !important;
+    }
+    #wall-of-duas .wall-stat-item .stat-number {
+        font-size: 1.05rem !important;
+    }
+    #wall-of-duas .wall-stat-item .stat-label {
+        font-size: 0.7rem !important;
+        line-height: 1.3;
+    }
+}
+
+/* --- 5. الورد اليومي (#daily-wird) --- */
+#daily-wird .daily-wird-card {
+    padding: 1.5rem 1.4rem;
+    border-radius: 20px;
+}
+
+#daily-wird .wird-header-bar {
+    padding: 1.15rem 1.2rem;
+    margin-bottom: 1.35rem;
+    gap: 0.85rem;
+    border-radius: 16px;
+}
+
+#daily-wird .wird-hero-summary {
+    display: flex;
+    align-items: center;
+    gap: 0.95rem;
+    margin-bottom: 0;
+}
+
+#daily-wird .wird-ring-wrap {
+    position: relative;
+    width: 68px;
+    height: 68px;
+    flex: 0 0 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#daily-wird .wird-ring-svg {
+    width: 68px;
+    height: 68px;
+    transform: rotate(-90deg);
+}
+
+#daily-wird .wird-ring-track {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.12);
+    stroke-width: 5.5;
+}
+
+#daily-wird .wird-ring-fill {
+    fill: none;
+    stroke: var(--gold-400, #d4af37);
+    stroke-width: 5.5;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.3s ease, stroke 0.25s ease;
+}
+
+#daily-wird .wird-ring-fill.all-done {
+    stroke: #34d399;
+}
+
+#daily-wird .wird-ring-pct {
+    position: absolute;
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--gold-300);
+    direction: ltr;
+}
+
+#daily-wird .wird-hero-details {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+#daily-wird .wird-streak-info {
+    gap: 0.55rem;
+}
+
+#daily-wird .wird-streak-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 0.9rem;
+    border-radius: 9px;
+}
+
+#daily-wird .wird-streak-text {
+    font-size: 0.88rem;
+    line-height: 1.45;
+}
+
+#daily-wird .wird-progress-info {
+    justify-content: flex-start;
+    gap: 0.5rem;
+}
+
+#daily-wird .wird-progress-title {
+    font-size: 0.88rem;
+}
+
+#daily-wird .wird-progress-badge {
+    padding: 0.22rem 0.72rem;
+    font-size: 0.8rem;
+}
+
+#daily-wird .wird-weekly-tracker {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.3rem;
+    margin-top: 0.15rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    width: 100%;
+}
+
+#daily-wird .weekly-day-pill {
+    gap: 0.3rem;
+}
+
+#daily-wird .weekly-day-label {
+    font-size: 0.72rem;
+    white-space: nowrap;
+}
+
+#daily-wird .weekly-day-dot {
+    width: 26px;
+    height: 26px;
+    font-size: 0.7rem;
+}
+
+#daily-wird .wird-tasks-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+    margin-bottom: 1.35rem;
+}
+
+#daily-wird .wird-task-item {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.65rem !important;
+    padding: 0.85rem 0.95rem !important;
+    border-radius: 15px;
+    cursor: default;
+}
+
+#daily-wird .wird-checkbox-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin: 0;
+    cursor: pointer;
+}
+
+#daily-wird .wird-custom-check {
+    margin-top: 0.12rem;
+    border-radius: 8px;
+}
+
+#daily-wird .wird-task-main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+    min-width: 0;
+    text-align: start;
+}
+
+#daily-wird .wird-task-text {
+    font-size: 0.94rem;
+    line-height: 1.45;
+}
+
+#daily-wird .wird-task-reward {
+    padding-inline-start: 0 !important;
+    font-size: 0.79rem;
+    line-height: 1.4;
+}
+
+#daily-wird .wird-shortcut-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.38rem 0.72rem;
+    border-radius: var(--radius-full);
+    border: 1px solid rgba(212, 175, 55, 0.34);
+    background: rgba(212, 175, 55, 0.12);
+    color: var(--gold-300);
+    font-family: var(--font-body);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+#daily-wird .wird-shortcut-btn:hover {
+    background: var(--gold-500);
+    color: #0b1523;
+    border-color: var(--gold-400);
+}
+
+#daily-wird .wird-actions-bar {
+    padding-top: 1rem;
+    gap: 0.75rem;
+}
+
+@media (max-width: 768px) {
+    #daily-wird .daily-wird-card {
+        padding: 1.05rem 0.9rem;
+        margin-bottom:18px;
+    }
+    #daily-wird .wird-header-bar {
+        padding: 0.95rem 0.85rem;
+        margin-bottom: 1rem;
+    }
+    #daily-wird .wird-tasks-grid {
+        grid-template-columns: 1fr !important;
+        gap: 0.65rem !important;
+    }
+    #daily-wird .wird-task-item {
+        padding: 0.82rem 0.85rem !important;
+    }
+    #daily-wird .wird-ring-wrap,
+    #daily-wird .wird-ring-svg {
+        width: 58px;
+        height: 58px;
+        flex-basis: 58px;
+    }
+    #daily-wird .wird-actions-bar {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+    #daily-wird #btn-reset-wird {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+html[data-theme="light"] #daily-wird .wird-weekly-tracker,
+body.light-theme #daily-wird .wird-weekly-tracker,
+html.light-theme #daily-wird .wird-weekly-tracker {
+    border-top-color: #e1ebe5;
+}
+
+/* --- 6. التقويم الهجري ومواسم الطاعات (#seasons) --- */
+#seasons .season-card {
+    background: linear-gradient(155deg, rgba(8, 49, 40, 0.9) 0%, rgba(4, 26, 20, 0.96) 100%);
+    border: 1px solid rgba(212, 175, 55, 0.24);
+    border-radius: 18px;
+}
+
+#seasons .season-card.is-next-season {
+    grid-column: 1 / -1;
+    background: linear-gradient(145deg, rgba(11, 66, 53, 0.95) 0%, rgba(5, 34, 26, 0.98) 100%);
+    border: 1.5px solid rgba(212, 175, 55, 0.58);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28), 0 0 22px rgba(212, 175, 55, 0.12);
+}
+
+#seasons .season-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-bottom: 0.5rem;
+}
+
+#seasons .season-next-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.28rem 0.78rem;
+    border-radius: var(--radius-full);
+    background: linear-gradient(135deg, var(--gold-500), #e7c76e);
+    color: #0b1523;
+    font-size: 0.78rem;
+    font-weight: 800;
+}
+
+#seasons .season-today-banner {
+    width: 100%;
+    color: #6ee7b7;
+    font-weight: 700;
+    font-size: 1rem;
+    text-align: center;
+    padding: 0.35rem;
+}
+
+/* ==========================================================================
+   الوضع النهاري الكامل (Light Theme) للأقسام الستة المحدّثة
+   ========================================================================== */
+html[data-theme="light"] #azkar .azkar-summary-card,
+body.light-theme #azkar .azkar-summary-card,
+html.light-theme #azkar .azkar-summary-card,
+html[data-theme="light"] #azkar .azkar-focus-bar,
+body.light-theme #azkar .azkar-focus-bar,
+html.light-theme #azkar .azkar-focus-bar {
+    background: #f5faf7 !important;
+    border-color: #d6e4dc !important;
+}
+
+html[data-theme="light"] #azkar .azkar-view-switch,
+body.light-theme #azkar .azkar-view-switch,
+html.light-theme #azkar .azkar-view-switch {
+    background: #e6f0eb;
+    border-color: #cfe0d6;
+}
+
+html[data-theme="light"] #azkar .azkar-view-btn,
+body.light-theme #azkar .azkar-view-btn,
+html.light-theme #azkar .azkar-view-btn {
+    color: #294d44;
+}
+
+html[data-theme="light"] #azkar .azkar-view-btn.active,
+body.light-theme #azkar .azkar-view-btn.active,
+html.light-theme #azkar .azkar-view-btn.active {
+    background: #073f35;
+    color: #ffffff;
+}
+
+html[data-theme="light"] #azkar .btn-azkar-reset,
+body.light-theme #azkar .btn-azkar-reset,
+html.light-theme #azkar .btn-azkar-reset,
+html[data-theme="light"] #azkar .azkar-focus-nav-btn,
+body.light-theme #azkar .azkar-focus-nav-btn,
+html.light-theme #azkar .azkar-focus-nav-btn {
+    background: #ffffff;
+    border-color: #c8d9cf;
+    color: #073f35;
+}
+
+html[data-theme="light"] #azkar .azkar-focus-nav-btn.is-primary,
+body.light-theme #azkar .azkar-focus-nav-btn.is-primary,
+html.light-theme #azkar .azkar-focus-nav-btn.is-primary {
+    background: #073f35;
+    border-color: #073f35;
+    color: #ffffff;
+}
+
+html[data-theme="light"] #azkar .azkar-progress-pct,
+body.light-theme #azkar .azkar-progress-pct,
+html.light-theme #azkar .azkar-progress-pct,
+html[data-theme="light"] #azkar .azkar-focus-counter,
+body.light-theme #azkar .azkar-focus-counter,
+html.light-theme #azkar .azkar-focus-counter {
+    color: #073f35;
+}
+
+html[data-theme="light"] #azkar .azkar-focus-progress,
+body.light-theme #azkar .azkar-focus-progress,
+html.light-theme #azkar .azkar-focus-progress {
+    background: #d7e5dd;
+}
+
+html[data-theme="light"] #azkar .azkar-card,
+body.light-theme #azkar .azkar-card,
+html.light-theme #azkar .azkar-card {
+    background: #ffffff !important;
+    border: 1px solid #d9e6df !important;
+    box-shadow: 0 6px 20px rgba(7, 63, 53, 0.06) !important;
+}
+
+html[data-theme="light"] #azkar .azkar-card.is-finished,
+body.light-theme #azkar .azkar-card.is-finished,
+html.light-theme #azkar .azkar-card.is-finished {
+    background: #f4fbf7 !important;
+    border-color: #7ccca9 !important;
+}
+
+html[data-theme="light"] #azkar .azkar-index-pill,
+body.light-theme #azkar .azkar-index-pill,
+html.light-theme #azkar .azkar-index-pill {
+    background: #f1f6f3;
+    border-color: #d9e6df;
+    color: #385950;
+}
+
+html[data-theme="light"] #azkar .azkar-repeat-pill,
+body.light-theme #azkar .azkar-repeat-pill,
+html.light-theme #azkar .azkar-repeat-pill {
+    background: #fdf6e7;
+    border-color: #e4c686;
+    color: #8a5e14;
+}
+
+html[data-theme="light"] #azkar .azkar-text,
+body.light-theme #azkar .azkar-text,
+html.light-theme #azkar .azkar-text {
+    background: #f8fbf9 !important;
+    color: #13332c !important;
+    border-inline-start-color: #c6963d !important;
+}
+
+html[data-theme="light"] #azkar .azkar-footer,
+body.light-theme #azkar .azkar-footer,
+html.light-theme #azkar .azkar-footer {
+    border-top-color: #e4eee8;
+}
+
+html[data-theme="light"] #azkar .azkar-tap-btn,
+body.light-theme #azkar .azkar-tap-btn,
+html.light-theme #azkar .azkar-tap-btn {
+    background: #fdf6e7 !important;
+    border-color: #e0be76 !important;
+    color: #7d5310 !important;
+}
+
+html[data-theme="light"] #azkar .btn-azkar-action,
+body.light-theme #azkar .btn-azkar-action,
+html.light-theme #azkar .btn-azkar-action {
+    background: #f5faf7;
+    border-color: #d6e4dc;
+    color: #2b4d45;
+}
+
+/* Light Theme: السبحة */
+html[data-theme="light"] #smart-dhikr-panel .tasbih-stat-chip,
+body.light-theme #smart-dhikr-panel .tasbih-stat-chip,
+html.light-theme #smart-dhikr-panel .tasbih-stat-chip {
+    background: #f5faf7;
+    border-color: #d6e4dc;
+    color: #385950;
+}
+
+html[data-theme="light"] #smart-dhikr-panel .tasbih-stat-chip strong,
+body.light-theme #smart-dhikr-panel .tasbih-stat-chip strong,
+html.light-theme #smart-dhikr-panel .tasbih-stat-chip strong {
+    color: #8a5e14;
+}
+
+html[data-theme="light"] #smart-dhikr-panel .tasbih-ring-track,
+body.light-theme #smart-dhikr-panel .tasbih-ring-track,
+html.light-theme #smart-dhikr-panel .tasbih-ring-track {
+    stroke: #dce9e2;
+}
+
+html[data-theme="light"] #smart-dhikr-panel .tasbih-ring-fill,
+body.light-theme #smart-dhikr-panel .tasbih-ring-fill,
+html.light-theme #smart-dhikr-panel .tasbih-ring-fill {
+    stroke: #0e7a5b;
+    filter: drop-shadow(0 0 6px rgba(14, 122, 91, 0.25));
+}
+
+/* Light Theme: بوصلة القلوب */
+html[data-theme="light"] #mood-compass-section .mood-kicker,
+body.light-theme #mood-compass-section .mood-kicker,
+html.light-theme #mood-compass-section .mood-kicker {
+    color: #8a5e14;
+}
+
+html[data-theme="light"] #mood-compass-section .mood-pill-btn.is-active,
+body.light-theme #mood-compass-section .mood-pill-btn.is-active,
+html.light-theme #mood-compass-section .mood-pill-btn.is-active {
+    background: #eef8f3 !important;
+    border-color: #0e7a5b !important;
+    box-shadow: 0 0 0 2px rgba(14, 122, 91, 0.16);
+}
+
+html[data-theme="light"] #mood-compass-section .mood-inline-result,
+body.light-theme #mood-compass-section .mood-inline-result,
+html.light-theme #mood-compass-section .mood-inline-result {
+    background: #f8fbf9;
+    border-color: #d6e4dc;
+}
+
+html[data-theme="light"] #mood-compass-section .mood-inline-head,
+body.light-theme #mood-compass-section .mood-inline-head,
+html.light-theme #mood-compass-section .mood-inline-head {
+    border-bottom-color: #e2ede7;
+}
+
+html[data-theme="light"] #mood-compass-section .mood-inline-label,
+body.light-theme #mood-compass-section .mood-inline-label,
+html.light-theme #mood-compass-section .mood-inline-label {
+    color: #8a5e14;
+}
+
+html[data-theme="light"] #mood-compass-section .mood-inline-title h4,
+body.light-theme #mood-compass-section .mood-inline-title h4,
+html.light-theme #mood-compass-section .mood-inline-title h4 {
+    color: #13332c;
+}
+
+html[data-theme="light"] #mood-compass-section .btn-mood-close-inline,
+body.light-theme #mood-compass-section .btn-mood-close-inline,
+html.light-theme #mood-compass-section .btn-mood-close-inline {
+    background: #ffffff;
+    border-color: #d6e4dc;
+    color: #385950;
+}
+
+html[data-theme="light"] #mood-compass-section .btn-mood-copy,
+body.light-theme #mood-compass-section .btn-mood-copy,
+html.light-theme #mood-compass-section .btn-mood-copy {
+    background: #fdf6e7;
+    border-color: #e4c686;
+    color: #8a5e14;
+}
+
+html[data-theme="light"] #mood-compass-section .mood-section-box,
+body.light-theme #mood-compass-section .mood-section-box,
+html.light-theme #mood-compass-section .mood-section-box {
+    background: #ffffff;
+    border: 1px solid #dfe9e3;
+    color: #193b34;
+}
+
+html[data-theme="light"] #mood-compass-section .mood-ayah-quote,
+body.light-theme #mood-compass-section .mood-ayah-quote,
+html.light-theme #mood-compass-section .mood-ayah-quote,
+html[data-theme="light"] #mood-compass-section .mood-dua-text,
+body.light-theme #mood-compass-section .mood-dua-text,
+html.light-theme #mood-compass-section .mood-dua-text,
+html[data-theme="light"] #mood-compass-section .mood-dhikr-txt,
+body.light-theme #mood-compass-section .mood-dhikr-txt,
+html.light-theme #mood-compass-section .mood-dhikr-txt {
+    color: #13332c !important;
+}
+
+html[data-theme="light"] #mood-compass-section .mood-dua-note,
+body.light-theme #mood-compass-section .mood-dua-note,
+html.light-theme #mood-compass-section .mood-dua-note,
+html[data-theme="light"] #mood-compass-section .mood-dhikr-virtue,
+body.light-theme #mood-compass-section .mood-dhikr-virtue,
+html.light-theme #mood-compass-section .mood-dhikr-virtue,
+html[data-theme="light"] #mood-compass-section .mood-reflection-footer,
+body.light-theme #mood-compass-section .mood-reflection-footer,
+html.light-theme #mood-compass-section .mood-reflection-footer {
+    color: #3d5b52 !important;
+}
+
+/* Light Theme: الورد اليومي */
+html[data-theme="light"] #daily-wird .wird-ring-track,
+body.light-theme #daily-wird .wird-ring-track,
+html.light-theme #daily-wird .wird-ring-track {
+    stroke: #dce9e2;
+}
+
+html[data-theme="light"] #daily-wird .wird-ring-fill,
+body.light-theme #daily-wird .wird-ring-fill,
+html.light-theme #daily-wird .wird-ring-fill {
+    stroke: #0e7a5b;
+}
+
+html[data-theme="light"] #daily-wird .wird-ring-pct,
+body.light-theme #daily-wird .wird-ring-pct,
+html.light-theme #daily-wird .wird-ring-pct {
+    color: #073f35;
+}
+
+html[data-theme="light"] #daily-wird .wird-shortcut-btn,
+body.light-theme #daily-wird .wird-shortcut-btn,
+html.light-theme #daily-wird .wird-shortcut-btn {
+    background: #eef7f2;
+    border-color: #c2ddd0;
+    color: #073f35;
+}
+
+html[data-theme="light"] #daily-wird .wird-shortcut-btn:hover,
+body.light-theme #daily-wird .wird-shortcut-btn:hover,
+html.light-theme #daily-wird .wird-shortcut-btn:hover {
+    background: #073f35;
+    border-color: #073f35;
+    color: #ffffff;
+}
+
+/* Light Theme: مواسم الطاعات */
+html[data-theme="light"] #seasons .season-card.is-next-season,
+body.light-theme #seasons .season-card.is-next-season,
+html.light-theme #seasons .season-card.is-next-season {
+    background: linear-gradient(145deg, #f3fbf7 0%, #fdf8ec 100%) !important;
+    border: 1.5px solid #c99a3e !important;
+    box-shadow: 0 10px 26px rgba(7, 63, 53, 0.09) !important;
+}
+
+html[data-theme="light"] #seasons .season-next-badge,
+body.light-theme #seasons .season-next-badge,
+html.light-theme #seasons .season-next-badge {
+    background: #073f35;
+    color: #ffffff;
+}
+
+html[data-theme="light"] #seasons .season-today-banner,
+body.light-theme #seasons .season-today-banner,
+html.light-theme #seasons .season-today-banner {
+    color: #066048;
+}
+
+/* ==========================================================================
+   توحيد الهوية الزمردية الذهبية + إلغاء السحب الأفقي المتبقي + تحسين الرئيسية
+   (Dark & Light Mode)
+   ========================================================================== */
+
+/* 1. توحيد بطاقات الوضع الليلي (إزالة بقايا الكحلي القديم) */
+#asmaa-allah .asmaa-card,
+#islamic-guide .faq-item,
+#islamic-media .media-card,
+#islamic-stories .story-card {
+    background: linear-gradient(155deg, rgba(8, 49, 40, 0.9) 0%, rgba(4, 26, 20, 0.96) 100%);
+    border: 1px solid rgba(212, 175, 55, 0.22);
+    border-radius: 18px;
+}
+
+#asmaa-allah .asmaa-card:hover,
+#islamic-guide .faq-item:hover,
+#islamic-media .media-card:hover,
+#islamic-stories .story-card:hover {
+    border-color: rgba(212, 175, 55, 0.5);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+}
+
+.modal-card,
+.modal-box {
+    background: linear-gradient(160deg, #083329 0%, #041c16 100%);
+    border-color: rgba(212, 175, 55, 0.28);
+}
+
+html[data-theme="light"] .modal-card,
+body.light-theme .modal-card,
+html.light-theme .modal-card,
+html[data-theme="light"] .modal-box,
+body.light-theme .modal-box,
+html.light-theme .modal-box {
+    background: #ffffff !important;
+    border-color: #d6e4dc !important;
+}
+
+html[data-theme="light"] #asmaa-allah .asmaa-card,
+body.light-theme #asmaa-allah .asmaa-card,
+html.light-theme #asmaa-allah .asmaa-card,
+html[data-theme="light"] #islamic-guide .faq-item,
+body.light-theme #islamic-guide .faq-item,
+html.light-theme #islamic-guide .faq-item,
+html[data-theme="light"] #islamic-media .media-card,
+body.light-theme #islamic-media .media-card,
+html.light-theme #islamic-media .media-card,
+html[data-theme="light"] #islamic-stories .story-card,
+body.light-theme #islamic-stories .story-card,
+html.light-theme #islamic-stories .story-card {
+    background: #ffffff !important;
+    border: 1px solid #d9e6df !important;
+    box-shadow: 0 6px 20px rgba(7, 63, 53, 0.06) !important;
+}
+
+/* 2. تحويل القصص والمقتطفات وجدول الختمة لقوائم/شبكات عمودية مريحة على الموبايل */
+@media (max-width: 768px) {
+    .khatma-mobile-nav-bar,
+    .media-mobile-nav-bar,
+    .stories-mobile-nav-bar {
+        display: none !important;
+    }
+
+    #quran-khatma .khatma-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.7rem !important;
+        overflow: visible !important;
+        padding: 0.25rem 0 0.75rem !important;
+    }
+
+    #quran-khatma .khatma-grid .juz-card,
+    #quran-khatma .khatma-grid .khatma-juz-card {
+        min-width: 0 !important;
+        max-width: none !important;
+        flex: unset !important;
+        width: 100% !important;
+    }
+
+    #islamic-media .media-grid {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 1rem !important;
+        overflow: visible !important;
+        padding: 0.25rem 0 0.75rem !important;
+    }
+
+    #islamic-media .media-card {
+        min-width: 0 !important;
+        max-width: none !important;
+        flex: unset !important;
+        width: 100% !important;
+    }
+
+    #islamic-stories .stories-grid {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 1rem !important;
+        overflow: visible !important;
+        padding: 0.25rem 0 0.75rem !important;
+    }
+
+    #islamic-stories .story-card {
+        min-width: 0 !important;
+        max-width: none !important;
+        flex: unset !important;
+        width: 100% !important;
+        padding: 1.25rem 1.1rem !important;
+    }
+}
+
+/* 3. تحسين هرمية الصفحة الرئيسية (index.html) لإبراز الصلاة القادمة وتوحيد الكروت */
+#home .home-hero-compact {
+    margin-bottom: 0.85rem;
+}
+
+#home .home-hero-greeting-card {
+    padding: 1rem 1.15rem 0.9rem;
+    border-radius: 20px;
+}
+
+#home .home-hero-greeting-card .greeting-card-main {
+    gap: 0.75rem;
+}
+
+#home .home-hero-greeting-card .brand-name {
+    font-size: clamp(1.35rem, 3.8vw, 1.8rem);
+    margin-bottom: 0.15rem;
+}
+
+#home .home-hero-greeting-card .brand-tagline {
+    font-size: 0.86rem;
+    margin: 0;
+}
+
+#home .home-hero-greeting-card .home-hero-visual {
+    width: 56px;
+    height: 56px;
+    flex: 0 0 56px;
+}
+
+#home .home-hero-greeting-card .hero-crescent-svg {
+    width: 52px;
+    height: 52px;
+}
+
+#home .home-hero-greeting-card .greeting-card-date {
+    margin-top: 0.65rem;
+    padding-top: 0.6rem;
+}
+
+#home .home-daily-verse-card {
+    padding: 1.15rem 1.15rem 1rem;
+    border-radius: 20px;
+}
+
+#home .home-prayer-hero-card,
+#home .home-quick-card,
+#home .daily-featured-media-card,
+#home .daily-quiz-card {
+    border-radius: 20px;
+}
+
+@media (max-width: 640px) {
+    #home .home-hero-greeting-card {
+        padding: 0.85rem 1rem 0.78rem;
+    }
+    #home .home-hero-greeting-card .home-hero-visual {
+        width: 48px;
+        height: 48px;
+        flex: 0 0 48px;
+    }
+    #home .home-hero-greeting-card .hero-crescent-svg {
+        width: 44px;
+        height: 44px;
+    }
+    #home .home-daily-verse-card {
+        padding: 1rem 0.95rem 0.9rem;
+    }
+}
+
+/* 4. شارات الإنجاز الحية على كروت دليل الخدمات */
+.service-live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.42rem;
+    padding: 0.2rem 0.62rem;
+    border-radius: var(--radius-full);
+    background: rgba(212, 175, 55, 0.14);
+    border: 1px solid rgba(212, 175, 55, 0.34);
+    color: var(--gold-300, #f0d78c);
+    font-size: 0.74rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.service-live-badge[hidden] {
+    display: none;
+}
+
+.service-live-badge.is-complete {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(52, 211, 153, 0.45);
+    color: #6ee7b7;
+}
+
+html[data-theme="light"] .service-live-badge,
+body.light-theme .service-live-badge,
+html.light-theme .service-live-badge {
+    background: #fdf6e7;
+    border-color: #e4c686;
+    color: #8a5e14;
+}
+
+html[data-theme="light"] .service-live-badge.is-complete,
+body.light-theme .service-live-badge.is-complete,
+html.light-theme .service-live-badge.is-complete {
+    background: #eaf8f1;
+    border-color: #9ad8bc;
+    color: #066048;
+}
+
+/* ==========================================================================
+   Share Card Studio Modal Polish (Dark & Light Modes)
+   ========================================================================== */
+#zad-share-card-modal .share-card-modal-box {
+    max-width: 820px !important;
+    border-radius: 24px !important;
+    overflow-x: hidden;
+    background: linear-gradient(165deg, #0d261e 0%, #081a14 100%) !important;
+    border: 1px solid rgba(212, 175, 55, 0.28) !important;
+    box-shadow: 0 28px 65px rgba(0, 0, 0, 0.58) !important;
+}
+
+#zad-share-card-modal .modal-head {
+    padding: 1rem 1.25rem;
+}
+
+#zad-share-card-modal .share-modal-layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 1.4rem;
+    align-items: center;
+    padding: 1.15rem 1.25rem 1.35rem;
+}
+
+#zad-share-card-modal .share-card-preview-area {
+    background:
+        radial-gradient(circle at 50% 35%, rgba(212, 175, 55, 0.14), transparent 68%),
+        rgba(3, 14, 10, 0.62);
+    border: 1px solid rgba(212, 175, 55, 0.18);
+    border-radius: 20px;
+    padding: 1.1rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+#zad-share-card-modal .canvas-aspect-wrapper {
+    max-width: 264px;
+    border-radius: 16px;
+    border: 1px solid rgba(212, 175, 55, 0.26);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52);
+    transition: aspect-ratio 0.24s ease, max-width 0.24s ease;
+}
+
+#zad-share-card-modal .share-card-controls {
+    gap: 1rem;
+}
+
+#zad-share-card-modal .share-format-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 5px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+#zad-share-card-modal .share-format-options .theme-pill-btn {
+    border-radius: 12px;
+    border-color: transparent;
+    background: transparent;
+    min-height: 42px;
+    padding: 8px 10px;
+    font-size: 0.84rem;
+    justify-content: center;
+}
+
+#zad-share-card-modal .share-format-options .theme-pill-btn.active {
+    background: linear-gradient(135deg, #e2be53, #c49726);
+    color: #0b1f17;
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(212, 175, 55, 0.32);
+}
+
+#zad-share-card-modal .control-label {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: #c5dad0;
+    margin-bottom: -0.35rem;
+}
+
+#zad-share-card-modal .style-selection-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+}
+
+#zad-share-card-modal .style-pill-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 60px;
+    padding: 8px 6px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    color: #e6f2ec;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#zad-share-card-modal .style-pill-btn i {
+    font-size: 0.98rem;
+    color: #d4af37;
+}
+
+#zad-share-card-modal .style-pill-btn:hover {
+    background: rgba(212, 175, 55, 0.14);
+    border-color: rgba(212, 175, 55, 0.55);
+    transform: translateY(-1px);
+}
+
+#zad-share-card-modal .style-pill-btn.active {
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.28), rgba(212, 175, 55, 0.14));
+    border-color: #e2be53;
+    color: #fff6d6;
+    font-weight: 800;
+    box-shadow: 0 0 0 1px rgba(226, 190, 83, 0.28), 0 6px 16px rgba(0, 0, 0, 0.24);
+}
+
+#zad-share-card-modal .style-pill-btn.active i {
+    color: #f9df89;
+}
+
+#zad-share-card-modal .theme-selection-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+}
+
+#zad-share-card-modal .theme-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.55rem;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    color: #eef6f2;
+    font-size: 0.84rem;
+    font-weight: 700;
+    transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#zad-share-card-modal .theme-pill-btn:hover {
+    background: rgba(212, 175, 55, 0.13);
+    border-color: rgba(212, 175, 55, 0.55);
+    transform: translateY(-1px);
+}
+
+#zad-share-card-modal .theme-pill-btn.active {
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.26), rgba(212, 175, 55, 0.14));
+    border-color: #e2be53;
+    color: #fff6d6;
+    font-weight: 800;
+    box-shadow: 0 0 0 1px rgba(226, 190, 83, 0.25), 0 6px 16px rgba(0, 0, 0, 0.24);
+}
+
+#zad-share-card-modal .theme-swatch-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    flex: 0 0 22px;
+    border: 2px solid #d4af37;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32), inset 0 1px 2px rgba(255, 255, 255, 0.25);
+}
+
+#zad-share-card-modal .share-primary-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin-top: 0.15rem;
+}
+
+#zad-share-card-modal .btn-share-story {
+    grid-column: 1 / -1;
+    min-height: 48px;
+    padding: 12px 18px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 52%, #047857 100%);
+    border: 1px solid rgba(110, 231, 183, 0.35);
+    color: #ffffff;
+    font-size: 0.98rem;
+    font-weight: 800;
+    box-shadow: 0 10px 24px rgba(5, 150, 105, 0.34);
+    transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+#zad-share-card-modal .btn-share-story:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 26px rgba(5, 150, 105, 0.42);
+}
+
+#zad-share-card-modal .share-primary-actions:has(.btn-copy-story-text[hidden]) .btn-download-story {
+    grid-column: 1 / -1;
+}
+
+#zad-share-card-modal .btn-download-story,
+#zad-share-card-modal .btn-copy-story-text {
+    min-height: 44px;
+    border-radius: 13px;
+    font-size: 0.88rem;
+    font-weight: 800;
+}
+
+#zad-share-card-modal .btn-download-story {
+    background: rgba(212, 175, 55, 0.16);
+    border: 1px solid rgba(212, 175, 55, 0.46);
+    color: #f6d97e;
+}
+
+#zad-share-card-modal .btn-download-story:hover {
+    background: linear-gradient(135deg, #e2be53, #c49726);
+    border-color: #e2be53;
+    color: #0b1f17;
+}
+
+#zad-share-card-modal .btn-copy-story-text {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #d6e4dd;
+}
+
+#zad-share-card-modal .btn-copy-story-text:hover {
+    background: rgba(212, 175, 55, 0.12);
+    border-color: rgba(212, 175, 55, 0.5);
+    color: #f6d97e;
+}
+
+#zad-share-card-modal .share-hint-txt {
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: #9bb5a9;
+    margin: 0;
+}
+
+/* Light Mode — Share Card Modal */
+html[data-theme="light"] #zad-share-card-modal .share-card-modal-box,
+[data-theme="light"] #zad-share-card-modal .share-card-modal-box,
+body.light-theme #zad-share-card-modal .share-card-modal-box,
+html.light-theme #zad-share-card-modal .share-card-modal-box {
+    background: linear-gradient(165deg, #ffffff 0%, #f6faf7 100%) !important;
+    border: 1px solid #d5e4da !important;
+    color: #16362d !important;
+    box-shadow: 0 24px 60px rgba(10, 48, 37, 0.18) !important;
+}
+
+html[data-theme="light"] #zad-share-card-modal .share-card-preview-area,
+body.light-theme #zad-share-card-modal .share-card-preview-area,
+html.light-theme #zad-share-card-modal .share-card-preview-area {
+    background:
+        radial-gradient(circle at 50% 35%, rgba(180, 134, 34, 0.12), transparent 70%),
+        #ebf2ed;
+    border: 1px solid #d2e0d7;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+html[data-theme="light"] #zad-share-card-modal .canvas-aspect-wrapper,
+body.light-theme #zad-share-card-modal .canvas-aspect-wrapper,
+html.light-theme #zad-share-card-modal .canvas-aspect-wrapper {
+    border-color: rgba(158, 116, 22, 0.28);
+    box-shadow: 0 14px 32px rgba(13, 52, 41, 0.18);
+}
+
+html[data-theme="light"] #zad-share-card-modal .share-format-options,
+body.light-theme #zad-share-card-modal .share-format-options,
+html.light-theme #zad-share-card-modal .share-format-options {
+    background: #eef4f0;
+    border-color: #d6e4db;
+}
+
+html[data-theme="light"] #zad-share-card-modal .control-label,
+body.light-theme #zad-share-card-modal .control-label,
+html.light-theme #zad-share-card-modal .control-label {
+    color: #2f5247;
+}
+
+html[data-theme="light"] #zad-share-card-modal .style-pill-btn,
+body.light-theme #zad-share-card-modal .style-pill-btn,
+html.light-theme #zad-share-card-modal .style-pill-btn {
+    background: #ffffff;
+    border-color: #d4e2d9;
+    color: #16362d;
+}
+
+html[data-theme="light"] #zad-share-card-modal .style-pill-btn i,
+body.light-theme #zad-share-card-modal .style-pill-btn i,
+html.light-theme #zad-share-card-modal .style-pill-btn i {
+    color: #9e7416;
+}
+
+html[data-theme="light"] #zad-share-card-modal .style-pill-btn:hover,
+body.light-theme #zad-share-card-modal .style-pill-btn:hover,
+html.light-theme #zad-share-card-modal .style-pill-btn:hover {
+    background: #fcf6e8;
+    border-color: #c89b32;
+}
+
+html[data-theme="light"] #zad-share-card-modal .style-pill-btn.active,
+body.light-theme #zad-share-card-modal .style-pill-btn.active,
+html.light-theme #zad-share-card-modal .style-pill-btn.active {
+    background: linear-gradient(135deg, #0d6e55, #09523f);
+    border-color: #09523f;
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(9, 82, 63, 0.22);
+}
+
+html[data-theme="light"] #zad-share-card-modal .style-pill-btn.active i,
+body.light-theme #zad-share-card-modal .style-pill-btn.active i,
+html.light-theme #zad-share-card-modal .style-pill-btn.active i {
+    color: #f6d97e;
+}
+
+html[data-theme="light"] #zad-share-card-modal .theme-pill-btn,
+body.light-theme #zad-share-card-modal .theme-pill-btn,
+html.light-theme #zad-share-card-modal .theme-pill-btn {
+    background: #ffffff;
+    border-color: #d4e2d9;
+    color: #16362d;
+}
+
+html[data-theme="light"] #zad-share-card-modal .share-format-options .theme-pill-btn,
+body.light-theme #zad-share-card-modal .share-format-options .theme-pill-btn,
+html.light-theme #zad-share-card-modal .share-format-options .theme-pill-btn {
+    background: transparent;
+    border-color: transparent;
+    color: #2c4e43;
+}
+
+html[data-theme="light"] #zad-share-card-modal .theme-pill-btn:hover,
+body.light-theme #zad-share-card-modal .theme-pill-btn:hover,
+html.light-theme #zad-share-card-modal .theme-pill-btn:hover {
+    background: #fcf6e8;
+    border-color: #c89b32;
+}
+
+html[data-theme="light"] #zad-share-card-modal .theme-pill-btn.active,
+body.light-theme #zad-share-card-modal .theme-pill-btn.active,
+html.light-theme #zad-share-card-modal .theme-pill-btn.active {
+    background: linear-gradient(135deg, #fdf3da, #f8e5b6);
+    border-color: #b7851c;
+    color: #14332a;
+    box-shadow: 0 4px 12px rgba(183, 133, 28, 0.16);
+}
+
+html[data-theme="light"] #zad-share-card-modal .share-format-options .theme-pill-btn.active,
+body.light-theme #zad-share-card-modal .share-format-options .theme-pill-btn.active,
+html.light-theme #zad-share-card-modal .share-format-options .theme-pill-btn.active {
+    background: linear-gradient(135deg, #0d6e55, #09523f);
+    border-color: transparent;
+    color: #ffffff;
+    box-shadow: 0 5px 14px rgba(9, 82, 63, 0.22);
+}
+
+html[data-theme="light"] #zad-share-card-modal .btn-download-story,
+body.light-theme #zad-share-card-modal .btn-download-story,
+html.light-theme #zad-share-card-modal .btn-download-story {
+    background: #fdf6e4;
+    border-color: #d4ad4d;
+    color: #7c580f;
+}
+
+html[data-theme="light"] #zad-share-card-modal .btn-download-story:hover,
+body.light-theme #zad-share-card-modal .btn-download-story:hover,
+html.light-theme #zad-share-card-modal .btn-download-story:hover {
+    background: #b7851c;
+    border-color: #b7851c;
+    color: #ffffff;
+}
+
+html[data-theme="light"] #zad-share-card-modal .btn-copy-story-text,
+body.light-theme #zad-share-card-modal .btn-copy-story-text,
+html.light-theme #zad-share-card-modal .btn-copy-story-text {
+    background: #f3f7f4;
+    border-color: #cddfd4;
+    color: #1e4237;
+}
+
+html[data-theme="light"] #zad-share-card-modal .btn-copy-story-text:hover,
+body.light-theme #zad-share-card-modal .btn-copy-story-text:hover,
+html.light-theme #zad-share-card-modal .btn-copy-story-text:hover {
+    background: #e9f3ed;
+    border-color: #0d6e55;
+    color: #0b5a45;
+}
+
+html[data-theme="light"] #zad-share-card-modal .share-hint-txt,
+body.light-theme #zad-share-card-modal .share-hint-txt,
+html.light-theme #zad-share-card-modal .share-hint-txt {
+    color: #546d64;
+}
+
+@media (max-width: 768px) {
+    #zad-share-card-modal .share-modal-layout {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        padding: 0.9rem 1rem 1.15rem;
+    }
+
+    #zad-share-card-modal .share-card-preview-area {
+        padding: 0.75rem;
+    }
+
+    #zad-share-card-modal .canvas-aspect-wrapper {
+        max-width: 196px;
+    }
+}
+
+/* ==========================================================================
+   Home Page Flagship Polish (Dark & Light Modes)
+   ========================================================================== */
+
+/* 1. Next Prayer Hero & 5-Prayers Strip */
+#home #home-next-prayer .home-prayer-countdown,
+#home #home-next-prayer .home-prayer-exact-time,
+#home #home-prayers-strip .home-strip-time {
+    font-variant-numeric: tabular-nums;
+}
+
+#home #home-prayers-strip .home-strip-item {
+    position: relative;
+    border: 1px solid transparent;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+#home #home-prayers-strip .home-strip-item.is-active {
+    background: linear-gradient(160deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.08));
+    border-color: rgba(212, 175, 55, 0.48);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+#home #home-prayers-strip .home-strip-item.is-active::after {
+    content: "";
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #e8c667;
+    margin: 4px auto 0;
+    box-shadow: 0 0 8px rgba(232, 198, 103, 0.7);
+}
+
+html[data-theme="light"] #home #home-prayers-strip .home-strip-item.is-active,
+body.light-theme #home #home-prayers-strip .home-strip-item.is-active,
+html.light-theme #home #home-prayers-strip .home-strip-item.is-active {
+    background: linear-gradient(160deg, #fdf3da, #f8e8be);
+    border-color: #c89b32;
+    box-shadow: 0 4px 12px rgba(183, 133, 28, 0.14);
+}
+
+html[data-theme="light"] #home #home-prayers-strip .home-strip-item.is-active::after,
+body.light-theme #home #home-prayers-strip .home-strip-item.is-active::after,
+html.light-theme #home #home-prayers-strip .home-strip-item.is-active::after {
+    background: #0d6e55;
+    box-shadow: 0 0 6px rgba(13, 110, 85, 0.45);
+}
+
+/* 2. Quick Access Shortcuts Section (natural top header + crisp cards + vector Tasbih) */
+#home-services-section {
+    margin: 16px 0 18px;
+}
+
+#home-services-section #services.home-shortcuts-head {
+    order: 0 !important;
+    margin: 0 0 10px !important;
+}
+
+#home-services-section .home-shortcuts-head-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 4px;
+}
+
+#home-services-section .home-shortcuts-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #e9f3ee;
+}
+
+#home-services-section #services a.home-shortcuts-customize-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px !important;
+    min-height: 32px;
+    border-radius: 9999px;
+    background: rgba(212, 175, 55, 0.1) !important;
+    border: 1px solid rgba(212, 175, 55, 0.28) !important;
+    color: #e8c667 !important;
+    font-size: 0.76rem !important;
+    font-weight: 700 !important;
+    text-decoration: none;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+#home-services-section #services a.home-shortcuts-customize-link:hover {
+    background: rgba(212, 175, 55, 0.2) !important;
+    border-color: rgba(212, 175, 55, 0.52) !important;
+}
+
+#home-services-section .quick-access-grid {
+    order: 1 !important;
+    gap: 10px;
+    padding-bottom: 4px;
+}
+
+#home-services-section .home-quick-card {
+    padding: 14px 8px;
+    border-radius: 18px;
+    border: 1px solid rgba(212, 175, 55, 0.16);
+    transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+#home-services-section .home-quick-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(212, 175, 55, 0.45);
+}
+
+#home-services-section .home-quick-icon-box .tasbih-vector-icon {
+    width: 22px;
+    height: 22px;
+    display: block;
+    color: currentColor;
+}
+
+#home-services-section .home-services-more-wrap {
+    order: 2 !important;
+    margin: 10px 0 0;
+    display: flex;
+    justify-content: center;
+}
+
+#home-services-section .home-more-services-btn {
+    min-height: 40px;
+    padding: 7px 18px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(212, 175, 55, 0.26);
+    color: #e8f3ee;
+    font-size: 0.84rem;
+    font-weight: 700;
+    gap: 8px;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+#home-services-section .home-more-services-btn:hover {
+    background: rgba(212, 175, 55, 0.14);
+    border-color: rgba(212, 175, 55, 0.52);
+    color: #f6d97e;
+}
+
+html[data-theme="light"] #home-services-section .home-shortcuts-label,
+body.light-theme #home-services-section .home-shortcuts-label,
+html.light-theme #home-services-section .home-shortcuts-label {
+    color: #16362d;
+}
+
+html[data-theme="light"] #home-services-section #services a.home-shortcuts-customize-link,
+body.light-theme #home-services-section #services a.home-shortcuts-customize-link,
+html.light-theme #home-services-section #services a.home-shortcuts-customize-link {
+    background: #fdf6e4 !important;
+    border-color: #dec078 !important;
+    color: #845c10 !important;
+}
+
+html[data-theme="light"] #home-services-section .home-quick-card,
+body.light-theme #home-services-section .home-quick-card,
+html.light-theme #home-services-section .home-quick-card {
+    border-color: #d8e5dd;
+    box-shadow: 0 4px 12px rgba(10, 48, 37, 0.05);
+}
+
+html[data-theme="light"] #home-services-section .home-more-services-btn,
+body.light-theme #home-services-section .home-more-services-btn,
+html.light-theme #home-services-section .home-more-services-btn {
+    background: #ffffff;
+    border-color: #cfe0d6;
+    color: #144235;
+}
+
+html[data-theme="light"] #home-services-section .home-more-services-btn:hover,
+body.light-theme #home-services-section .home-more-services-btn:hover,
+html.light-theme #home-services-section .home-more-services-btn:hover {
+    background: #eff7f2;
+    border-color: #0d6e55;
+    color: #0a5843;
+}
+
+/* 3. Calmer, Cleaner Daily Verse Card */
+#home .home-daily-verse-card {
+    border-radius: 22px;
+    border-color: rgba(212, 175, 55, 0.24);
+}
+
+#home .home-daily-verse-card .daily-verse-frame {
+    border-radius: 18px;
+    border-color: rgba(212, 175, 55, 0.2);
+    background: rgba(255, 255, 255, 0.025);
+    padding: 20px 18px;
+}
+
+html[data-theme="light"] #home .home-daily-verse-card .daily-verse-frame,
+body.light-theme #home .home-daily-verse-card .daily-verse-frame,
+html.light-theme #home .home-daily-verse-card .daily-verse-frame {
+    background: rgba(253, 248, 236, 0.72);
+    border-color: rgba(183, 133, 28, 0.24);
+}
+
+/* 4. Daily Featured Media Clip — Unified Emerald-Gold Palette */
+#daily-featured-media-card.daily-featured-media-card,
+[data-theme="dark"] #daily-featured-media-card.daily-featured-media-card {
+    background: linear-gradient(155deg, rgba(13, 40, 29, 0.96) 0%, rgba(7, 23, 17, 0.98) 100%);
+    border: 1px solid rgba(212, 175, 55, 0.26);
+    border-radius: 22px;
+    padding: 1.15rem 1.2rem;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
+}
+
+#daily-featured-media-card.daily-featured-media-card:hover,
+[data-theme="dark"] #daily-featured-media-card.daily-featured-media-card:hover {
+    border-color: rgba(212, 175, 55, 0.5);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+}
+
+#daily-featured-media-card .daily-featured-thumb-box {
+    border-radius: 14px;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+html[data-theme="light"] #daily-featured-media-card.daily-featured-media-card,
+[data-theme="light"] #daily-featured-media-card.daily-featured-media-card,
+body.light-theme #daily-featured-media-card.daily-featured-media-card,
+html.light-theme #daily-featured-media-card.daily-featured-media-card {
+    background: linear-gradient(155deg, #ffffff 0%, #f5faf7 100%);
+    border: 1px solid #d5e4db;
+    box-shadow: 0 8px 24px rgba(10, 48, 37, 0.08);
+}
+
+html[data-theme="light"] #daily-featured-media-card .daily-clip-title,
+body.light-theme #daily-featured-media-card .daily-clip-title,
+html.light-theme #daily-featured-media-card .daily-clip-title {
+    color: #14352c;
+}
+
+html[data-theme="light"] #daily-featured-media-card .daily-clip-desc,
+body.light-theme #daily-featured-media-card .daily-clip-desc,
+html.light-theme #daily-featured-media-card .daily-clip-desc {
+    color: #4b655c;
+}
+
+/* 5. Clean Semantic Site Footer (Dark & Light Modes) */
+.site-footer .site-footer-inner {
+    max-width: 1000px;
+    margin: auto;
+    padding: 24px 20px 28px;
+}
+
+.site-footer-brand {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.site-footer-logo {
+    width: 38px;
+    height: 38px;
+    font-size: 22px;
+}
+
+.site-footer-brand-name {
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #f3f8f4;
+}
+
+.site-footer-tagline {
+    font-size: 0.84rem;
+    color: #a5bfb3;
+    margin: 0 auto 16px;
+    max-width: 560px;
+    line-height: 1.7;
+}
+
+.site-footer-nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin-bottom: 20px;
+}
+
+.site-footer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #e4efe9;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.18s ease;
+}
+
+.site-footer-link:hover {
+    color: #f2d478;
+}
+
+.site-footer-link.is-current {
+    color: #e8c667;
+}
+
+.site-footer-link.is-muted {
+    color: #a5bfb3;
+    font-weight: 600;
+}
+
+.site-footer-dedication {
+    background: linear-gradient(155deg, rgba(16, 52, 38, 0.55), rgba(8, 28, 20, 0.72));
+    border: 1px solid rgba(212, 175, 55, 0.24);
+    border-radius: 18px;
+    padding: 18px 20px;
+    margin-bottom: 22px;
+}
+
+.site-footer-dedication .footer-quote {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #e8c667;
+    margin-bottom: 8px;
+    line-height: 1.75;
+}
+
+.site-footer-dedication .footer-text {
+    font-size: 0.82rem;
+    margin: 0;
+    line-height: 1.85;
+    color: #d7e6df;
+}
+
+.site-footer-honored {
+    color: #f6d97e;
+}
+
+.site-footer-author-row {
+    margin-top: 8px !important;
+    font-size: 0.78rem !important;
+    color: #9eb9ad !important;
+}
+
+.site-footer-dedication .footer-author {
+    color: #e8c667;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.site-footer-copy {
+    font-size: 0.74rem;
+    color: #8ca89b;
+    margin-top: 10px;
+}
+
+/* Light Mode — Site Footer */
+html[data-theme="light"] .site-footer-brand-name,
+body.light-theme .site-footer-brand-name,
+html.light-theme .site-footer-brand-name {
+    color: #14362c;
+}
+
+html[data-theme="light"] .site-footer-tagline,
+body.light-theme .site-footer-tagline,
+html.light-theme .site-footer-tagline {
+    color: #4f6a60;
+}
+
+html[data-theme="light"] .site-footer-link,
+body.light-theme .site-footer-link,
+html.light-theme .site-footer-link {
+    color: #1a4035;
+}
+
+html[data-theme="light"] .site-footer-link.is-current,
+body.light-theme .site-footer-link.is-current,
+html.light-theme .site-footer-link.is-current {
+    color: #0d6e55;
+}
+
+html[data-theme="light"] .site-footer-link.is-muted,
+body.light-theme .site-footer-link.is-muted,
+html.light-theme .site-footer-link.is-muted {
+    color: #546e64;
+}
+
+html[data-theme="light"] .site-footer-dedication,
+body.light-theme .site-footer-dedication,
+html.light-theme .site-footer-dedication {
+    background: linear-gradient(155deg, #f6faf7, #eef5f0);
+    border-color: #cfe0d6;
+}
+
+html[data-theme="light"] .site-footer-dedication .footer-quote,
+body.light-theme .site-footer-dedication .footer-quote,
+html.light-theme .site-footer-dedication .footer-quote {
+    color: #0b634b;
+}
+
+html[data-theme="light"] .site-footer-dedication .footer-text,
+body.light-theme .site-footer-dedication .footer-text,
+html.light-theme .site-footer-dedication .footer-text {
+    color: #214036;
+}
+
+html[data-theme="light"] .site-footer-honored,
+body.light-theme .site-footer-honored,
+html.light-theme .site-footer-honored,
+html[data-theme="light"] .site-footer-dedication .footer-author,
+body.light-theme .site-footer-dedication .footer-author,
+html.light-theme .site-footer-dedication .footer-author {
+    color: #936811;
+}
+
+html[data-theme="light"] .site-footer-author-row,
+body.light-theme .site-footer-author-row,
+html.light-theme .site-footer-author-row,
+html[data-theme="light"] .site-footer-copy,
+body.light-theme .site-footer-copy,
+html.light-theme .site-footer-copy {
+    color: #5b746a !important;
+}
+
+/* ==========================================================================
+   Floating Pill Mobile Bottom Bar (.mobilebar) — Dark & Light Modes
+   ========================================================================== */
+@media (max-width: 768px) {
+    .mobilebar {
+        position: fixed !important;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+        left: 12px !important;
+        right: 12px !important;
+        width: auto !important;
+        max-width: 440px;
+        margin-inline: auto !important;
+        height: auto !important;
+        min-height: 58px !important;
+        padding: 5px 6px !important;
+        gap: 4px;
+        border-radius: 999px !important;
+        background: rgba(9, 28, 22, 0.92) !important;
+        border: 1px solid rgba(212, 175, 55, 0.28) !important;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+        backdrop-filter: blur(18px) !important;
+        -webkit-backdrop-filter: blur(18px) !important;
+        box-sizing: border-box !important;
+    }
+
+    .mobilebar a {
+        flex: 1 1 0;
+        min-width: 0 !important;
+        min-height: 46px;
+        padding: 6px 4px !important;
+        gap: 3px !important;
+        border-radius: 999px !important;
+        color: #88a69a !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        transition: color 0.2s ease, background 0.24s ease, box-shadow 0.24s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    .mobilebar a::before {
+        display: none !important;
+        content: none !important;
+    }
+
+    .mobilebar a i {
+        font-size: 17px !important;
+        line-height: 1.15 !important;
+        color: inherit !important;
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    .mobilebar a span {
+        font-size: 11px !important;
+        font-weight: inherit !important;
+        line-height: 1.15 !important;
+        margin: 0 !important;
+        color: inherit !important;
+        white-space: nowrap;
+    }
+
+    .mobilebar a:hover {
+        color: #d7e8e0 !important;
+    }
+
+    .mobilebar a.active {
+        background: linear-gradient(135deg, rgba(212, 175, 55, 0.28), rgba(16, 185, 129, 0.18)) !important;
+        box-shadow: inset 0 0 0 1px rgba(226, 190, 83, 0.5), 0 4px 14px rgba(0, 0, 0, 0.22) !important;
+        color: #fff4c9 !important;
+        font-weight: 800 !important;
+    }
+
+    .mobilebar a.active i {
+        transform: translateY(-1px) scale(1.06);
+    }
+
+    .mobilebar a:active {
+        transform: scale(0.96);
+    }
+
+    /* Light Mode — Floating Pill Mobile Bar */
+    html[data-theme="light"] .mobilebar,
+    [data-theme="light"] .mobilebar,
+    body.light-theme .mobilebar,
+    html.light-theme .mobilebar {
+        background: rgba(255, 255, 255, 0.94) !important;
+        border: 1px solid #cfe0d6 !important;
+        box-shadow: 0 10px 28px rgba(10, 48, 37, 0.14), inset 0 1px 0 #ffffff !important;
+    }
+
+    html[data-theme="light"] .mobilebar a,
+    [data-theme="light"] .mobilebar a,
+    body.light-theme .mobilebar a,
+    html.light-theme .mobilebar a {
+        color: #5b746a !important;
+    }
+
+    html[data-theme="light"] .mobilebar a:hover,
+    [data-theme="light"] .mobilebar a:hover,
+    body.light-theme .mobilebar a:hover,
+    html.light-theme .mobilebar a:hover {
+        color: #0d5e48 !important;
+    }
+
+    html[data-theme="light"] .mobilebar a.active,
+    [data-theme="light"] .mobilebar a.active,
+    body.light-theme .mobilebar a.active,
+    html.light-theme .mobilebar a.active {
+        background: linear-gradient(135deg, #0d6e55, #09523f) !important;
+        box-shadow: 0 5px 14px rgba(9, 82, 63, 0.28) !important;
+        color: #ffffff !important;
+        font-weight: 800 !important;
+    }
+
+    html[data-theme="light"] .mobilebar a.active span,
+    [data-theme="light"] .mobilebar a.active span,
+    body.light-theme .mobilebar a.active span,
+    html.light-theme .mobilebar a.active span,
+    html[data-theme="light"] .mobilebar a.active i,
+    [data-theme="light"] .mobilebar a.active i,
+    body.light-theme .mobilebar a.active i,
+    html.light-theme .mobilebar a.active i {
+        color: #ffffff !important;
+    }
+}
+
+@media (max-width: 520px) {
+    body {
+        padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+}
+
+/* ==========================================================================
+   App-Wide Native-Like View Transitions & Smooth Section Navigation
+   ========================================================================== */
+@view-transition {
+    navigation: auto;
+}
+
+header.top {
+    view-transition-name: zad-topbar;
+}
+
+.mobilebar {
+    view-transition-name: zad-mobilebar;
+}
+
+::view-transition-old(root) {
+    animation: zad-page-out 0.14s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(root) {
+    animation: zad-page-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-group(zad-topbar),
+::view-transition-group(zad-mobilebar) {
+    animation-duration: 0.14s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes zad-page-out {
+    from { opacity: 1; }
+    to { opacity: 0.25; }
+}
+
+@keyframes zad-page-in {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Smooth internal push/return transitions inside services.html */
+body.single-service-mode .active-service-view {
+    animation: zad-section-enter 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.services-hub-mode #services-hub {
+    animation: zad-hub-fade 0.16s ease-out both;
+}
+
+@keyframes zad-section-enter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes zad-hub-fade {
+    from { opacity: 0.4; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    header.top,
+    .mobilebar {
+        view-transition-name: none !important;
+    }
+    ::view-transition-old(root),
+    ::view-transition-new(root),
+    body.single-service-mode .active-service-view,
+    body.services-hub-mode #services-hub {
+        animation: none !important;
+    }
 }

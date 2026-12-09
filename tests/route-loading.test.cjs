@@ -37,3 +37,19 @@ test('stale ready callbacks cannot dismiss a new navigation and the fail-safe re
  [...h.timers.values()].find(t=>t.ms===12000).fn();assert.equal(h.d.getElementById('zad-route-loader'),null);
  }finally{h.dom.window.close();}
 });
+test('prefetches internal pages on touch intent and switches active mobilebar tab immediately on click',()=>{
+ const h=setup();try{
+ h.w.ZadRouteLoading.hide();
+ h.d.body.insertAdjacentHTML('beforeend','<nav class="mobilebar"><a id="m-home" href="#home" class="active">home</a><a id="m-srv" href="services.html">services</a></nav>');
+ h.d.getElementById('m-srv').dispatchEvent(new h.w.Event('touchstart',{bubbles:true}));
+ const prefetches=[...h.d.head.querySelectorAll('link[rel="prefetch"]')];
+ assert.equal(prefetches.length,1);
+ assert.equal(prefetches[0].getAttribute('href'),'/services.html');
+ h.d.getElementById('external').dispatchEvent(new h.w.Event('touchstart',{bubbles:true}));
+ assert.equal(h.d.head.querySelectorAll('link[rel="prefetch"]').length,1);
+ h.d.addEventListener('click',ev=>ev.preventDefault(),{once:true});
+ h.d.getElementById('m-srv').dispatchEvent(new h.w.MouseEvent('click',{bubbles:true,cancelable:true,button:0}));
+ assert.equal(h.d.getElementById('m-srv').classList.contains('active'),true);
+ assert.equal(h.d.getElementById('m-home').classList.contains('active'),false);
+ }finally{h.dom.window.close();}
+});

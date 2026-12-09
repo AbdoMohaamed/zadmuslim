@@ -2,11 +2,14 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <link rel="stylesheet" href="assets/css/loading-indicator.css?v=1">
-    <script src="assets/js/route-loading.js?v=2"></script>
-    <script src="assets/js/i18n-dictionary.js?v=18"></script>
+    <link rel="stylesheet" href="assets/css/loading-indicator.css?v=2">
+    <script src="assets/js/route-loading.js?v=3"></script>
+    <link rel="prefetch" href="index.html" as="document">
+    <link rel="prefetch" href="services.html" as="document">
+    <script type="speculationrules">{"prefetch":[{"urls":["index.html","services.html"],"eagerness":"moderate"}]}</script>
+    <script src="assets/js/i18n-dictionary.js?v=22"></script>
     <script src="assets/js/i18n.js?v=20"></script>
-    <link rel="stylesheet" href="assets/css/i18n.css?v=8">
+    <link rel="stylesheet" href="assets/css/i18n.css?v=10">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>الإعدادات وتخصيص التطبيق • زاد المسلم</title>
     <meta name="description" content="تخصيص التنبيهات، الأذان، المواقيت، الخطوط، التنزيلات بدون إنترنت، النسخ الاحتياطي واختصارات الصفحة الرئيسية لتطبيق زاد المسلم.">
@@ -17,11 +20,11 @@
     <link rel="stylesheet" href="assets/css/all.min.css">
 
     <!-- ملفات التنسيق الأساسية -->
-    <link rel="stylesheet" href="assets/css/style.css?v=108">
+    <link rel="stylesheet" href="assets/css/style.css?v=134">
     <link rel="stylesheet" href="assets/css/user-tools.css?v=7">
     <link rel="stylesheet" href="assets/css/reading-font.css?v=4">
-    <script defer src="assets/js/reading-font.js?v=6"></script>
-    <link rel="stylesheet" href="assets/css/settings-review.css?v=10">
+    <script defer src="assets/js/reading-font.js?v=7"></script>
+    <link rel="stylesheet" href="assets/css/settings-review.css?v=11">
 
     <style>
         /* ========================================================
@@ -744,7 +747,7 @@
     </style>
 
     <script src="assets/js/theme-controller.js"></script>
-    <script defer src="assets/js/settings-review.js?v=7"></script>
+    <script defer src="assets/js/settings-review.js?v=8"></script>
     <script src="assets/js/radio-navigation.js?v=6"></script>
     <link rel="icon" type="image/png" href="assets/icon-192.png?v=2">
     <link rel="stylesheet" href="assets/css/brand-intro.css?v=1">
@@ -764,10 +767,6 @@
                 <a href="services.html">الخدمات</a>
             </nav>
             <div class="settings-header-actions" style="display: flex; align-items: center; gap: 8px;">
-<label class="zad-language-switch" title="لغة التطبيق">
- <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6h14M5 18h14"/></svg>
- <select data-language-select aria-label="لغة التطبيق"><option value="ar" translate="no" lang="ar">العربية</option><option value="en" translate="no" lang="en">English</option><option value="ur" translate="no" lang="ur">اردو</option></select>
-</label>
                 <button class="btn outline btn-theme-toggle settings-action-btn" id="btn-toggle-theme-settings" title="المظهر النهاري / الليلي" aria-label="تبديل المظهر">
                     <i class="fa-solid fa-circle-half-stroke text-gold" id="theme-toggle-icon"></i>
                 </button>
@@ -806,7 +805,6 @@
 
         <!-- شريط التنقل السريع بين أقسام الإعدادات -->
         <nav class="settings-nav-strip" aria-label="أقسام الإعدادات">
-            <a href="#settings-language-section" class="settings-nav-chip"><i class="fa-solid fa-language text-gold" aria-hidden="true"></i><span>اللغة</span></a>
             <a href="#notifications-section" class="settings-nav-chip active"><i class="fa-solid fa-bell text-gold"></i> <span>التنبيهات والأذان</span></a>
             <a href="#settings-prayer-timing-section" class="settings-nav-chip"><i class="fa-solid fa-mosque text-gold"></i> <span>مواقيت الصلاة</span></a>
             <a href="#settings-reading-section" class="settings-nav-chip"><i class="fa-solid fa-font text-gold" aria-hidden="true"></i> <span>الخط والقراءة</span></a>
@@ -820,24 +818,6 @@
         <!-- ==========================================
         1. قسم التنبيهات والأذان الشامل المدمج
         ========================================== -->
-        <section class="settings-section-card" id="settings-language-section">
-            <div class="settings-section-title"><i class="fa-solid fa-language text-gold" aria-hidden="true"></i><span>لغة التطبيق</span></div>
-            <p class="settings-section-desc" id="language-help">اختر لغة الواجهة. تظل نصوص القرآن والأذكار والأحاديث بالعربية.</p>
-            <div class="settings-language-field">
-                <span class="settings-language-icon" aria-hidden="true"><i class="fa-solid fa-language"></i></span>
-                <div class="settings-language-input">
-                    <label for="zad-language">لغة التطبيق</label>
-                    <div class="settings-language-select-wrap">
-                        <select id="zad-language" data-language-select aria-describedby="language-help" translate="no">
-                            <option value="ar" lang="ar" dir="rtl">العربية</option>
-                            <option value="en" lang="en" dir="ltr">English</option>
-                            <option value="ur" lang="ur" dir="rtl">اردو</option>
-                        </select>
-                        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-                    </div>
-                </div>
-            </div>
-        </section>
         <section class="settings-section-card" id="interaction-sound-section">
             <div class="setting-item-row">
                 <div class="toggle-switch-info">
@@ -1123,6 +1103,24 @@
         <!-- ==========================================
         2. قسم مواقيت وحساب الصلاة
         ========================================== -->
+        <section class="settings-section-card" id="prayer-travel-updates" hidden>
+            <div class="setting-item-row">
+                <div class="toggle-switch-info">
+                    <label for="zad-travel-updates" id="zad-travel-updates-label">تحديث الأذان أثناء السفر والتطبيق مغلق</label>
+                    <p id="zad-travel-help">يُرسل موقعك الجديد إلى AlAdhan لتحديث مواقيت الصلاة أثناء السفر.</p>
+                </div>
+                <label class="custom-switch">
+                    <input id="zad-travel-updates" type="checkbox" aria-labelledby="zad-travel-updates-label" aria-describedby="zad-travel-help">
+                    <span class="slider-round" aria-hidden="true"></span>
+                </label>
+            </div>
+            <p role="status" aria-live="polite" class="prayer-travel-status"></p>
+            <dialog class="travel-disclosure" aria-labelledby="travel-disclosure-title" aria-describedby="travel-disclosure-text">
+                <h3 id="travel-disclosure-title">تحديث الأذان أثناء السفر والتطبيق مغلق</h3>
+                <p id="travel-disclosure-text">إذا فعّلت تحديث الأذان أثناء السفر وسمحت بالموقع دائمًا، يرسل التطبيق إحداثيات موقعك الجديد إلى AlAdhan لتحديث التنبيهات حتى عندما يكون التطبيق مغلقًا. يمكنك إيقاف ذلك من مواقيت الصلاة أو من إعدادات أذونات الهاتف.</p>
+                <form method="dialog"><button class="btn outline" value="cancel">إلغاء</button> <button class="btn solid" value="allow">متابعة</button></form>
+            </dialog>
+        </section>
         <section class="settings-section-card" id="settings-prayer-timing-section">
             <div class="settings-section-title">
                 <i class="fa-solid fa-mosque text-gold"></i>
@@ -1388,14 +1386,14 @@
     <audio id="audio-pre-prayer-preview" preload="none"></audio>
     <audio id="audio-salawat-preview" preload="none"></audio>
 
-    <script src="assets/js/prayer-cities.js?v=1"></script>
+    <script src="assets/js/prayer-cities.js?v=2"></script>
     <script src="assets/js/firebase-config.js"></script>
     <script src="assets/js/onesignal-service.js?v=4"></script>
     <script src="assets/js/radio-stations-data.js?v=8"></script>
     <script src="assets/js/radio-stream-urls.js"></script>
-    <script src="assets/js/native-adhan-service.js?v=21"></script>
-    <script src="assets/js/location-service.js?v=1"></script>
-    <script src="assets/js/user-tools.js?v=15"></script>
+    <script src="assets/js/native-adhan-service.js?v=24"></script>
+    <script src="assets/js/location-service.js?v=2"></script>
+    <script src="assets/js/user-tools.js?v=16"></script>
     <script src="assets/js/app-developer.js?v=6"></script>
 
     <!-- سكربت التحكم في إعدادات التنبيهات والأذان والمعاينة الصوتية -->

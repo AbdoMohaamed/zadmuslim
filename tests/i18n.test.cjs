@@ -365,12 +365,20 @@ test('English numbers, prayer periods and dynamic counts normalize both Arabic d
  }finally{dom.window.close();}
 });
 
-test('every page header exposes a synchronized accessible language control',async()=>{
+test('public pages use the language selected on the home page',async()=>{
  for(const file of ['index.html','services.html','settings.html','privacy.html','embed.html','admin.html']){
   const dom=new JSDOM(fs.readFileSync(file,'utf8'),{url:'https://zad.test/'+file,runScripts:'outside-only'});
   try{
    const w=dom.window,d=w.document;w.localStorage.setItem('zad_language','ar');
    for(const name of ['i18n-dictionary','i18n'])w.eval(fs.readFileSync('assets/js/'+name+'.js','utf8'));
+   if (!['index.html', 'admin.html'].includes(file)) {
+    assert.equal(d.querySelector('[data-language-select]'), null, file);
+    w.ZadI18n.set('en');
+    await tick();
+    assert.equal(d.documentElement.dir, 'ltr', file);
+    assert.doesNotMatch(d.title, /[\u0600-\u06ff]/, file + ' title');
+    continue;
+   }
    if(file==='admin.html')d.getElementById('mock-preview-title').textContent='أذكار الصباح';
    const select=d.querySelector('header .zad-language-switch select,nav.admin-nav .zad-language-switch select');
    assert.ok(select,file);assert.equal(select.getAttribute('aria-label'),'لغة التطبيق');
@@ -382,7 +390,6 @@ test('every page header exposes a synchronized accessible language control',asyn
    if(file==='admin.html')assert.equal(d.getElementById('mock-preview-title').textContent,'أذكار الصباح');
    for(const other of d.querySelectorAll('[data-language-select]'))assert.equal(other.value,'en');
    assert.equal(select.options[0].textContent,'العربية');assert.equal(select.options[2].textContent,'اردو');
-   if(file==='services.html')assert.ok(d.querySelector('#serviceFocusHeader .zad-language-switch select'));
    select.value='ar';select.dispatchEvent(new w.Event('change',{bubbles:true}));await tick();
    assert.equal(d.documentElement.dir,'rtl');assert.equal(select.getAttribute('aria-label'),'لغة التطبيق');
   }finally{dom.window.close();}

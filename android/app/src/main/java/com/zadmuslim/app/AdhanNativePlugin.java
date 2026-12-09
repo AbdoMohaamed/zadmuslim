@@ -20,6 +20,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 import org.json.JSONObject;
+import org.json.JSONArray;
 
 import java.util.Calendar;
 
@@ -60,12 +61,36 @@ public class AdhanNativePlugin extends Plugin {
     public void getLocalPrayerTimings(PluginCall call) {
         try {
             String raw=getContext().getSharedPreferences(PREFS_NAME,0).getString("local_calculation",null);
-            if(raw==null) {call.resolve(new JSObject());return;}
-            JSONObject config=new JSONObject(raw);
-            if(!config.optString("context").equals(call.getString("context",""))) {call.resolve(new JSObject());return;}
-            JSONObject timings=LocalPrayerCalculator.clockTimes(config,Calendar.getInstance());
-            boolean renewed=PrayerRenewalReceiver.renew(getContext());
-            JSObject result=new JSObject();result.put("timings",timings);result.put("renewed",renewed);call.resolve(result);
+            JSONObject config=raw==null ? null : new JSONObject(raw);
+            boolean usedFallback = false;
+            if(config==null || !config.optString("context").equals(call.getString("context",""))) {
+                config=call.getObject("fallback");
+                usedFallback = true;
+            }
+            if(config==null) {call.resolve(new JSObject());return;}
+            Calendar date=LocalPrayerCalculator.cityDate(config);
+            date.set(Calendar.HOUR_OF_DAY,12);
+            date.set(Calendar.MINUTE,0);
+            date.set(Calendar.SECOND,0);
+            date.set(Calendar.MILLISECOND,0);
+            JSObject result=new JSObject();
+            JSONObject instants=LocalPrayerCalculator.instants(config,date);
+            result.put("instants",instants);
+            JSONObject timings=new JSONObject();
+            for(java.util.Iterator<String> keys=instants.keys();keys.hasNext();) {
+                String key=keys.next();
+                timings.put(key,instants.getString(key).substring(11,16));
+            }
+            result.put("timings",timings);
+            JSONArray days=new JSONArray();
+            for(int offset=1;offset<14;offset++) {
+                date.add(Calendar.DATE,1);
+                days.put(LocalPrayerCalculator.instants(config,date));
+            }
+            result.put("future",days);
+            result.put("config",config);
+            result.put("renewed", !usedFallback && PrayerRenewalReceiver.ensureCoverage(getContext()));
+            call.resolve(result);
         } catch(Exception e) {call.reject("Local prayer calculation unavailable",e);}
     }
 
@@ -141,10 +166,14 @@ public class AdhanNativePlugin extends Plugin {
         String hijriDate = call.getString("hijriDate", null);
         String widgetCity = call.getString("cityName", null);
         String gregorianDate = call.getString("gregorianDate", null);
+        JSObject local = call.getObject("localCalculation");
+        String timingsDate = local != null
+                ? LocalPrayerCalculator.formatDate(LocalPrayerCalculator.cityDate(local))
+                : new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         SharedPreferences.Editor editor = prefs.edit()
                 .putString("last_timings_json", timingsObj.toString())
-                .putString("timings_date", new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date()))
+                .putString("timings_date", timingsDate)
                 .putString("selected_muazzin", muazzin)
                 .putInt("pre_alert_interval", preAlertInterval)
                 .putBoolean("pre_alert_enabled", preAlert)
@@ -166,11 +195,10 @@ public class AdhanNativePlugin extends Plugin {
 
         PrayerRenewalReceiver.cancel(context);
         editor = prefs.edit().remove("local_calculation");
-        JSObject local = call.getObject("localCalculation");
         String renewalError = "";
         if (local != null && (adhanEnabled || preAlert)) {
             try {
-                LocalPrayerCalculator.validateReference(local, timingsObj, Calendar.getInstance());
+                LocalPrayerCalculator.validateReference(local, timingsObj, LocalPrayerCalculator.cityDate(local));
                 editor.putString("local_calculation", local.toString());
             } catch (Exception e) { renewalError = e.getMessage(); }
         }
@@ -183,22 +211,34 @@ public class AdhanNativePlugin extends Plugin {
                 org.json.JSONArray alarms=call.getArray("alarmSchedule");
                 prefs.edit().putString("prepared_alarms",alarms.toString()).apply();
                 int count=restorePrepared(context,alarms);
-                boolean automaticRenewal=PrayerRenewalReceiver.renew(context);
+                boolean hasLocalCalculation = prefs.contains("local_calculation");
+                boolean usedLocalSchedule = false;
+                if (hasLocalCalculation) {
+                    // Fill local 14-day coverage if alarmSchedule is empty (after Isha) or only covers today.
+                    // Multi-day server schedules stay untouched because renew() returns false on STILL_VALID.
+                    usedLocalSchedule = PrayerRenewalReceiver.renew(context);
+                    if (usedLocalSchedule) {
+                        count = 0;
+                        alarms = new org.json.JSONArray(prefs.getString("prepared_alarms", "[]"));
+                    }
+                }
+                JSONObject next = null;
+                long now = System.currentTimeMillis();
+                for (int i = 0; i < alarms.length() && i < 300; i++) {
+                    JSONObject alarm = alarms.getJSONObject(i);
+                    long at = alarm.getLong("at");
+                    if (at <= now + 1000) continue;
+                    if (usedLocalSchedule) count++;
+                    if (next == null || at < next.getLong("at")) next = alarm;
+                }
+                boolean automaticRenewal = hasLocalCalculation && count > 0;
+                prefs.edit().putBoolean("local_renewal_ok", automaticRenewal).apply();
+                if (automaticRenewal && !usedLocalSchedule) PrayerRenewalReceiver.arm(context);
                 cancelLegacyBroadcastPolling(context,alarmManager);
                 PrayerWidgetProvider.updateAllWidgets(context);
                 updateStickyNotificationInternal(context);
                 JSObject result=new JSObject();result.put("success",true);result.put("scheduledCount",count);result.put("automaticRenewal",automaticRenewal);result.put("renewalError",renewalError);
-                if (count > 0 || automaticRenewal) {
-                    org.json.JSONArray prepared = automaticRenewal ? new org.json.JSONArray(prefs.getString("prepared_alarms", "[]")) : alarms;
-                    JSONObject next = null;
-                    long now = System.currentTimeMillis();
-                    for (int i = 0; i < prepared.length(); i++) {
-                        JSONObject alarm = prepared.getJSONObject(i);
-                        long at = alarm.getLong("at");
-                        if (at > now && (next == null || at < next.getLong("at"))) next = alarm;
-                    }
-                    if (next != null) result.put("nextPrayerAlert", next);
-                }
+                if (next != null) result.put("nextPrayerAlert", next);
                 call.resolve(result);
             } catch(Exception e) { call.reject("Could not schedule prayer calendar",e); }
             return;

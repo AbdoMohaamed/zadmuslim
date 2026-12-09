@@ -68,5 +68,74 @@
         const enabled = localStorage.getItem('selected_prayer_city') === 'gps' && localStorage.getItem('zad_travel_updates') === '1';
         return root.Capacitor.Plugins.PrayerTravel.configure({enabled, prompt, method:localStorage.getItem('zad_prayer_method') || '', school:localStorage.getItem('zad_prayer_school') || '0'});
     }
+    function initTravelSettings() {
+        const travel = document.getElementById('prayer-travel-updates');
+        if (!travel || !root.Capacitor?.isPluginAvailable?.('PrayerTravel')) return;
+        travel.hidden = false;
+        const toggle = travel.querySelector('input');
+        const status = travel.querySelector('[role=status]');
+        const dialog = travel.querySelector('dialog');
+        const citySelect = document.getElementById('zad-city');
+        const update = async (prompt = false) => {
+            toggle.checked = localStorage.getItem('selected_prayer_city') === 'gps' &&
+                localStorage.getItem('zad_travel_updates') === '1';
+            const result = await syncTravel(prompt);
+            const message = toggle.checked && !result?.authorized
+                ? 'اسمح بالموقع دائمًا من إعدادات الهاتف لتحديث الأذان أثناء السفر.' : '';
+            status.textContent = root.ZadI18n?.t(message) || message;
+        };
+        const sync = () => update().catch(console.warn);
+        toggle.addEventListener('change', async () => {
+            toggle.disabled = true;
+            let cityChanged = false;
+            try {
+                if (toggle.checked) {
+                    const accepted = typeof dialog.showModal === 'function'
+                        ? await new Promise(resolve => {
+                            dialog.returnValue = 'cancel';
+                            dialog.addEventListener('close', () => resolve(dialog.returnValue === 'allow'), {once: true});
+                            dialog.showModal();
+                        })
+                        : root.confirm(dialog.querySelector('p').textContent);
+                    if (!accepted) { toggle.checked = false; return; }
+                    await get({refresh: true});
+                    cityChanged = localStorage.getItem('selected_prayer_city') !== 'gps';
+                    if (cityChanged) {
+                        await root.NativeAdhanService?.cancelPrayerAlarms?.();
+                    }
+                    localStorage.setItem('selected_prayer_city', 'gps');
+                    localStorage.setItem('user_manually_selected_city', 'true');
+                    localStorage.setItem('zad_travel_updates', '1');
+                    if (citySelect) {
+                        if (!Array.from(citySelect.options).some(option => option.value === 'gps')) {
+                            citySelect.add(new Option(root.ZadI18n?.t('الموقع الحالي (GPS)') || 'الموقع الحالي (GPS)', 'gps'));
+                        }
+                        citySelect.value = 'gps';
+                    }
+                } else {
+                    localStorage.removeItem('zad_travel_updates');
+                }
+                await update(toggle.checked);
+                if (toggle.checked && root.Capacitor.getPlatform?.() === 'ios') {
+                    const minutes = root.NativeAdhanService?.getNotificationSettings().prePrayerInterval || 5;
+                    await root.Capacitor.Plugins.PrayerTravel.remember({minutes});
+                }
+                if (cityChanged) root.location.assign("services.html#prayer-times");
+            } catch (error) {
+                toggle.checked = localStorage.getItem('zad_travel_updates') === '1';
+                const message = errorMessage(error);
+                status.textContent = root.ZadI18n?.t(message) || message;
+            } finally {
+                toggle.disabled = false;
+            }
+        });
+        citySelect?.addEventListener('change', () => queueMicrotask(sync));
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+        sync();
+    }
+    if (typeof document !== 'undefined') {
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initTravelSettings, {once:true});
+        else initTravelSettings();
+    }
     root.ZadLocation = { get, current, saved, valid, errorMessage, hasPermission, syncTravel };
 })(window);

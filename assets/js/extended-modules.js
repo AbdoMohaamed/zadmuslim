@@ -669,7 +669,7 @@ function initSeasonsOfWorship() {
         const now = new Date().getTime();
         const seasons = getSeasonsList();
 
-        seasons.forEach(season => {
+        seasons.forEach((season, index) => {
             const diff = season.targetDate.getTime() - now;
             const isToday = diff <= 0 && diff > -86400000;
             const validDiff = Math.max(0, diff);
@@ -678,17 +678,21 @@ function initSeasonsOfWorship() {
             const hours = Math.floor((validDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
             const minutes = Math.floor((validDiff % (1000 * 60 * 60)) / (1000 * 60));
 
-            const card = document.createElement("div");
-            card.className = "season-card";
+            const isNext = index === 0;
+            const card = document.createElement("article");
+            card.className = `season-card${isNext ? " is-next-season" : ""}${isToday ? " is-today-season" : ""}`;
             card.innerHTML = `
-                <div class="season-card-icon"><i class="fa-solid ${season.icon}"></i></div>
+                <div class="season-card-head">
+                    <div class="season-card-icon"><i class="fa-solid ${season.icon}" aria-hidden="true"></i></div>
+                    ${isNext ? `<span class="season-next-badge">${isToday ? "موعد اليوم المبارك ✨" : "أقرب موسم قادم ✨"}</span>` : ""}
+                </div>
                 <h3 class="season-card-title">${season.title}</h3>
-                <div class="season-card-date"><i class="fa-solid fa-calendar-day text-gold"></i> ${season.dateStr}</div>
-                
+                <div class="season-card-date"><i class="fa-solid fa-calendar-day text-gold" aria-hidden="true"></i> ${season.dateStr}</div>
+
                 <div class="season-countdown-box">
                     ${isToday ? `
-                        <div style="width: 100%; color: var(--emerald-400); font-weight: 700; font-size: 1.05rem; text-align: center; padding: 0.3rem;">
-                            <i class="fa-solid fa-star"></i> اليوم هو الموعد المبارك! تقبل الله طاعتكم ✨
+                        <div class="season-today-banner">
+                            <i class="fa-solid fa-star" aria-hidden="true"></i> اليوم هو الموعد المبارك! تقبل الله طاعتكم ✨
                         </div>
                     ` : `
                         <div class="countdown-unit">
@@ -1806,48 +1810,144 @@ function drawEnhancedDuaCard(isAnimated = false) {
         canvas.height = height;
     }
 
-    // 1. تدرجات الألوان الفاخرة
-    let bgGradient;
-    let borderColor = "#d4af37";
-    let textColor = "#ffffff";
-    let subTextColor = "#cbd5e1";
-    let accentGold = "#d4af37";
+    const isSquare = height <= 1080;
+    const isMedium = height > 1080 && height <= 1400;
+
+    // 1. لوحة ألوان فاخرة متناغمة مع هوية زاد المسلم
+    let palette = {
+        bg: ["#061B14", "#0D2F23", "#05140F"],
+        glowCenter: "rgba(212, 175, 55, 0.16)",
+        glowTop: "rgba(16, 185, 129, 0.12)",
+        vignette: "rgba(0, 0, 0, 0.45)",
+        panelFill: "rgba(255, 255, 255, 0.036)",
+        panelBorder: "rgba(223, 185, 76, 0.22)",
+        borderColor: "rgba(223, 185, 76, 0.56)",
+        subtleBorder: "rgba(223, 185, 76, 0.2)",
+        textColor: "#FBF1D4",
+        subTextColor: "#B3CEBF",
+        accentGold: "#E5C158",
+        pillBg: "rgba(229, 193, 88, 0.14)",
+        textShadow: "rgba(0, 0, 0, 0.42)",
+        particleRgb: "229, 193, 88"
+    };
 
     if (currentCardTheme === "emerald") {
-        bgGradient = ctx.createLinearGradient(0, 0, 0, height);
-        bgGradient.addColorStop(0, "#042f24");
-        bgGradient.addColorStop(0.5, "#011a14");
-        bgGradient.addColorStop(1, "#042f24");
-        borderColor = "#10b981";
-        accentGold = "#6ee7b7";
+        palette = {
+            bg: ["#04271D", "#0E4A36", "#052218"],
+            glowCenter: "rgba(52, 211, 153, 0.16)",
+            glowTop: "rgba(229, 193, 88, 0.14)",
+            vignette: "rgba(1, 15, 10, 0.44)",
+            panelFill: "rgba(255, 255, 255, 0.045)",
+            panelBorder: "rgba(229, 193, 88, 0.24)",
+            borderColor: "rgba(229, 193, 88, 0.52)",
+            subtleBorder: "rgba(110, 231, 183, 0.2)",
+            textColor: "#FFFFFF",
+            subTextColor: "#BBE7D7",
+            accentGold: "#E8C75E",
+            pillBg: "rgba(232, 199, 94, 0.16)",
+            textShadow: "rgba(0, 0, 0, 0.36)",
+            particleRgb: "232, 199, 94"
+        };
     } else if (currentCardTheme === "burgundy") {
-        bgGradient = ctx.createLinearGradient(0, 0, 0, height);
-        bgGradient.addColorStop(0, "#4a0e17");
-        bgGradient.addColorStop(0.5, "#25050a");
-        bgGradient.addColorStop(1, "#4a0e17");
-        borderColor = "#d4af37";
-        accentGold = "#fbbf24";
+        palette = {
+            bg: ["#320B13", "#4F121E", "#23070D"],
+            glowCenter: "rgba(230, 186, 78, 0.15)",
+            glowTop: "rgba(244, 114, 182, 0.08)",
+            vignette: "rgba(12, 2, 5, 0.48)",
+            panelFill: "rgba(255, 255, 255, 0.04)",
+            panelBorder: "rgba(235, 194, 88, 0.24)",
+            borderColor: "rgba(235, 194, 88, 0.54)",
+            subtleBorder: "rgba(235, 194, 88, 0.2)",
+            textColor: "#FFF6E5",
+            subTextColor: "#E2C3C8",
+            accentGold: "#F2C963",
+            pillBg: "rgba(242, 201, 99, 0.15)",
+            textShadow: "rgba(0, 0, 0, 0.45)",
+            particleRgb: "242, 201, 99"
+        };
     } else if (currentCardTheme === "parchment") {
-        bgGradient = ctx.createLinearGradient(0, 0, 0, height);
-        bgGradient.addColorStop(0, "#fbf8ee");
-        bgGradient.addColorStop(0.5, "#f3eedd");
-        bgGradient.addColorStop(1, "#fbf8ee");
-        borderColor = "#aa820a";
-        textColor = "#1f2937";
-        subTextColor = "#4b5563";
-        accentGold = "#b45309";
+        palette = {
+            bg: ["#FCF9F2", "#F4EDE0", "#EAE0CD"],
+            glowCenter: "rgba(186, 141, 44, 0.12)",
+            glowTop: "rgba(255, 255, 255, 0.65)",
+            vignette: "rgba(120, 92, 34, 0.12)",
+            panelFill: "rgba(255, 255, 255, 0.54)",
+            panelBorder: "rgba(158, 116, 22, 0.24)",
+            borderColor: "rgba(158, 116, 22, 0.52)",
+            subtleBorder: "rgba(158, 116, 22, 0.2)",
+            textColor: "#183029",
+            subTextColor: "#4D665D",
+            accentGold: "#9E7416",
+            pillBg: "rgba(158, 116, 22, 0.11)",
+            textShadow: "rgba(255, 255, 255, 0.55)",
+            particleRgb: "166, 124, 28"
+        };
     } else {
-        // royal-navy
-        bgGradient = ctx.createLinearGradient(0, 0, 0, height);
-        bgGradient.addColorStop(0, "#0b172a");
-        bgGradient.addColorStop(0.5, "#030712");
-        bgGradient.addColorStop(1, "#0b172a");
-        borderColor = "#d4af37";
-        accentGold = "#f59e0b";
+        // royal-navy / midnight luxury
+        palette = {
+            bg: ["#0A1220", "#132036", "#070C16"],
+            glowCenter: "rgba(223, 185, 76, 0.15)",
+            glowTop: "rgba(56, 189, 248, 0.08)",
+            vignette: "rgba(0, 0, 0, 0.5)",
+            panelFill: "rgba(255, 255, 255, 0.036)",
+            panelBorder: "rgba(223, 185, 76, 0.22)",
+            borderColor: "rgba(223, 185, 76, 0.52)",
+            subtleBorder: "rgba(223, 185, 76, 0.18)",
+            textColor: "#FAF2DA",
+            subTextColor: "#B7C6D9",
+            accentGold: "#E8C054",
+            pillBg: "rgba(232, 192, 84, 0.14)",
+            textShadow: "rgba(0, 0, 0, 0.45)",
+            particleRgb: "232, 192, 84"
+        };
     }
 
+    const bgGradient = ctx.createLinearGradient(0, 0, width * 0.65, height);
+    bgGradient.addColorStop(0, palette.bg[0]);
+    bgGradient.addColorStop(0.5, palette.bg[1]);
+    bgGradient.addColorStop(1, palette.bg[2]);
     ctx.fillStyle = bgGradient;
     ctx.fillRect(0, 0, width, height);
+
+    // إضاءة محيطية ناعمة وتظليل أطراف راقٍ
+    if (typeof ctx.createRadialGradient === "function") {
+        const centerGlow = ctx.createRadialGradient(width / 2, height * 0.5, 40, width / 2, height * 0.5, width * 0.72);
+        centerGlow.addColorStop(0, palette.glowCenter);
+        centerGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = centerGlow;
+        ctx.fillRect(0, 0, width, height);
+
+        const topGlow = ctx.createRadialGradient(width / 2, height * 0.14, 20, width / 2, height * 0.14, width * 0.6);
+        topGlow.addColorStop(0, palette.glowTop);
+        topGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = topGlow;
+        ctx.fillRect(0, 0, width, height);
+
+        const vignette = ctx.createRadialGradient(width / 2, height / 2, width * 0.34, width / 2, height / 2, Math.max(width, height) * 0.75);
+        vignette.addColorStop(0, "rgba(0, 0, 0, 0)");
+        vignette.addColorStop(1, palette.vignette);
+        ctx.fillStyle = vignette;
+        ctx.fillRect(0, 0, width, height);
+    }
+
+    // هندسة إسلامية خفيفة في الخلفية (نجمة ربع الحزب + قوس محراب)
+    ctx.save();
+    ctx.translate(width / 2, height / 2);
+    ctx.strokeStyle = palette.subtleBorder;
+    const starSize = isSquare ? 280 : 350;
+    ctx.globalAlpha = 0.24;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, starSize * 0.94, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 0.32;
+    for (let i = 0; i < 2; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI) / 4);
+        ctx.strokeRect(-starSize / 2, -starSize / 2, starSize, starSize);
+        ctx.restore();
+    }
+    ctx.restore();
 
     // رسم الجزيئات النورانية المتحركة إذا كان في وضع الفيديو / الأنيميشن
     if (isAnimated || currentCardOutputType === "video") {
@@ -1859,7 +1959,7 @@ function drawEnhancedDuaCard(isAnimated = false) {
             if (p.x < 0) p.x = width;
             if (p.x > width) p.x = 0;
 
-            ctx.fillStyle = `rgba(212, 175, 55, ${p.opacity})`;
+            ctx.fillStyle = `rgba(${palette.particleRgb}, ${p.opacity})`;
             ctx.beginPath();
             ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
             ctx.fill();
@@ -1867,58 +1967,130 @@ function drawEnhancedDuaCard(isAnimated = false) {
         ctx.restore();
     }
 
-    // 2. إطار إسلامي مزدوج مزخرف
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = borderColor;
-    ctx.strokeRect(40, 40, width - 80, height - 80);
-
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(55, 55, width - 110, height - 110);
-
-    // زخارف الأركان
-    const cornerSize = 40;
-    const drawCorner = (x, y) => {
-        ctx.save();
-        ctx.strokeStyle = accentGold;
-        ctx.lineWidth = 3;
+    // 2. إطار إسلامي مزدوج بحواف ناعمة وزخارف أركان هندسية أنيقة
+    const outerPad = 46;
+    const innerPad = 62;
+    ctx.save();
+    ctx.strokeStyle = palette.borderColor;
+    ctx.lineWidth = 3;
+    if (typeof ctx.roundRect === "function") {
         ctx.beginPath();
-        ctx.arc(x, y, cornerSize, 0, Math.PI * 2);
+        ctx.roundRect(outerPad, outerPad, width - outerPad * 2, height - outerPad * 2, 28);
         ctx.stroke();
+        ctx.strokeStyle = palette.subtleBorder;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(innerPad, innerPad, width - innerPad * 2, height - innerPad * 2, 20);
+        ctx.stroke();
+    } else {
+        ctx.strokeRect(outerPad, outerPad, width - outerPad * 2, height - outerPad * 2);
+        ctx.strokeStyle = palette.subtleBorder;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(innerPad, innerPad, width - innerPad * 2, height - innerPad * 2);
+    }
+
+    const drawCornerFiligree = (x, y, sx, sy) => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(sx, sy);
+        ctx.strokeStyle = palette.accentGold;
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 48);
+        ctx.lineTo(0, 0);
+        ctx.lineTo(48, 0);
+        ctx.stroke();
+        ctx.lineWidth = 1.5;
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath();
+        ctx.moveTo(12, 34);
+        ctx.lineTo(12, 12);
+        ctx.lineTo(34, 12);
+        ctx.stroke();
+        ctx.globalAlpha = 0.92;
+        ctx.fillStyle = palette.accentGold;
+        ctx.beginPath();
+        ctx.moveTo(22, 17);
+        ctx.lineTo(27, 22);
+        ctx.lineTo(22, 27);
+        ctx.lineTo(17, 22);
+        ctx.closePath();
+        ctx.fill();
         ctx.restore();
     };
-    drawCorner(55, 55);
-    drawCorner(width - 55, 55);
-    drawCorner(55, height - 55);
-    drawCorner(width - 55, height - 55);
+    drawCornerFiligree(outerPad + 16, outerPad + 16, 1, 1);
+    drawCornerFiligree(width - outerPad - 16, outerPad + 16, -1, 1);
+    drawCornerFiligree(outerPad + 16, height - outerPad - 16, 1, -1);
+    drawCornerFiligree(width - outerPad - 16, height - outerPad - 16, -1, -1);
+    ctx.restore();
+
+    const drawDivider = (centerY, span) => {
+        ctx.save();
+        const lineGrad = ctx.createLinearGradient(width / 2 - span, centerY, width / 2 + span, centerY);
+        lineGrad.addColorStop(0, "rgba(212, 175, 55, 0)");
+        lineGrad.addColorStop(0.25, palette.borderColor);
+        lineGrad.addColorStop(0.5, palette.accentGold);
+        lineGrad.addColorStop(0.75, palette.borderColor);
+        lineGrad.addColorStop(1, "rgba(212, 175, 55, 0)");
+        ctx.strokeStyle = lineGrad;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(width / 2 - span, centerY);
+        ctx.lineTo(width / 2 + span, centerY);
+        ctx.stroke();
+
+        ctx.fillStyle = palette.accentGold;
+        ctx.beginPath();
+        ctx.moveTo(width / 2, centerY - 7);
+        ctx.lineTo(width / 2 + 7, centerY);
+        ctx.lineTo(width / 2, centerY + 7);
+        ctx.lineTo(width / 2 - 7, centerY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+    };
 
     // 3. نصوص البطاقة
     ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     ctx.direction = "rtl";
 
     // البسملة
-    ctx.fillStyle = accentGold;
-    ctx.font = "bold 38px 'Amiri', 'Traditional Arabic', serif";
-    ctx.fillText("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", width / 2, height * 0.12);
+    const basmalaY = isSquare ? 128 : (isMedium ? 148 : 210);
+    ctx.fillStyle = palette.accentGold;
+    ctx.font = `bold ${isSquare ? 34 : 40}px 'Amiri', 'Traditional Arabic', serif`;
+    ctx.fillText("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", width / 2, basmalaY);
 
     // شريط الإهداء
     const recipientInput = document.getElementById("dua-card-recipient-input");
     const recipientName = (recipientInput && recipientInput.value.trim()) || ((typeof DECEASED_INFO !== "undefined" && DECEASED_INFO.name) ? DECEASED_INFO.name : "فقيدنا الغالي");
 
-    ctx.fillStyle = subTextColor;
-    ctx.font = "32px 'Tajawal', sans-serif";
-    ctx.fillText(`صدقة جارية ودعاء لروح`, width / 2, height * 0.18);
+    const subY = basmalaY + (isSquare ? 56 : 74);
+    ctx.fillStyle = palette.subTextColor;
+    ctx.font = `600 ${isSquare ? 26 : 30}px 'Tajawal', sans-serif`;
+    ctx.fillText("صدقة جارية ودعاء لروح", width / 2, subY);
 
-    ctx.fillStyle = accentGold;
-    ctx.font = "bold 44px 'Tajawal', sans-serif";
-    ctx.fillText(recipientName, width / 2, height * 0.23);
+    const nameY = subY + (isSquare ? 54 : 68);
+    ctx.font = `bold ${isSquare ? 38 : 44}px 'Tajawal', sans-serif`;
+    const nameWidth = Math.min(ctx.measureText(recipientName).width + 76, width - 220);
+    const pillH = isSquare ? 62 : 70;
+    ctx.save();
+    ctx.fillStyle = palette.pillBg;
+    ctx.strokeStyle = palette.borderColor;
+    ctx.lineWidth = 1.5;
+    if (typeof ctx.roundRect === "function") {
+        ctx.beginPath();
+        ctx.roundRect(width / 2 - nameWidth / 2, nameY - pillH / 2, nameWidth, pillH, pillH / 2);
+        ctx.fill();
+        ctx.stroke();
+    }
+    ctx.restore();
+    ctx.fillStyle = palette.accentGold;
+    ctx.fillText(recipientName, width / 2, nameY + 2);
 
-    // خط فاصل مزخرف
-    ctx.strokeStyle = borderColor;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(width / 2 - 220, height * 0.26);
-    ctx.lineTo(width / 2 + 220, height * 0.26);
-    ctx.stroke();
+    const dividerTopY = nameY + (isSquare ? 54 : 74);
+    drawDivider(dividerTopY, 210);
 
     // استخراج النص المحدد
     let mainText = "اللهم اغفر له وارحمه، وعافه واعف عنه، وأكرم نزله، ووسع مدخله، واغسله بالماء والثلج والبرد، ونقه من الذنوب والخطايا كما ينقى الثوب الأبيض من الدنس.";
@@ -1931,45 +2103,89 @@ function drawEnhancedDuaCard(isAnimated = false) {
         mainText = templateSelect.value;
     }
 
-    ctx.fillStyle = textColor;
-    ctx.font = "bold 42px 'Amiri', 'Traditional Arabic', serif";
+    // قياس وتكييف خط الدعاء تلقائياً لمنع أي تداخل مع التذييل
+    const footerY = height - (isSquare ? 112 : 150);
+    const contentTop = dividerTopY + (isSquare ? 40 : 62);
+    const contentBottom = footerY - (isSquare ? 110 : 145);
+    const maxContentHeight = Math.max(220, contentBottom - contentTop);
+    const maxTextWidth = width - 228;
 
-    // التفاف الأسطر
-    const maxWidth = width - 200;
-    const lineHeight = 68;
-    const words = mainText.split(" ");
-    let line = "";
-    const lines = [];
+    let fontSize = isSquare ? 42 : 50;
+    let lineHeight = Math.round(fontSize * 1.65);
+    let lines = [];
 
-    for (let n = 0; n < words.length; n++) {
-        const testLine = line + words[n] + " ";
-        const metrics = ctx.measureText(testLine);
-        if (metrics.width > maxWidth && n > 0) {
-            lines.push(line);
-            line = words[n] + " ";
-        } else {
-            line = testLine;
+    const wrapLines = (size) => {
+        ctx.font = `bold ${size}px 'Amiri', 'Traditional Arabic', serif`;
+        const words = mainText.split(/\s+/);
+        const result = [];
+        let line = "";
+        for (let n = 0; n < words.length; n++) {
+            const testLine = line ? `${line} ${words[n]}` : words[n];
+            if (ctx.measureText(testLine).width > maxTextWidth && line) {
+                result.push(line);
+                line = words[n];
+            } else {
+                line = testLine;
+            }
         }
+        if (line) result.push(line);
+        return result;
+    };
+
+    while (fontSize >= 26) {
+        lines = wrapLines(fontSize);
+        lineHeight = Math.round(fontSize * 1.62);
+        if (lines.length * lineHeight <= maxContentHeight - 60) break;
+        fontSize -= 2;
     }
-    lines.push(line);
 
-    let startY = height * 0.38;
-    if (currentCardFormat === "story") startY = height * 0.42;
-    if (currentCardFormat === "post") startY = height * 0.35;
+    const totalTextHeight = lines.length * lineHeight;
+    const centerY = contentTop + (maxContentHeight / 2);
+    const panelPadY = isSquare ? 36 : 48;
+    const panelH = Math.min(maxContentHeight, totalTextHeight + panelPadY * 2);
+    const panelW = width - 168;
+    const panelX = (width - panelW) / 2;
+    const panelY = centerY - panelH / 2;
 
+    // بطاقة قراءة زجاجية خفيفة خلف الدعاء
+    ctx.save();
+    ctx.fillStyle = palette.panelFill;
+    ctx.strokeStyle = palette.panelBorder;
+    ctx.lineWidth = 1.6;
+    if (typeof ctx.roundRect === "function") {
+        ctx.beginPath();
+        ctx.roundRect(panelX, panelY, panelW, panelH, 30);
+        ctx.fill();
+        ctx.stroke();
+    } else {
+        ctx.fillRect(panelX, panelY, panelW, panelH);
+        ctx.strokeRect(panelX, panelY, panelW, panelH);
+    }
+    ctx.restore();
+
+    // رسم نص الدعاء مع ظل ناعم لوضوح مثالي
+    ctx.save();
+    ctx.fillStyle = palette.textColor;
+    ctx.font = `bold ${fontSize}px 'Amiri', 'Traditional Arabic', serif`;
+    ctx.shadowColor = palette.textShadow;
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 3;
+    const startY = centerY - (totalTextHeight / 2) + (lineHeight / 2);
     lines.forEach((l, i) => {
         ctx.fillText(l.trim(), width / 2, startY + (i * lineHeight));
     });
+    ctx.restore();
 
     // الختام
-    const footerY = height - 120;
-    ctx.fillStyle = accentGold;
-    ctx.font = "bold 32px 'Tajawal', sans-serif";
-    ctx.fillText("اللهم استجب واجعل ثواب هذا العمل نوراً وضياءً 🤲", width / 2, footerY - 40);
+    drawDivider(footerY - (isSquare ? 78 : 96), 175);
 
-    ctx.fillStyle = subTextColor;
-    ctx.font = "24px 'Tajawal', sans-serif";
-    ctx.fillText("زاد المسلم • تطبيق إسلامي شامل", width / 2, footerY);
+    ctx.fillStyle = palette.accentGold;
+    ctx.font = `bold ${isSquare ? 26 : 31}px 'Tajawal', sans-serif`;
+    ctx.fillText("اللهم استجب واجعل ثواب هذا العمل نوراً وضياءً 🤲", width / 2, footerY - (isSquare ? 38 : 48));
+
+    ctx.fillStyle = palette.subTextColor;
+    ctx.font = `600 ${isSquare ? 21 : 24}px 'Tajawal', sans-serif`;
+    ctx.fillText("زاد المسلم • تطبيق إسلامي شامل", width / 2, footerY + 4);
 }
 
 function downloadEnhancedDuaCard() {
@@ -2161,119 +2377,8 @@ function initEnhancedCategorizedDuas() {
             .replace(/'/g, "&#039;");
     }
 
-    // ترقية دالة رسم بطاقات الأدعية لتطابق بطاقات الأذكار
-    window.renderDuasCardsList = function(duasList) {
-        const gridContainer = document.getElementById("categorized-duas-grid");
-        if (!gridContainer) return;
-
-        gridContainer.innerHTML = "";
-
-        if (!duasList || duasList.length === 0) {
-            gridContainer.innerHTML = `
-                <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
-                    <i class="fa-solid fa-magnifying-glass fa-2x text-gold" style="margin-bottom: 0.8rem; opacity: 0.7;"></i>
-                    <p style="color: var(--text-primary); font-weight: 700; font-size: 1.1rem; margin-bottom: 0.4rem;">لا توجد أدعية مطابقة</p>
-                    <p style="font-size: 0.88rem;">يرجى اختيار تصنيف آخر أو تجربة كلمة بحث مختلفة</p>
-                </div>
-            `;
-            return;
-        }
-
-        duasList.forEach((dua, idx) => {
-            const card = document.createElement("div");
-            const duaId = dua.id || `dua_${idx}`;
-            const targetRepeat = dua.repeat || 1;
-            card.className = "azkar-card cat-dua-card";
-            card.id = `cat-dua-card-${duaId}`;
-            card.setAttribute("data-dua-id", duaId);
-
-            card.innerHTML = `
-                <div class="cat-dua-header">
-                    <h3 class="cat-dua-title">${safeEscape(dua.title)}</h3>
-                    <span class="cat-dua-category-badge"><i class="fa-solid fa-hands-praying text-gold"></i> دعاء نبوي مأثور</span>
-                </div>
-                <div class="azkar-text">"${safeEscape(dua.text)}"</div>
-                <div class="azkar-virtue">
-                    <i class="fa-solid fa-award text-gold"></i>
-                    <span>${safeEscape(dua.source)}</span>
-                </div>
-                <div class="azkar-footer">
-                    <div class="azkar-count-badge">
-                        <span>التكرار المستحب: <strong>${targetRepeat} مرات</strong></span>
-                    </div>
-                    <div class="cat-dua-actions-wrapper">
-                        <button type="button" class="azkar-tap-btn btn-repeat-dua" data-remaining="${targetRepeat}" title="انقر لتكرار الدعاء ونيل الأجر">
-                            <i class="fa-solid fa-hand-pointer"></i>
-                            <span class="btn-repeat-text">تبقى: ${targetRepeat}</span>
-                        </button>
-                        <button type="button" class="btn btn-outline btn-sm btn-icon-round btn-copy-cat-dua" title="نسخ الدعاء">
-                            <i class="fa-solid fa-copy"></i>
-                        </button>
-                        <button type="button" class="btn btn-outline btn-sm btn-icon-round btn-share-cat-dua" title="مشاركة الدعاء لواتساب">
-                            <i class="fa-brands fa-whatsapp" style="color: #25D366;"></i>
-                        </button>
-                    </div>
-                </div>
-            `;
-
-            // 1. زر النسخ
-            const copyBtn = card.querySelector(".btn-copy-cat-dua");
-            if (copyBtn) {
-                copyBtn.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    const textToCopy = `🤲 *${dua.title}*\n"${dua.text}"\n📍 [${dua.source}]\n\n🕊️ صدقة جارية: ${window.ZAD_APP_SHARE_URL}`;
-                    copyTextToClipboard(textToCopy);
-                    showToast("تم نسخ الدعاء بنجاح 📋");
-                });
-            }
-
-            // 2. زر المشاركة لواتساب
-            const shareBtn = card.querySelector(".btn-share-cat-dua");
-            if (shareBtn) {
-                shareBtn.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    const msg = `🤲 *${dua.title}*\n"${dua.text}"\n📍 [${dua.source}]\n\n🌸 من تطبيق زاد المسلم (صدقة جارية لوجه الله تعالى)\n📲 الرابط: ${window.ZAD_APP_SHARE_URL}`;
-                    const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
-                    window.open(url, "_blank");
-                });
-            }
-
-            // 3. زر التكرار التفاعلي بالصوت والاهتزاز وحالة الإتمام
-            const repeatBtn = card.querySelector(".btn-repeat-dua");
-            if (repeatBtn) {
-                repeatBtn.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    let rem = parseInt(repeatBtn.getAttribute("data-remaining"), 10);
-                    if (rem > 1) {
-                        rem--;
-                        repeatBtn.setAttribute("data-remaining", rem);
-                        const textEl = repeatBtn.querySelector(".btn-repeat-text");
-                        if (textEl) textEl.textContent = `تبقى: ${rem}`;
-                        if ("vibrate" in navigator) navigator.vibrate(25);
-                        if (typeof playTasbeehClickTone === "function") playTasbeehClickTone();
-                    } else if (rem === 1) {
-                        rem = 0;
-                        repeatBtn.setAttribute("data-remaining", 0);
-                        card.classList.add("is-finished");
-                        repeatBtn.classList.add("all-done");
-                        repeatBtn.innerHTML = '<i class="fa-solid fa-check-double"></i> <span>تم الدعاء بنجاح</span>';
-                        if ("vibrate" in navigator) navigator.vibrate([40, 60, 40]);
-                        if (typeof playCompletionChime === "function") playCompletionChime();
-                        showToast(`تقبل الله دعاءك وذكرك، وجعله في ميزان حسناتك 🌿🤲`);
-                    } else {
-                        // إعادة التعيين
-                        repeatBtn.setAttribute("data-remaining", targetRepeat);
-                        card.classList.remove("is-finished");
-                        repeatBtn.classList.remove("all-done");
-                        repeatBtn.innerHTML = `<i class="fa-solid fa-hand-pointer"></i> <span class="btn-repeat-text">تبقى: ${targetRepeat}</span>`;
-                    }
-                });
-            }
-
-            gridContainer.appendChild(card);
-        });
-    };
-
+    // تم نقل رسم بطاقات الأدعية المحدّث إلى app.js (قائمة عمودية + وضع التركيز + المفضلة)
+    // نُبقي scrollDuasContainer للتوافق مع التنقل الأفقي والاختبارات
     window.scrollDuasContainer = function(direction) {
         const container = document.getElementById("categorized-duas-grid");
         if (!container) return;
@@ -2294,15 +2399,6 @@ function initEnhancedCategorizedDuas() {
     const delta = (direction === "left" ? -scrollAmount : scrollAmount) * (rtl ? 1 : -1);
         container.scrollBy({ left: delta, behavior: "smooth" });
     };
-
-    // إعادة رسم القسم المفتوح حالياً بالتصميم المحدث فور التحميل
-    if (typeof CATEGORIZED_DUAS !== "undefined") {
-        const activeTab = document.querySelector(".duas-tab-btn.active");
-        const catKey = activeTab ? activeTab.getAttribute("data-cat") : "karb_debt";
-        if (CATEGORIZED_DUAS[catKey]) {
-            window.renderDuasCardsList(CATEGORIZED_DUAS[catKey].duas || []);
-        }
-    }
 }
 
 /* ==========================================================================

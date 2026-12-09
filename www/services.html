@@ -2,9 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <link rel="stylesheet" href="assets/css/loading-indicator.css?v=1">
-    <script src="assets/js/route-loading.js?v=2"></script>
-    <script src="assets/js/i18n-dictionary.js?v=20"></script>
+    <link rel="stylesheet" href="assets/css/loading-indicator.css?v=2">
+    <script src="assets/js/route-loading.js?v=3"></script>
+    <link rel="prefetch" href="index.html" as="document">
+    <script type="speculationrules">{"prefetch":[{"urls":["index.html","settings.html"],"eagerness":"moderate"}]}</script>
+    <script src="assets/js/i18n-dictionary.js?v=22"></script>
     <script src="assets/js/service-translations.js?v=2"></script>
     <script src="assets/js/i18n.js?v=20"></script>
     <link rel="stylesheet" href="assets/css/i18n.css?v=10">
@@ -50,8 +52,9 @@
     </script>
     
     <!-- تنسيقات الموقع المتطابقة مع النموذج المرجعي -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
-    <link rel="stylesheet" href="assets/css/style.css?v=118">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"></noscript>
+    <link rel="stylesheet" href="assets/css/style.css?v=134">
     
     <!-- نظام المظهر الموحد لمنع الوميض ومزامنة المظهر -->
     <script src="assets/js/theme-controller.js"></script>
@@ -65,7 +68,7 @@
 <script defer src="assets/js/brand-intro.js?v=1"></script>
 <link rel="stylesheet" href="assets/css/services-personal.css?v=28">
 <script src="assets/js/services-personal.js?v=6"></script>
-<link rel="stylesheet" href="assets/css/ask-zad.css?v=9">
+<link rel="stylesheet" href="assets/css/ask-zad.css?v=12">
     <link rel="stylesheet" href="assets/css/reading-font.css?v=4">
     <script defer src="assets/js/reading-font.js?v=7"></script>
 </head>
@@ -79,13 +82,9 @@
             </a>
             <nav class="links">
                 <a href="index.html#home">الرئيسية</a>
-                <a href="#islamic-media">مقتطفات إيمانية</a>
+                <a href="#islamic-media">مقتطفات</a>
             </nav>
             <div class="settings-header-actions" style="display: flex; align-items: center; gap: 8px;">
-<label class="zad-language-switch" title="لغة التطبيق">
- <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6h14M5 18h14"/></svg>
- <select data-language-select aria-label="لغة التطبيق"><option value="ar" translate="no" lang="ar">العربية</option><option value="en" translate="no" lang="en">English</option><option value="ur" translate="no" lang="ur">اردو</option></select>
-</label>
                 <button class="btn outline btn-theme-toggle settings-action-btn" id="btn-toggle-theme-nav" title="المظهر النهاري / الليلي" aria-label="تبديل المظهر">
                     <i class="fa-solid fa-circle-half-stroke text-gold" id="theme-toggle-icon"></i>
                 </button>
@@ -245,6 +244,7 @@
                         <div class="service-info">
                             <h3>أذكار الصباح والمساء</h3>
                             <p>أذكار يومك مع حفظ تقدمك.</p>
+                            <span class="service-live-badge" id="services-azkar-badge" hidden></span>
                         </div>
                     </div>
                     <span class="service-action-link">تصفح الأذكار ←</span>
@@ -265,6 +265,7 @@
                         <div class="service-info">
                             <h3>السبحة</h3>
                             <p>عداد تسبيح ذكي تفاعلي.</p>
+                            <span class="service-live-badge" id="services-tasbih-badge" hidden></span>
                         </div>
                     </div>
                     <span class="service-action-link">فتح السبحة ←</span>
@@ -282,6 +283,7 @@
                         <div class="service-info">
                             <h3>الأدعية النبوية والقرآنية</h3>
                             <p>أدعية مصنفة للنسخ والمشاركة.</p>
+                            <span class="service-live-badge" id="services-duas-badge" hidden></span>
                         </div>
                     </div>
                     <span class="service-action-link">استعراض الأدعية ←</span>
@@ -378,7 +380,7 @@
                     <span class="service-action-link">قراءة القصص ←</span>
                 </a>
                 <a class="service-card" href="#islamic-media">
-                    <div class="service-card-top"><div class="service-icon-box"><i class="fa-solid fa-circle-play text-gold"></i> </div><div class="service-info"><h3>مقتطفات إيمانية</h3><p>شاهد المواعظ أو استمع لها.</p></div></div>
+                    <div class="service-card-top"><div class="service-icon-box"><i class="fa-solid fa-circle-play text-gold"></i> </div><div class="service-info"><h3>مقتطفات</h3><p>شاهد المواعظ أو استمع لها.</p></div></div>
                     <span class="service-action-link">تصفح المقتطفات ←</span>
                 </a>
             </div>
@@ -472,10 +474,6 @@
          ========================================== -->
     <div id="serviceFocusHeader" class="service-focus-header">
         <div class="shell container service-focus-bar">
-<label class="zad-language-switch" title="لغة التطبيق">
- <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6h14M5 18h14"/></svg>
- <select data-language-select aria-label="لغة التطبيق"><option value="ar" translate="no" lang="ar">العربية</option><option value="en" translate="no" lang="en">English</option><option value="ur" translate="no" lang="ur">اردو</option></select>
-</label>
             <button type="button" class="btn-focus-back" id="btnServiceFocusBack" aria-label="رجوع" title="رجوع" onclick="returnFromService()">
                 <i class="fa-solid fa-arrow-right"></i>
             </button>
@@ -945,18 +943,23 @@
                     </p>
                 </div>
             </div>
-            <!-- بطاقة التحكم والعد التنازلي لمواقيت الصلاة -->
-            <div class="prayer-times-card">
-                <div class="prayer-schedule-status" id="prayer-schedule-status" hidden>
-                    <strong data-prayer-place></strong>
-                    <span data-prayer-status role="status"></span>
-                    <small data-prayer-location hidden></small>
-                    <a href="settings.html#zad-help-section" hidden>إعدادات التنبيهات</a>
-                </div>
-                <div class="prayer-times-meta">
-                    <div class="prayer-meta-group">
-                        <div class="prayer-location-selector">
-                            <i class="fa-solid fa-location-dot text-gold"></i>
+            <!-- بطاقة مواقيت الصلاة الحديثة -->
+            <div class="prayer-times-card prayer-times-v2">
+
+                <!-- الشريط العلوي: مركز الموقع والمدينة والتاريخ الهجري -->
+                <div class="prayer-times-meta prayer-page-topbar">
+                    <div class="prayer-location-hub">
+                        <div class="prayer-location-selector" id="prayer-location-selector">
+                            <button type="button" class="prayer-city-trigger" id="btn-open-city-picker" aria-haspopup="dialog" aria-controls="prayer-city-picker-sheet" aria-expanded="false">
+                                <span class="prayer-city-trigger-icon" aria-hidden="true">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </span>
+                                <span class="prayer-city-trigger-copy">
+                                    <span class="prayer-city-trigger-label" id="prayer-city-trigger-label">القاهرة (مصر)</span>
+                                    <span class="prayer-city-trigger-meta" id="prayer-city-trigger-meta">مدينة ثابتة</span>
+                                </span>
+                                <i class="fa-solid fa-chevron-down prayer-city-trigger-chevron" aria-hidden="true"></i>
+                            </button>
                             <label for="select-prayer-city" class="sr-only">اختر المدينة:</label>
                             <select id="select-prayer-city" class="prayer-city-select">
                                 <option value="gps" id="opt-auto-gps">📍 موقعي الحالي (تحديد تلقائي / GPS)</option>
@@ -976,91 +979,190 @@
                                     <option value="Zagazig">الزقازيق (الشرقية)</option>
                                     <option value="Assiut">أسيوط (مصر)</option>
                                 </optgroup>
-                                <optgroup label="العواصم والمدن العربية والإسلامية">
+                                <optgroup label="الخليج وبلاد الشام">
                                     <option value="Jerusalem">القدس الشريف (فلسطين)</option>
                                     <option value="Dubai">دبي (الإمارات)</option>
-                                    <option value="Kuwait">الكويت (الكويت)</option>
+                                    <option value="Abu Dhabi">أبو ظبي (الإمارات)</option>
+                                    <option value="Kuwait">الكويت</option>
                                     <option value="Doha">الدوحة (قطر)</option>
+                                    <option value="Muscat">مسقط (عمان)</option>
+                                    <option value="Manama">المنامة (البحرين)</option>
                                     <option value="Amman">عمّان (الأردن)</option>
+                                    <option value="Beirut">بيروت (لبنان)</option>
+                                    <option value="Baghdad">بغداد (العراق)</option>
+                                    <option value="Damascus">دمشق (سوريا)</option>
+                                </optgroup>
+                                <optgroup label="المغرب العربي والسودان">
+                                    <option value="Tunis">تونس</option>
+                                    <option value="Algiers">الجزائر</option>
+                                    <option value="Rabat">الرباط (المغرب)</option>
+                                    <option value="Tripoli">طرابلس (ليبيا)</option>
+                                    <option value="Khartoum">الخرطوم (السودان)</option>
+                                </optgroup>
+                                <optgroup label="مدن عالمية">
+                                    <option value="Istanbul">إسطنبول (تركيا)</option>
+                                    <option value="London">لندن (بريطانيا)</option>
+                                    <option value="Paris">باريس (فرنسا)</option>
+                                    <option value="New York">نيويورك (أمريكا)</option>
                                 </optgroup>
                             </select>
                         </div>
 
-                        <div id="prayer-travel-updates" hidden>
-                            <label><input type="checkbox"> تحديث الأذان أثناء السفر والتطبيق مغلق</label>
-                            <p>يُرسل موقعك الجديد إلى AlAdhan لتحديث مواقيت الصلاة أثناء السفر.</p>
-                            <p role="status" aria-live="polite"></p>
-                            <dialog class="travel-disclosure" aria-labelledby="travel-disclosure-title" aria-describedby="travel-disclosure-text">
-                                <h3 id="travel-disclosure-title">تحديث الأذان أثناء السفر والتطبيق مغلق</h3>
-                                <p id="travel-disclosure-text">إذا فعّلت تحديث الأذان أثناء السفر وسمحت بالموقع دائمًا، يرسل التطبيق إحداثيات موقعك الجديد إلى AlAdhan لتحديث التنبيهات حتى عندما يكون التطبيق مغلقًا. يمكنك إيقاف ذلك من مواقيت الصلاة أو من إعدادات أذونات الهاتف.</p>
-                                <form method="dialog"><button class="btn outline" value="cancel">إلغاء</button> <button class="btn solid" value="allow">متابعة</button></form>
-                            </dialog>
-                        </div>
-                        <div class="prayer-action-buttons">
-                            <button type="button" class="btn btn-outline btn-sm btn-gps-location" id="btn-gps-location" title="تحديد مواقيت الصلاة بدقة لموقعك الحالي حول العالم">
-                                <i class="fa-solid fa-location-crosshairs text-gold"></i>
-                                <span>موقعي (GPS)</span>
-                            </button>
-
-                            <button type="button" class="btn btn-outline btn-sm btn-toggle-adhan" id="btn-toggle-adhan" title="تشغيل أو كتم صوت الأذان عند مواقيت الصلاة">
-                                <i class="fa-solid fa-volume-high text-gold"></i>
-                                <span id="adhan-status-label">الأذان: مفعّل</span>
-                            </button>
-
-                            <button type="button" class="btn btn-outline btn-sm btn-select-muazzin" id="btn-select-muazzin" title="اختيار صوت المؤذن المفضل للأذان">
-                                <i class="fa-solid fa-microphone-lines text-gold"></i>
-                                <span id="selected-muazzin-label">صوت المؤذن</span>
-                            </button>
-
-                            <button type="button" class="btn btn-outline btn-sm btn-toggle-sticky-notif" id="btn-toggle-sticky-notification" title="تفعيل إشعار الصلاة والذكر الدائم في شريط الحالة">
-                                <i class="fa-solid fa-bell text-gold"></i>
-                                <span id="sticky-notif-label">إشعار شريط الحالة</span>
-                            </button>
-                        </div>
+                        <button type="button" class="btn btn-outline btn-sm btn-gps-location prayer-gps-chip" id="btn-gps-location" title="تحديد مواقيت الصلاة بدقة لموقعك الحالي حول العالم">
+                            <i class="fa-solid fa-location-crosshairs text-gold" aria-hidden="true"></i>
+                            <span>موقعي (GPS)</span>
+                        </button>
                     </div>
 
-                    <div class="prayer-hijri-badge" id="prayer-hijri-badge">
-                        <i class="fa-solid fa-moon text-gold"></i>
-                        <span id="prayer-hijri-text">التقويم الهجري المبارك</span>
-                    </div>
+                    <div class="prayer-hijri-controls">
+                        <div class="prayer-hijri-badge" id="prayer-hijri-badge">
+                            <i class="fa-solid fa-moon text-gold" aria-hidden="true"></i>
+                            <span id="prayer-hijri-text">التقويم الهجري المبارك</span>
+                        </div>
+                        <div class="prayer-meta-group prayer-controls-dock">
+                            <div class="prayer-action-buttons">
+                                <button type="button" class="btn btn-outline btn-sm btn-select-muazzin" id="btn-select-muazzin" title="اختيار صوت المؤذن المفضل للأذان">
+                                    <i class="fa-solid fa-microphone-lines text-gold" aria-hidden="true"></i>
+                                    <span id="selected-muazzin-label">صوت المؤذن</span>
+                                </button>
 
-                    <div class="prayer-next-countdown">
-                        <span class="countdown-label">الصلاة القادمة: <strong id="next-prayer-name">جاري الحساب...</strong></span>
-                        <span class="countdown-badge" id="next-prayer-timer">--:--:--</span>
+                                <button type="button" class="btn btn-outline btn-sm btn-toggle-adhan" id="btn-toggle-adhan" title="تشغيل أو كتم صوت الأذان عند مواقيت الصلاة">
+                                    <i class="fa-solid fa-volume-high text-gold" aria-hidden="true"></i>
+                                    <span id="adhan-status-label">الأذان: مفعّل</span>
+                                </button>
+        
+                                <button type="button" class="btn btn-outline btn-sm btn-toggle-sticky-notif" id="btn-toggle-sticky-notification" title="تفعيل إشعار الصلاة والذكر الدائم في شريط الحالة">
+                                    <i class="fa-solid fa-bell text-gold" aria-hidden="true"></i>
+                                    <span id="sticky-notif-label">إشعار شريط الحالة</span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- شبكة أوقات الصلوات الخمس والشروق -->
-                <div class="prayer-times-grid" id="prayer-times-grid">
-                    <div class="prayer-time-item" id="prayer-fajr">
-                        <span class="prayer-name">الفجر</span>
-                        <span class="prayer-time" id="time-fajr">--:--</span>
-                        <span class="prayer-status-label"></span>
+                <!-- قائمة اختيار المدينة واللوكيشن المخصصة (Bottom Sheet على الموبايل وModal على الكمبيوتر) -->
+                <dialog id="prayer-city-picker-sheet" class="prayer-city-sheet" aria-labelledby="prayer-city-sheet-title">
+                    <div class="prayer-city-sheet-shell">
+                        <div class="prayer-city-sheet-handle" aria-hidden="true"></div>
+                        <div class="prayer-city-sheet-header">
+                            <div>
+                                <h3 id="prayer-city-sheet-title">اختر المدينة أو الموقع</h3>
+                                <p class="prayer-city-sheet-sub">تُحدَّث المواقيت والتنبيهات تلقائيًا حسب اختيارك</p>
+                            </div>
+                            <button type="button" class="prayer-city-sheet-close" id="btn-close-city-picker" aria-label="إغلاق">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            </button>
+                        </div>
+
+                        <button type="button" class="prayer-picker-gps-card" id="btn-picker-gps">
+                            <span class="prayer-picker-gps-icon" aria-hidden="true">
+                                <i class="fa-solid fa-location-crosshairs"></i>
+                            </span>
+                            <span class="prayer-picker-gps-copy">
+                                <strong>استخدام موقعي الحالي (GPS)</strong>
+                                <small id="picker-gps-status">تحديد تلقائي دقيق لموقعك الحالي حول العالم</small>
+                            </span>
+                            <span class="prayer-picker-gps-action">تحديد</span>
+                        </button>
+
+                        <div class="prayer-city-search-wrap">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="prayer-city-search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث عن مدينتك (القاهرة، مكة، الرياض، دبي، London)...">
+                            <button type="button" class="prayer-city-search-clear" id="btn-clear-city-search" hidden aria-label="مسح البحث">
+                                <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>
+                            </button>
+                        </div>
+
+                        <div class="prayer-city-list" id="prayer-city-list" role="listbox" aria-label="قائمة المدن"></div>
                     </div>
-                    <div class="prayer-time-item" id="prayer-sunrise">
-                        <span class="prayer-name">الشروق</span>
-                        <span class="prayer-time" id="time-sunrise">--:--</span>
-                        <span class="prayer-status-label"></span>
+                </dialog>
+
+                <!-- التخطيط الرئيسي: بطاقة الصلاة القادمة + قائمة الصلوات -->
+                <div class="prayer-times-layout">
+                    <div class="prayer-hero-column">
+                        <!-- بطاقة العد التنازلي البارزة للصلاة القادمة -->
+                        <div class="prayer-next-countdown prayer-hero-stage">
+                            <div class="prayer-hero-top">
+                                <span class="countdown-label prayer-hero-eyebrow">
+                                    <span class="prayer-live-dot" aria-hidden="true"></span>
+                                    الصلاة القادمة
+                                </span>
+                                <span class="prayer-hero-exact-time" id="next-prayer-exact-time">--:--</span>
+                            </div>
+                            <div class="prayer-hero-body">
+                                <strong class="prayer-hero-name" id="next-prayer-name">جاري الحساب...</strong>
+                                <span class="countdown-badge prayer-hero-timer" id="next-prayer-timer">--:--:--</span>
+                            </div>
+                            <div class="prayer-hero-progress-track" aria-hidden="true">
+                                <div class="prayer-hero-progress-fill" id="prayer-hero-progress-bar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- أزرار التحكم السريعة للأذان والتنبيهات -->
                     </div>
-                    <div class="prayer-time-item" id="prayer-dhuhr">
-                        <span class="prayer-name">الظهر</span>
-                        <span class="prayer-time" id="time-dhuhr">--:--</span>
-                        <span class="prayer-status-label"></span>
-                    </div>
-                    <div class="prayer-time-item" id="prayer-asr">
-                        <span class="prayer-name">العصر</span>
-                        <span class="prayer-time" id="time-asr">--:--</span>
-                        <span class="prayer-status-label"></span>
-                    </div>
-                    <div class="prayer-time-item" id="prayer-maghrib">
-                        <span class="prayer-name">المغرب</span>
-                        <span class="prayer-time" id="time-maghrib">--:--</span>
-                        <span class="prayer-status-label"></span>
-                    </div>
-                    <div class="prayer-time-item" id="prayer-isha">
-                        <span class="prayer-name">العشاء</span>
-                        <span class="prayer-time" id="time-isha">--:--</span>
-                        <span class="prayer-status-label"></span>
+
+                    <!-- قائمة أوقات الصلوات الخمس والشروق بشكل زمني مرتب -->
+                    <div class="prayer-times-grid prayer-timeline-list" id="prayer-times-grid">
+                        <div class="prayer-time-item" id="prayer-fajr" data-phase="fajr">
+                            <div class="prayer-row-start">
+                                <span class="prayer-phase-icon" aria-hidden="true"><i class="fa-solid fa-cloud-moon"></i></span>
+                                <div class="prayer-row-info">
+                                    <span class="prayer-name">الفجر</span>
+                                    <span class="prayer-status-label"></span>
+                                </div>
+                            </div>
+                            <span class="prayer-time" id="time-fajr">--:--</span>
+                        </div>
+                        <div class="prayer-time-item is-sunrise" id="prayer-sunrise" data-phase="sunrise">
+                            <div class="prayer-row-start">
+                                <span class="prayer-phase-icon" aria-hidden="true"><i class="fa-regular fa-sun"></i></span>
+                                <div class="prayer-row-info">
+                                    <span class="prayer-name">الشروق</span>
+                                    <span class="prayer-status-label"></span>
+                                </div>
+                            </div>
+                            <span class="prayer-time" id="time-sunrise">--:--</span>
+                        </div>
+                        <div class="prayer-time-item" id="prayer-dhuhr" data-phase="dhuhr">
+                            <div class="prayer-row-start">
+                                <span class="prayer-phase-icon" aria-hidden="true"><i class="fa-solid fa-sun"></i></span>
+                                <div class="prayer-row-info">
+                                    <span class="prayer-name">الظهر</span>
+                                    <span class="prayer-status-label"></span>
+                                </div>
+                            </div>
+                            <span class="prayer-time" id="time-dhuhr">--:--</span>
+                        </div>
+                        <div class="prayer-time-item" id="prayer-asr" data-phase="asr">
+                            <div class="prayer-row-start">
+                                <span class="prayer-phase-icon" aria-hidden="true"><i class="fa-solid fa-cloud-sun"></i></span>
+                                <div class="prayer-row-info">
+                                    <span class="prayer-name">العصر</span>
+                                    <span class="prayer-status-label"></span>
+                                </div>
+                            </div>
+                            <span class="prayer-time" id="time-asr">--:--</span>
+                        </div>
+                        <div class="prayer-time-item" id="prayer-maghrib" data-phase="maghrib">
+                            <div class="prayer-row-start">
+                                <span class="prayer-phase-icon" aria-hidden="true"><i class="fa-solid fa-moon"></i></span>
+                                <div class="prayer-row-info">
+                                    <span class="prayer-name">المغرب</span>
+                                    <span class="prayer-status-label"></span>
+                                </div>
+                            </div>
+                            <span class="prayer-time" id="time-maghrib">--:--</span>
+                        </div>
+                        <div class="prayer-time-item" id="prayer-isha" data-phase="isha">
+                            <div class="prayer-row-start">
+                                <span class="prayer-phase-icon" aria-hidden="true"><i class="fa-solid fa-star-and-crescent"></i></span>
+                                <div class="prayer-row-info">
+                                    <span class="prayer-name">العشاء</span>
+                                    <span class="prayer-status-label"></span>
+                                </div>
+                            </div>
+                            <span class="prayer-time" id="time-isha">--:--</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1158,57 +1260,53 @@
              قسم بوصلة القلوب والسكينة (Spiritual First-Aid)
              ========================================== -->
         <section id="mood-compass-section" class="service-view-section container" style="margin-bottom: 2rem;">
-            <div class="section-header">
-                <span class="section-tag"><i class="fa-solid fa-heart-pulse text-gold"></i> دواء القلب بالقرآن والدعاء</span>
-                <p class="section-desc">
-                    كيف تجد في قلبك الآن؟ اختر شعورك وسيدلك زاد المسلم على ما يطمئنك من آيات الذكر الحكيم والأدعية النبوية المأثورة:
-                </p>
-            </div>
             <div id="mood-compass-slot">
                 <div class="mood-compass-card">
                     <div class="mood-compass-header">
                         <div class="mood-compass-title-wrap">
-                            <span class="mood-icon-tag"><i class="fa-solid fa-heart-pulse text-gold"></i></span>
+                            <span class="mood-icon-tag"><i class="fa-solid fa-heart-pulse text-gold" aria-hidden="true"></i></span>
                             <div>
+                                <span class="mood-kicker">دواء القلب بالقرآن والدعاء</span>
                                 <h3 class="mood-compass-title">بوصلة القلوب والسكينة 🌿</h3>
-                                <p class="mood-compass-subtitle">كيف تجد في قلبك الآن؟ اختر شعورك وسيدلك زاد المسلم على ما يطمئنك:</p>
+                                <p class="mood-compass-subtitle">كيف تجد في قلبك الآن؟ اختر شعورك وستظهر لك مباشرة آية ودعاء وذكر يطمئن قلبك.</p>
                             </div>
                         </div>
                     </div>
                     <div class="mood-pills-grid">
-                        <button type="button" class="mood-pill-btn" onclick="MoodCompass.openMoodModal('sadness')" title="حزين أو مهموم">
+                        <button type="button" class="mood-pill-btn" data-mood-id="sadness" onclick="MoodCompass.openMoodModal('sadness')" title="حزين أو مهموم">
                             <span class="mood-pill-emoji">😔</span>
                             <span class="mood-pill-txt">حزين أو مهموم</span>
                         </button>
-                        <button type="button" class="mood-pill-btn" onclick="MoodCompass.openMoodModal('anxiety')" title="قلق أو متوتر">
+                        <button type="button" class="mood-pill-btn" data-mood-id="anxiety" onclick="MoodCompass.openMoodModal('anxiety')" title="قلق أو متوتر">
                             <span class="mood-pill-emoji">😟</span>
                             <span class="mood-pill-txt">قلق أو متوتر</span>
                         </button>
-                        <button type="button" class="mood-pill-btn" onclick="MoodCompass.openMoodModal('sustenance')" title="ضيق في الرزق">
+                        <button type="button" class="mood-pill-btn" data-mood-id="sustenance" onclick="MoodCompass.openMoodModal('sustenance')" title="ضيق في الرزق">
                             <span class="mood-pill-emoji">🤲</span>
                             <span class="mood-pill-txt">ضيق في الرزق</span>
                         </button>
-                        <button type="button" class="mood-pill-btn" onclick="MoodCompass.openMoodModal('anger')" title="غاضب أو منفعل">
+                        <button type="button" class="mood-pill-btn" data-mood-id="anger" onclick="MoodCompass.openMoodModal('anger')" title="غاضب أو منفعل">
                             <span class="mood-pill-emoji">😡</span>
                             <span class="mood-pill-txt">غاضب أو منفعل</span>
                         </button>
-                        <button type="button" class="mood-pill-btn" onclick="MoodCompass.openMoodModal('hopelessness')" title="محبط أو ضعيف الهمة">
+                        <button type="button" class="mood-pill-btn" data-mood-id="hopelessness" onclick="MoodCompass.openMoodModal('hopelessness')" title="محبط أو ضعيف الهمة">
                             <span class="mood-pill-emoji">💔</span>
                             <span class="mood-pill-txt">محبط أو ضعيف الهمة</span>
                         </button>
-                        <button type="button" class="mood-pill-btn" onclick="MoodCompass.openMoodModal('gratitude')" title="ممتن وفرحان بنعمة">
+                        <button type="button" class="mood-pill-btn" data-mood-id="gratitude" onclick="MoodCompass.openMoodModal('gratitude')" title="ممتن وفرحان بنعمة">
                             <span class="mood-pill-emoji">🤍</span>
                             <span class="mood-pill-txt">ممتن وفرحان بنعمة</span>
                         </button>
-                        <button type="button" class="mood-pill-btn" onclick="MoodCompass.openMoodModal('fear')" title="خائف أو غير آمن">
+                        <button type="button" class="mood-pill-btn" data-mood-id="fear" onclick="MoodCompass.openMoodModal('fear')" title="خائف أو غير آمن">
                             <span class="mood-pill-emoji">😨</span>
                             <span class="mood-pill-txt">خائف أو غير آمن</span>
                         </button>
-                        <button type="button" class="mood-pill-btn" onclick="MoodCompass.openMoodModal('insomnia')" title="أرق وصعوبة نوم">
+                        <button type="button" class="mood-pill-btn" data-mood-id="insomnia" onclick="MoodCompass.openMoodModal('insomnia')" title="أرق وصعوبة نوم">
                             <span class="mood-pill-emoji">😴</span>
                             <span class="mood-pill-txt">أرق وصعوبة نوم</span>
                         </button>
                     </div>
+                    <div id="mood-inline-result" class="mood-inline-result" hidden aria-live="polite"></div>
                 </div>
             </div>
         </section>
@@ -1253,36 +1351,57 @@
                 </section>
                 <div id="azkar-standard-content">
 
-                <!-- إشعار التوقيت التلقائي الذكي -->
-                <div class="azkar-time-hint" id="azkar-time-hint">
-                    <i class="fa-solid fa-clock"></i>
-                    <span id="azkar-time-hint-text">حان الآن وقت أذكار الصباح ☀️</span>
-                </div>
-
-                <!-- إحصائية الإنجاز للأذكار -->
-                <div class="azkar-progress-summary">
-                    <span>تم إتمام: <strong id="azkar-completed-count">0</strong> من <span id="azkar-total-count">10</span> أذكار</span>
-                    <div class="azkar-progress-bar">
-                        <div class="azkar-progress-fill" id="azkar-progress-fill" style="width: 0%;"></div>
+                <!-- شريط التوقيت والإنجاز وأدوات العرض للأذكار -->
+                <div class="azkar-summary-card">
+                    <div class="azkar-summary-top">
+                        <div class="azkar-time-hint" id="azkar-time-hint">
+                            <i class="fa-solid fa-clock" aria-hidden="true"></i>
+                            <span id="azkar-time-hint-text">حان الآن وقت أذكار الصباح ☀️</span>
+                        </div>
+                        <div class="azkar-toolbar-actions">
+                            <div class="azkar-view-switch" role="group" aria-label="طريقة عرض الأذكار">
+                                <button type="button" class="azkar-view-btn active" data-azkar-view="list" aria-pressed="true">
+                                    <i class="fa-solid fa-list" aria-hidden="true"></i>
+                                    <span>قائمة</span>
+                                </button>
+                                <button type="button" class="azkar-view-btn" data-azkar-view="focus" aria-pressed="false">
+                                    <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                                    <span>وضع التركيز</span>
+                                </button>
+                            </div>
+                            <button type="button" class="btn-azkar-reset" id="btn-azkar-reset-pack" title="إعادة ضبط أذكار هذه الباقة" aria-label="إعادة ضبط أذكار هذه الباقة">
+                                <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="azkar-progress-summary">
+                        <div class="azkar-progress-header">
+                            <span>تم إتمام: <strong id="azkar-completed-count">0</strong> من <span id="azkar-total-count">10</span> أذكار</span>
+                            <span class="azkar-progress-pct" id="azkar-progress-pct">0%</span>
+                        </div>
+                        <div class="azkar-progress-bar">
+                            <div class="azkar-progress-fill" id="azkar-progress-fill" style="width: 0%;"></div>
+                        </div>
                     </div>
                 </div>
 
                 <!-- حاوية بطاقات الأذكار التفاعلية لشاشات الجوال والكمبيوتر -->
                 <div class="azkar-cards-wrapper">
-                    <div class="azkar-mobile-nav-bar" role="navigation" aria-label="تنقل بطاقات الأذكار">
-                        <div class="azkar-scroll-hint">
-                            <span class="hint-icon-glow">
-                                <i class="fa-solid fa-arrows-left-right"></i>
-                            </span>
-                            <span class="hint-label">اسحب أفقياً لتصفح الأذكار</span>
-                            <span class="hint-live-dot" aria-hidden="true"></span>
+                    <div class="azkar-focus-bar" id="azkar-focus-bar" hidden>
+                        <div class="azkar-focus-meta">
+                            <span class="azkar-focus-counter" id="azkar-focus-counter">1 / 1</span>
+                            <div class="azkar-focus-progress" aria-hidden="true">
+                                <div class="azkar-focus-progress-fill" id="azkar-focus-progress-fill"></div>
+                            </div>
                         </div>
-                        <div class="azkar-scroll-arrows">
-                            <button type="button" class="btn-scroll-azkar btn-scroll-prev" onclick="scrollAzkarContainer('right')" title="الذكر السابق" aria-label="الذكر السابق">
-                                <i class="fa-solid fa-chevron-right"></i>
+                        <div class="azkar-focus-controls">
+                            <button type="button" class="azkar-focus-nav-btn" id="btn-azkar-focus-prev" aria-label="الذكر السابق">
+                                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                                <span>السابق</span>
                             </button>
-                            <button type="button" class="btn-scroll-azkar btn-scroll-next" onclick="scrollAzkarContainer('left')" title="الذكر التالي" aria-label="الذكر التالي">
-                                <i class="fa-solid fa-chevron-left"></i>
+                            <button type="button" class="azkar-focus-nav-btn is-primary" id="btn-azkar-focus-next" aria-label="الذكر التالي">
+                                <span>التالي</span>
+                                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
@@ -1399,21 +1518,30 @@
             <div class="container">
                 <div class="daily-wird-card">
                     <div class="wird-header-bar">
-                        <div class="wird-streak-header-row">
-                            <div class="wird-streak-info">
-                                <span class="wird-streak-icon"><i class="fa-solid fa-award text-gold"></i></span>
-                                <span class="wird-streak-text">أنت ملتزم بالورد لـ <strong id="wird-streak-count">1</strong> يوم متتالي ✨</span>
+                        <div class="wird-hero-summary">
+                            <div class="wird-ring-wrap" aria-hidden="true">
+                                <svg class="wird-ring-svg" viewBox="0 0 64 64">
+                                    <circle class="wird-ring-track" cx="32" cy="32" r="26"></circle>
+                                    <circle class="wird-ring-fill" id="wird-ring-fill" cx="32" cy="32" r="26" stroke-dasharray="163.36" stroke-dashoffset="163.36"></circle>
+                                </svg>
+                                <span class="wird-ring-pct" id="wird-ring-pct">0%</span>
                             </div>
-                            <div class="wird-weekly-tracker" id="wird-weekly-tracker" title="متابعة الأيام المكتملة هذا الأسبوع">
-                                <!-- يُملأ برمجياً من app.js -->
+                            <div class="wird-hero-details">
+                                <div class="wird-streak-info">
+                                    <span class="wird-streak-icon"><i class="fa-solid fa-award text-gold" aria-hidden="true"></i></span>
+                                    <span class="wird-streak-text">أنت ملتزم بالورد لـ <strong id="wird-streak-count">1</strong> يوم متتالي ✨</span>
+                                </div>
+                                <div class="wird-progress-info">
+                                    <span class="wird-progress-title">إنجازك الإيماني اليوم:</span>
+                                    <span class="wird-progress-badge" id="wird-progress-badge">0 من 8 مهام (0%)</span>
+                                </div>
                             </div>
-                        </div>
-                        <div class="wird-progress-info">
-                            <span class="wird-progress-title">إنجازك الإيماني اليوم:</span>
-                            <span class="wird-progress-badge" id="wird-progress-badge">0 من 8 مهام (0%)</span>
                         </div>
                         <div class="wird-progress-bar-container">
                             <div class="wird-progress-bar-fill" id="wird-progress-fill" style="width: 0%;"></div>
+                        </div>
+                        <div class="wird-weekly-tracker" id="wird-weekly-tracker" title="متابعة الأيام المكتملة هذا الأسبوع">
+                            <!-- يُملأ برمجياً من app.js -->
                         </div>
                     </div>
 
@@ -1423,65 +1551,99 @@
                             <label class="wird-checkbox-label">
                                 <input type="checkbox" class="wird-checkbox" data-task="fajr">
                                 <span class="wird-custom-check"><i class="fa-solid fa-check"></i></span>
-                                <span class="wird-task-text">صلاة الفجر في وقتها 🕌</span>
+                                <span class="wird-task-main">
+                                    <span class="wird-task-text">صلاة الفجر في وقتها 🕌</span>
+                                    <span class="wird-task-reward">في ذمة الله وحفظه</span>
+                                </span>
                             </label>
-                            <span class="wird-task-reward">في ذمة الله وحفظه</span>
+                            <button type="button" class="wird-shortcut-btn" onclick="event.stopPropagation(); if(typeof openServiceView==='function') openServiceView('#prayer-times');" title="عرض مواقيت الصلاة">
+                                <span>المواقيت</span><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            </button>
                         </div>
                         <div class="wird-task-item" data-task-id="quran">
                             <label class="wird-checkbox-label">
                                 <input type="checkbox" class="wird-checkbox" data-task="quran">
                                 <span class="wird-custom-check"><i class="fa-solid fa-check"></i></span>
-                                <span class="wird-task-text">ورد القرآن الكريم (صفحتين فأكثر) 📖</span>
+                                <span class="wird-task-main">
+                                    <span class="wird-task-text">ورد القرآن الكريم (صفحتين فأكثر) 📖</span>
+                                    <span class="wird-task-reward">بكل حرف عشر حسنات</span>
+                                </span>
                             </label>
-                            <span class="wird-task-reward">بكل حرف عشر حسنات</span>
+                            <button type="button" class="wird-shortcut-btn" onclick="event.stopPropagation(); if(typeof openServiceView==='function') openServiceView('#quran-khatma?tab=mushaf');" title="فتح المصحف">
+                                <span>المصحف</span><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            </button>
                         </div>
                         <div class="wird-task-item" data-task-id="morning_azkar">
                             <label class="wird-checkbox-label">
                                 <input type="checkbox" class="wird-checkbox" data-task="morning_azkar">
                                 <span class="wird-custom-check"><i class="fa-solid fa-check"></i></span>
-                                <span class="wird-task-text">أذكار الصباح ☀️</span>
+                                <span class="wird-task-main">
+                                    <span class="wird-task-text">أذكار الصباح ☀️</span>
+                                    <span class="wird-task-reward">حصن وبركة لليوم كله</span>
+                                </span>
                             </label>
-                            <span class="wird-task-reward">حصن وبركة لليوم كله</span>
+                            <button type="button" class="wird-shortcut-btn" onclick="event.stopPropagation(); if(typeof openServiceView==='function') openServiceView('#azkar?tab=morning');" title="فتح أذكار الصباح">
+                                <span>ابدأ</span><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            </button>
                         </div>
                         <div class="wird-task-item" data-task-id="evening_azkar">
                             <label class="wird-checkbox-label">
                                 <input type="checkbox" class="wird-checkbox" data-task="evening_azkar">
                                 <span class="wird-custom-check"><i class="fa-solid fa-check"></i></span>
-                                <span class="wird-task-text">أذكار المساء 🌙</span>
+                                <span class="wird-task-main">
+                                    <span class="wird-task-text">أذكار المساء 🌙</span>
+                                    <span class="wird-task-reward">حفظ وسكينة طوال الليل</span>
+                                </span>
                             </label>
-                            <span class="wird-task-reward">حفظ وسكينة طوال الليل</span>
+                            <button type="button" class="wird-shortcut-btn" onclick="event.stopPropagation(); if(typeof openServiceView==='function') openServiceView('#azkar?tab=evening');" title="فتح أذكار المساء">
+                                <span>ابدأ</span><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            </button>
                         </div>
                         <div class="wird-task-item" data-task-id="dhuha_witr">
                             <label class="wird-checkbox-label">
                                 <input type="checkbox" class="wird-checkbox" data-task="dhuha_witr">
                                 <span class="wird-custom-check"><i class="fa-solid fa-check"></i></span>
-                                <span class="wird-task-text">صلاة الضحى أو ركعة الوتر ✨</span>
+                                <span class="wird-task-main">
+                                    <span class="wird-task-text">صلاة الضحى أو ركعة الوتر ✨</span>
+                                    <span class="wird-task-reward">صدقة عن كل مفصل</span>
+                                </span>
                             </label>
-                            <span class="wird-task-reward">صدقة عن كل مفصل</span>
                         </div>
                         <div class="wird-task-item" data-task-id="sleep_azkar">
                             <label class="wird-checkbox-label">
                                 <input type="checkbox" class="wird-checkbox" data-task="sleep_azkar">
                                 <span class="wird-custom-check"><i class="fa-solid fa-check"></i></span>
-                                <span class="wird-task-text">أذكار النوم والاضطجاع 🛏️</span>
+                                <span class="wird-task-main">
+                                    <span class="wird-task-text">أذكار النوم والاضطجاع 🛏️</span>
+                                    <span class="wird-task-reward">ملك يحرسك حتى تصبح</span>
+                                </span>
                             </label>
-                            <span class="wird-task-reward">ملك يحرسك حتى تصبح</span>
+                            <button type="button" class="wird-shortcut-btn" onclick="event.stopPropagation(); if(typeof openServiceView==='function') openServiceView('#azkar?tab=sleep');" title="فتح أذكار النوم">
+                                <span>ابدأ</span><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            </button>
                         </div>
                         <div class="wird-task-item" data-task-id="prophet_salawat">
                             <label class="wird-checkbox-label">
                                 <input type="checkbox" class="wird-checkbox" data-task="prophet_salawat">
                                 <span class="wird-custom-check"><i class="fa-solid fa-check"></i></span>
-                                <span class="wird-task-text">الصلاة على النبي ﷺ (100 مرة) 🌿</span>
+                                <span class="wird-task-main">
+                                    <span class="wird-task-text">الصلاة على النبي ﷺ (100 مرة) 🌿</span>
+                                    <span class="wird-task-reward">يُكفى همك ويُغفر ذنبك</span>
+                                </span>
                             </label>
-                            <span class="wird-task-reward">يُكفى همك ويُغفر ذنبك</span>
+                            <button type="button" class="wird-shortcut-btn" onclick="event.stopPropagation(); if(typeof openServiceView==='function') openServiceView('#smart-dhikr-panel');" title="فتح السبحة">
+                                <span>السبحة</span><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            </button>
                         </div>
                         <div class="wird-task-item" data-task-id="charity_good">
                             <label class="wird-checkbox-label">
                                 <input type="checkbox" class="wird-checkbox" data-task="charity_good">
                                 <span class="wird-custom-check"><i class="fa-solid fa-check"></i></span>
-                                <span class="wird-task-text">صدقة أو إحسان أو صلة رحم 🤍</span>
+                                <span class="wird-task-main">
+                                    <span class="wird-task-text">صدقة أو إحسان أو صلة رحم 🤍</span>
+                                    <span class="wird-task-reward">تطفئ غضب الرب وتدفع البلاء</span>
+                                </span>
                             </label>
-                            <span class="wird-task-reward">تطفئ غضب الرب وتدفع البلاء</span>
                         </div>
                     </div>
 
@@ -1501,6 +1663,16 @@
         <section id="smart-dhikr-panel" class="service-view-section"><div class="container">            <article class="panel dhikr smart-dhikr-panel">
                 <div class="dhikr-panel-top">
                     <div class="small"><span aria-hidden="true">📿</span> السبحة</div>
+                    <div class="tasbih-live-stats" aria-label="إحصائيات التسبيح اليوم">
+                        <span class="tasbih-stat-chip">
+                            <i class="fa-solid fa-sparkles text-gold" aria-hidden="true"></i>
+                            <span>اليوم: <strong id="tasbih-today-total">0</strong></span>
+                        </span>
+                        <span class="tasbih-stat-chip">
+                            <i class="fa-solid fa-rotate text-gold" aria-hidden="true"></i>
+                            <span>الدورات: <strong id="tasbih-rounds-today">0</strong></span>
+                        </span>
+                    </div>
                 </div>
 
                 <!-- شريط التبديل السريع بين الأذكار -->
@@ -1520,13 +1692,19 @@
                     </button>
                 </div>
 
-                <!-- مساحة زر التسبيح التفاعلي الكبير النابض مع مؤشر الهدف -->
+                <!-- مساحة زر التسبيح التفاعلي الكبير مع حلقة التقدم الدائرية -->
                 <div class="quick-tasbih-action-zone">
-                    <button type="button" class="btn-quick-bead" id="btn-quick-bead-tap" onclick="if(window.SmartTasbih){ SmartTasbih.tapBead(event); } else { increment(); }" oncontextmenu="return false;" title="انقر هنا للتسبيح">
-                        <span class="quick-bead-number" id="counter">0</span>
-                        <span class="quick-bead-target" id="quick-bead-target">الهدف: 33</span>
-                        <span class="quick-bead-label">ردّد الذكر</span>
-                    </button>
+                    <div class="tasbih-ring-stage" id="tasbih-ring-stage">
+                        <svg class="tasbih-progress-svg" viewBox="0 0 224 224" aria-hidden="true">
+                            <circle class="tasbih-ring-track" cx="112" cy="112" r="102"></circle>
+                            <circle class="tasbih-ring-fill" id="tasbih-progress-ring" cx="112" cy="112" r="102" stroke-dasharray="640.88" stroke-dashoffset="640.88"></circle>
+                        </svg>
+                        <button type="button" class="btn-quick-bead" id="btn-quick-bead-tap" onclick="if(window.SmartTasbih){ SmartTasbih.tapBead(event); } else { increment(); }" oncontextmenu="return false;" title="انقر هنا للتسبيح">
+                            <span class="quick-bead-number" id="counter">0</span>
+                            <span class="quick-bead-target" id="quick-bead-target">الهدف: 33</span>
+                            <span class="quick-bead-label">ردّد الذكر</span>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- أدوات التحكم والهدف ومشاركة الأجر مدمجة بالكامل في اللوحة -->
@@ -1548,7 +1726,7 @@
                         <button type="button" class="btn-compact-chip" id="btn-share-dhikr-story" onclick="if(window.SmartTasbih) SmartTasbih.shareCurrentZkr();" title="مشاركة هذا الذكر كستوري">
                             <i class="fa-solid fa-camera-retro text-gold"></i> <span>شارك كستوري 📷</span>
                         </button>
-                        <button type="button" class="btn-compact-chip" id="btn-reset-dhikr" onclick="if(window.SmartTasbih){ SmartTasbih.resetCurrentRound(); } if(typeof resetCount==='function'){ resetCount(); }" title="تصفير العداد">
+                        <button type="button" class="btn-compact-chip btn-compact-reset" id="btn-reset-dhikr" onclick="if(window.SmartTasbih){ SmartTasbih.resetCurrentRound(); } if(typeof resetCount==='function'){ resetCount(); }" title="تصفير العداد">
                             <i class="fa-solid fa-rotate-right"></i> <span>تصفير</span>
                         </button>
                     </div>
@@ -1585,56 +1763,88 @@
                 </div>
 
                 <!-- أزرار تبويب فئات الأدعية -->
-                <div class="duas-categories-tabs" id="duas-categories-tabs">
-                    <button type="button" class="duas-tab-btn active" data-cat="karb_debt">
-                        <i class="fa-solid fa-hand-holding-dollar"></i>
+                <div class="duas-categories-tabs" id="duas-categories-tabs" role="tablist" aria-label="تصنيفات الأدعية">
+                    <button type="button" class="duas-tab-btn active" data-cat="all" role="tab" aria-selected="true">
+                        <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                        <span>الكل</span>
+                        <span class="duas-tab-count" data-tab-count="all"></span>
+                    </button>
+                    <button type="button" class="duas-tab-btn duas-tab-favorites" data-cat="favorites" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-heart" aria-hidden="true"></i>
+                        <span>المفضلة</span>
+                        <span class="duas-tab-count" data-tab-count="favorites">0</span>
+                    </button>
+                    <button type="button" class="duas-tab-btn" data-cat="karb_debt" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-hand-holding-dollar" aria-hidden="true"></i>
                         <span>الكرب وقضاء الدين</span>
+                        <span class="duas-tab-count" data-tab-count="karb_debt"></span>
                     </button>
-                    <button type="button" class="duas-tab-btn" data-cat="shifa_health">
-                        <i class="fa-solid fa-heart-pulse"></i>
+                    <button type="button" class="duas-tab-btn" data-cat="shifa_health" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-heart-pulse" aria-hidden="true"></i>
                         <span>الشفاء والعافية</span>
+                        <span class="duas-tab-count" data-tab-count="shifa_health"></span>
                     </button>
-                    <button type="button" class="duas-tab-btn" data-cat="rizq_barakah">
-                        <i class="fa-solid fa-coins"></i>
+                    <button type="button" class="duas-tab-btn" data-cat="rizq_barakah" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-coins" aria-hidden="true"></i>
                         <span>الرزق والتيسير</span>
+                        <span class="duas-tab-count" data-tab-count="rizq_barakah"></span>
                     </button>
-                    <button type="button" class="duas-tab-btn" data-cat="family_children">
-                        <i class="fa-solid fa-users"></i>
+                    <button type="button" class="duas-tab-btn" data-cat="family_children" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-users" aria-hidden="true"></i>
                         <span>صلاح الأبناء والوالدين</span>
+                        <span class="duas-tab-count" data-tab-count="family_children"></span>
                     </button>
-                    <button type="button" class="duas-tab-btn" data-cat="jawame_quran">
-                        <i class="fa-solid fa-star-and-crescent"></i>
+                    <button type="button" class="duas-tab-btn" data-cat="jawame_quran" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-star-and-crescent" aria-hidden="true"></i>
                         <span>جوامع دعاء القرآن</span>
+                        <span class="duas-tab-count" data-tab-count="jawame_quran"></span>
                     </button>
                 </div>
 
                 <!-- شريط البحث السريع في موسوعة الأدعية -->
                 <div class="duas-search-filter-wrapper">
                     <div class="duas-search-box">
-                        <i class="fa-solid fa-magnifying-glass search-icon text-gold"></i>
-                        <input type="text" id="duas-search-input" inputmode="search" enterkeyhint="search" class="form-input duas-search-input" placeholder="ابحث في نصوص وأسماء الأدعية (مثال: الشفاء، الرزق، الدين، الوالدين، الهم)...">
-                        <button type="button" class="btn btn-outline btn-sm btn-clear-duas-search" id="btn-clear-duas-search" style="display: none;" title="مسح البحث">
-                            <i class="fa-solid fa-xmark"></i>
+                        <i class="fa-solid fa-magnifying-glass search-icon text-gold" aria-hidden="true"></i>
+                        <input type="text" id="duas-search-input" inputmode="search" enterkeyhint="search" class="form-input duas-search-input" placeholder="ابحث في نصوص وأسماء الأدعية (مثال: الشفاء، الرزق، ربنا، الوالدين، الهم)...">
+                        <button type="button" class="btn btn-outline btn-sm btn-clear-duas-search" id="btn-clear-duas-search" style="display: none;" title="مسح البحث" aria-label="مسح البحث">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- شريط الملخص والتبديل بين عرض القائمة ووضع التركيز -->
+                <div class="duas-toolbar" id="duas-toolbar">
+                    <div class="duas-results-summary" id="duas-results-summary" role="status" aria-live="polite"></div>
+                    <div class="duas-view-switch" role="group" aria-label="طريقة عرض الأدعية">
+                        <button type="button" class="duas-view-btn active" data-view="list" aria-pressed="true">
+                            <i class="fa-solid fa-list" aria-hidden="true"></i>
+                            <span>قائمة</span>
+                        </button>
+                        <button type="button" class="duas-view-btn" data-view="focus" aria-pressed="false">
+                            <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                            <span>وضع التركيز</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- حاوية بطاقات الأدعية التفاعلية لشاشات الجوال والكمبيوتر -->
                 <div class="duas-cards-wrapper">
-                    <div class="duas-mobile-nav-bar" role="navigation" aria-label="تنقل بطاقات الأدعية">
-                        <div class="duas-scroll-hint">
-                            <span class="hint-icon-glow">
-                                <i class="fa-solid fa-arrows-left-right"></i>
-                            </span>
-                            <span class="hint-label">اسحب أفقياً لتصفح بطاقات الأدعية</span>
-                            <span class="hint-live-dot" aria-hidden="true"></span>
+                    <!-- شريط تنقل وضع التركيز -->
+                    <div class="duas-focus-bar" id="duas-focus-bar" hidden>
+                        <div class="duas-focus-meta">
+                            <span class="duas-focus-counter" id="duas-focus-counter">1 / 1</span>
+                            <div class="duas-focus-progress" aria-hidden="true">
+                                <div class="duas-focus-progress-fill" id="duas-focus-progress-fill"></div>
+                            </div>
                         </div>
-                        <div class="duas-scroll-arrows">
-                            <button type="button" class="btn-scroll-duas btn-scroll-prev" onclick="scrollDuasContainer('right')" title="الدعاء السابق" aria-label="الدعاء السابق">
-                                <i class="fa-solid fa-chevron-right"></i>
+                        <div class="duas-focus-controls">
+                            <button type="button" class="duas-focus-nav-btn" id="btn-duas-focus-prev" aria-label="الدعاء السابق">
+                                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                                <span>السابق</span>
                             </button>
-                            <button type="button" class="btn-scroll-duas btn-scroll-next" onclick="scrollDuasContainer('left')" title="الدعاء التالي" aria-label="الدعاء التالي">
-                                <i class="fa-solid fa-chevron-left"></i>
+                            <button type="button" class="duas-focus-nav-btn is-primary" id="btn-duas-focus-next" aria-label="الدعاء التالي">
+                                <span>التالي</span>
+                                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
@@ -1703,7 +1913,7 @@
         <section id="islamic-media" class="service-view-section islamic-media-section">
             <div class="container">
                 <div class="section-header">
-                    <span class="section-tag"><i class="fa-solid fa-video"></i> مقتطفات إيمانية</span>
+                    <span class="section-tag"><i class="fa-solid fa-video"></i> مقتطفات</span>
                     <p class="section-desc">
                         حلقات بودكاست نافعة، مواعظ خاشعة، تأملات قرآنية، وقصص ملهمة تثري عقلك وتطمئن قلبك بنية الصدقة الجارية.
                     </p>
@@ -3638,29 +3848,14 @@
         </div>
 
 <!-- شريط التنقل السفلي للهواتف المتطابق -->
-        <nav class="mobilebar">
-            <a href="index.html#home"><i class="fa-solid fa-house text-gold"></i>الرئيسية</a>
-            <a href="services.html#daily-wird"><i class="fa-solid fa-leaf text-gold"></i>يومي</a>
-            <a href="#islamic-media"><i class="fa-solid fa-circle-play text-gold"></i>مقتطفات إيمانية</a>
-            <a href="services.html" class="active"><i class="fa-solid fa-layer-group text-gold"></i>الخدمات</a>
+        <nav class="mobilebar" aria-label="التنقل السفلي">
+            <a href="index.html#home"><i class="fa-solid fa-house" aria-hidden="true"></i><span>الرئيسية</span></a>
+            <a href="services.html#daily-wird"><i class="fa-solid fa-leaf" aria-hidden="true"></i><span>يومي</span></a>
+            <a href="#islamic-media"><i class="fa-solid fa-circle-play" aria-hidden="true"></i><span>مقتطفات</span></a>
+            <a href="services.html" class="active"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>الخدمات</span></a>
         </nav>
 
-        <!-- تذييل الصفحة -->
-        <footer class="footer">
-            <div class="shell" style="max-width: 1000px; margin: auto; padding: 20px 24px;">
-                <p style="font-size: 13px; color: var(--muted); margin: 0 0 10px;">
-                    زاد المسلم • رفيق طاعاتك اليومية وصدقة جارية بإذن الله.
-                </p>
-                <div style="display: flex; justify-content: center; gap: 16px; margin: 10px 0 14px; flex-wrap: wrap;">
-                    <a href="index.html" style="color: var(--text-primary); font-size: 13px; text-decoration: none; font-weight: 600;"><i class="fa-solid fa-house text-gold"></i> الرئيسية</a>
-                    <a href="settings.html" style="color: var(--text-primary); font-size: 13px; text-decoration: none; font-weight: 600;"><i class="fa-solid fa-sliders text-gold"></i> الإعدادات والتخصيص</a>
-                    <a href="privacy.html" style="color: var(--muted); font-size: 13px; text-decoration: none;"><i class="fa-solid fa-shield-halved"></i> الخصوصية</a>
-                </div>
-                <div style="font-size: 11.5px; color: var(--muted);">
-                    زاد المسلم © 2026 • نسأل الله القبول
-                </div>
-            </div>
-        </footer>
+      
 
         <script>
 
@@ -3812,28 +4007,28 @@
     <script src="assets/js/firebase-config.js"></script>
     <script src="assets/js/hisn-data.js?v=2"></script>
     <script src="assets/js/hisn-situations.js?v=3"></script>
-        <script src="assets/js/native-adhan-service.js?v=21"></script>
+        <script src="assets/js/native-adhan-service.js?v=24"></script>
         <script src="assets/js/onesignal-service.js?v=4"></script>
-        <script src="assets/js/location-service.js?v=1"></script>
-    <script src="assets/js/prayer-cities.js?v=1"></script>
-    <script src="assets/js/app.js?v=47"></script>
+        <script src="assets/js/location-service.js?v=2"></script>
+    <script src="assets/js/prayer-cities.js?v=2"></script>
+    <script src="assets/js/app.js?v=54"></script>
         <script src="assets/js/quran.js?v=31"></script>
         <script src="assets/js/offline-audio-catalog.js?v=2"></script>
     <script src="assets/js/offline-audio.js?v=4"></script>
     <script src="assets/js/radio-stream-urls.js"></script>
     <script src="assets/js/radio-player.js?v=7"></script>
-    <script src="assets/js/extended-modules.js?v=50"></script>
+    <script src="assets/js/extended-modules.js?v=52"></script>
         <script src="assets/js/smart-khatma.js?v=4"></script>
-        <script src="assets/js/share-card-generator.js?v=3"></script>
-        <script src="assets/js/mood-compass.js?v=1"></script>
-        <script src="assets/js/smart-tasbih.js?v=2"></script>
+        <script src="assets/js/share-card-generator.js?v=6"></script>
+        <script src="assets/js/mood-compass.js?v=2"></script>
+        <script src="assets/js/smart-tasbih.js?v=3"></script>
         <script src="assets/js/zakat-calculator.js?v=1"></script>
         <script src="assets/js/nearby-mosques.js?v=13"></script>
         <script src="assets/js/wall-of-duas.js?v=2"></script>
         <script src="assets/js/prayer-guide.js?v=1"></script>
         <script src="assets/js/app-developer.js?v=6"></script>
     <script src="assets/js/ask-zad-knowledge.js?v=4"></script>
-        <script src="assets/js/ask-zad.js?v=10"></script>
+        <script src="assets/js/ask-zad.js?v=13"></script>
 
         <!-- لوحة إجراءات الآية التفاعلية المتقدمة (Ayah Action Sheet) -->
         <div class="ayah-action-sheet-overlay" id="ayah-action-sheet" onclick="if(event.target===this)closeAyahActionSheet()">
@@ -4069,7 +4264,7 @@
                 'seasons': 'التقويم الهجري ومواسم الطاعات',
                 'categorized-duas': 'الأدعية النبوية والقرآنية',
                 'asmaa-allah': 'أسماء الله الحسنى',
-                'islamic-media': 'مقتطفات إيمانية',
+                'islamic-media': 'مقتطفات',
                 'islamic-stories': 'قصص الأنبياء والصحابة',
                 'zakat-calculator-section': 'حاسبة الزكاة',
                 'wall-of-duas': 'ادعُ لغيرك',
@@ -4466,6 +4661,6 @@
             });
         </script>
 
-    <script src="assets/js/user-tools.js?v=15"></script>
+    <script src="assets/js/user-tools.js?v=16"></script>
 </body>
 </html>

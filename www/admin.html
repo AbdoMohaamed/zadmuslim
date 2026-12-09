@@ -1227,6 +1227,52 @@
             height: 100%;
             border: none;
         }
+
+        /* Content management */
+        .admin-content-editor .admin-editor-heading { margin: 0 0 1rem; }
+        .admin-content-editor .admin-editor-heading p { margin: .35rem 0 0; opacity: .8; }
+        .admin-content-editor .admin-editor-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+            align-items: start;
+        }
+        .admin-content-editor .admin-editor-card { min-width: 0; }
+        .admin-content-editor form, .admin-content-editor fieldset {
+            display: grid;
+            gap: .65rem;
+            min-inline-size: 0;
+        }
+        .admin-content-editor fieldset { border: 0; margin: 0; padding: 0; }
+        .admin-content-editor label { font-weight: 700; }
+        .admin-content-editor textarea { resize: vertical; }
+        .admin-content-editor .admin-editor-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+            margin-block-start: .5rem;
+        }
+        .admin-content-editor [role="status"]:empty { display: none; }
+        .admin-content-editor [role="status"] {
+            margin-block: .75rem;
+            padding: .75rem;
+            border-inline-start: 3px solid var(--gold);
+            overflow-wrap: anywhere;
+        }
+        #hisn-admin-list { display: grid; gap: .55rem; list-style: none; padding: 0; }
+        #hisn-admin-list li {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: .5rem;
+            padding: .65rem;
+            border: 1px solid rgb(128 128 128 / 30%);
+            border-radius: .6rem;
+        }
+        #hisn-admin-list strong { flex: 1 1 12rem; overflow-wrap: anywhere; }
+        @media (max-width: 780px) {
+            .admin-content-editor .admin-editor-grid { grid-template-columns: minmax(0, 1fr); }
+        }
     </style>
 </head>
 <body>
@@ -2024,8 +2070,12 @@
             </div>
         </div>
 
-        <div id="tab-radio-streams" class="tab-content">
-            <h2>روابط بث الراديو</h2>
+        <div id="tab-radio-streams" class="tab-content admin-content-editor">
+            <header class="admin-editor-heading">
+                <h2>روابط بث الراديو</h2>
+                <p>اختر محطة لتعديل رابط البث الأساسي والاحتياطي.</p>
+            </header>
+            <section class="admin-card admin-editor-card">
             <form id="radio-stream-admin-form">
                 <fieldset disabled>
                     <label for="radio-admin-station">المحطة</label>
@@ -2034,15 +2084,25 @@
                     <input id="radio-admin-url" type="url" name="url" class="form-input" maxlength="2048" required dir="ltr">
                     <label for="radio-admin-backup">رابط البث الاحتياطي (اختياري)</label>
                     <input id="radio-admin-backup" type="url" name="backupUrl" class="form-input" maxlength="2048" dir="ltr">
-                    <button type="submit" class="btn">حفظ الروابط</button>
+                    <div class="admin-editor-actions">
+                        <button type="submit" class="btn solid">حفظ الروابط</button>
                     <button type="button" id="radio-stream-restore" class="btn">استعادة الروابط الأصلية</button>
+                    </div>
                 </fieldset>
             </form>
             <p id="radio-stream-admin-status" role="status"></p>
+            <button type="button" class="btn" id="radio-stream-retry" hidden>إعادة تحميل روابط الراديو</button>
+            </section>
         </div>
-        <div id="tab-hisn" class="tab-content">
-            <h2>إدارة أذكار المواقف</h2>
-            <form id="hisn-admin-form">
+        <div id="tab-hisn" class="tab-content admin-content-editor">
+            <header class="admin-editor-heading">
+                <h2>حصن المسلم</h2>
+                <p>إدارة أذكار المواقف بالعربية والإنجليزية والأردو.</p>
+            </header>
+            <div class="admin-editor-grid">
+            <section class="admin-card admin-editor-card">
+                <h3 id="hisn-admin-form-title">إضافة ذكر</h3>
+            <form id="hisn-admin-form" aria-labelledby="hisn-admin-form-title">
                 <label for="hisn-admin-group">الموقف</label>
                 <select id="hisn-admin-group" name="group" class="form-input" required></select>
                 <label for="hisn-title-Ar">العنوان (العربية)</label>
@@ -2050,22 +2110,31 @@
                 <label for="hisn-text-Ar">النص (العربية)</label>
                 <textarea id="hisn-text-Ar" class="form-input" name="textAr" maxlength="2000" rows="3" required></textarea>
                 <label for="hisn-title-En">العنوان (الإنجليزية)</label>
-                <input id="hisn-title-En" class="form-input" name="titleEn" maxlength="160" required>
+                <input id="hisn-title-En" class="form-input" dir="ltr" lang="en" name="titleEn" maxlength="160" required>
                 <label for="hisn-text-En">النص (الإنجليزية)</label>
-                <textarea id="hisn-text-En" class="form-input" name="textEn" maxlength="2000" rows="3" required></textarea>
+                <textarea id="hisn-text-En" class="form-input" dir="ltr" lang="en" name="textEn" maxlength="2000" rows="3" required></textarea>
                 <label for="hisn-title-Ur">العنوان (الأردو)</label>
-                <input id="hisn-title-Ur" class="form-input" name="titleUr" maxlength="160" required>
+                <input id="hisn-title-Ur" class="form-input" dir="rtl" lang="ur" name="titleUr" maxlength="160" required>
                 <label for="hisn-text-Ur">النص (الأردو)</label>
-                <textarea id="hisn-text-Ur" class="form-input" name="textUr" maxlength="2000" rows="3" required></textarea>
+                <textarea id="hisn-text-Ur" class="form-input" dir="rtl" lang="ur" name="textUr" maxlength="2000" rows="3" required></textarea>
                 <label for="hisn-admin-source">المصدر</label>
                 <input id="hisn-admin-source" name="source" class="form-input" maxlength="240" required>
-                <button type="submit" class="btn">حفظ الذكر</button>
+                <div class="admin-editor-actions">
+                    <button type="submit" class="btn solid">حفظ الذكر</button>
                 <button type="button" id="hisn-admin-cancel" class="btn">إلغاء التعديل</button>
+                </div>
             </form>
             <p id="hisn-admin-status" role="status"></p>
-            <ul id="hisn-admin-list"></ul>
+            </section>
+            <section class="admin-card admin-editor-card">
+                <h3>الأذكار الحالية</h3>
+                <ul id="hisn-admin-list"></ul>
+            </section>
+            </div>
         </div>
-        <div id="tab-quiz" class="tab-content">
+        <div id="tab-quiz" class="tab-content admin-content-editor">
+            <header class="admin-editor-heading"><h2>إدارة الأسئلة</h2></header>
+            <div class="admin-editor-grid">
             <section class="admin-card">
                 <h2>سؤال الصفحة الرئيسية</h2>
                 <form id="quiz-home-form">
@@ -2102,6 +2171,7 @@
                     <button class="btn solid" type="submit" disabled>إضافة لبنك الأسئلة</button>
                 </form>
             </section>
+            </div>
             <p id="quiz-admin-status" role="status"></p>
         </div>
     </main>
@@ -3764,9 +3834,9 @@
         checkAuth();
     </script>
     <script src="assets/js/hisn-data.js?v=2"></script>
-    <script src="assets/js/hisn-admin.js"></script>
+    <script src="assets/js/hisn-admin.js?v=2"></script>
     <script src="assets/js/radio-stations-data.js?v=8"></script>
     <script src="assets/js/radio-stream-urls.js"></script>
-    <script src="assets/js/radio-stream-admin.js?v=2"></script>
+    <script src="assets/js/radio-stream-admin.js?v=3"></script>
 </body>
 </html>

@@ -108,3 +108,36 @@ test('exports the app logo within the footer on square and story cards', async (
         assert.ok(logos.at(-1).y + logos.at(-1).height < 1080);
     } finally { w.close(); }
 });
+
+test('supports switching between Mihrab Noor, Twilight Mosque, and Royal Minimal styles across formats and themes', async () => {
+    const { dom, w, g, draws, logos } = setup();
+    try {
+        const verse = 'إِنَّ رَحْمَتَ اللَّهِ قَرِيبٌ مِّنَ الْمُحْسِنِينَ';
+        g.openModal({ text: verse, title: 'آية اليوم', ref: 'سورة الأعراف: ٥٦' });
+        await ready();
+
+        for (const style of ['mihrab_noor', 'twilight_mosque', 'royal_minimal']) {
+            for (const fmt of ['story', 'square']) {
+                draws.length = 0;
+                logos.length = 0;
+                g.switchStyle(style);
+                g.switchFormat(fmt);
+                g.switchTheme(style === 'twilight_mosque' ? 'parchment_gold' : 'makkah_night');
+                await ready();
+
+                const activeBtn = w.document.querySelector(`[data-style="${style}"]`);
+                assert.equal(activeBtn.getAttribute('aria-pressed'), 'true');
+                assert.ok(draws.some(d => d.text === '✦ آية اليوم ✦'), `${style}/${fmt} title`);
+                assert.ok(draws.map(d => d.text).join(' ').includes(verse), `${style}/${fmt} verse`);
+                assert.ok(logos.length > 0, `${style}/${fmt} logo`);
+                const expectedH = fmt === 'square' ? 78 : 92;
+                assert.equal(logos.at(-1).height, expectedH, `${style}/${fmt} logo height`);
+                assert.ok(logos.at(-1).y + logos.at(-1).height < (fmt === 'square' ? 1080 : 1920), `${style}/${fmt} logo bounds`);
+                assert.ok(g.prepared.file instanceof w.File);
+            }
+        }
+        assert.equal(w.localStorage.getItem('zad_share_style'), 'royal_minimal');
+    } finally {
+        dom.window.close();
+    }
+});

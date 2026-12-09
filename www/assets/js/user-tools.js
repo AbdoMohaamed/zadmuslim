@@ -372,7 +372,8 @@
                 card.href = id === 'tasbeeh' ? 'services.html#smart-dhikr-panel' : (id === 'sadaqa' ? '#sadaqa' : 'services.html#' + id + (id === 'quran-khatma' ? '?tab=mushaf' : ''));
                 card.dataset.service = id;
                 const iconName = meta.icon || iconClass || 'star';
-                const iconHtml = (iconName === 'ring' || id === 'tasbeeh') ? '<span aria-hidden="true">📿</span>' : `<i class="fa-solid fa-${iconName}" aria-hidden="true"></i>`;
+                const tasbihSvg = '<svg class="tasbih-vector-icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="12" cy="4" r="2"/><circle cx="16.4" cy="5.8" r="1.85"/><circle cx="18.8" cy="9.8" r="1.85"/><circle cx="17.6" cy="14.3" r="1.85"/><circle cx="14.5" cy="17.2" r="1.7"/><circle cx="9.5" cy="17.2" r="1.7"/><circle cx="6.4" cy="14.3" r="1.85"/><circle cx="5.2" cy="9.8" r="1.85"/><circle cx="7.6" cy="5.8" r="1.85"/><rect x="11.15" y="17.8" width="1.7" height="3.2" rx="0.85"/><path d="M10.4 22.3c.5-1.1 1.1-1.6 1.6-1.6s1.1.5 1.6 1.6h-3.2z"/></svg>';
+                const iconHtml = (iconName === 'ring' || id === 'tasbeeh') ? tasbihSvg : `<i class="fa-solid fa-${iconName}" aria-hidden="true"></i>`;
                 card.innerHTML = `
                     <div class="home-quick-icon-box">
                         ${iconHtml}

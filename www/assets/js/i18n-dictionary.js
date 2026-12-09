@@ -2,6 +2,11 @@
 (function(root){
  'use strict';
  const rows=`
+مشاركة التطبيق|Share the app|ایپ شیئر کریں
+تابع زاد المسلم|Follow Zad Al-Muslim|زاد المسلم کو فالو کریں
+تيك توك|TikTok|ٹک ٹاک
+يوتيوب|YouTube|یوٹیوب
+قناة واتساب|WhatsApp Channel|واٹس ایپ چینل
 دعاء وصدقة للمتوفى|Dua & charity for the deceased|مرحوم کے لیے دعا اور صدقہ
 الصلاة والقبلة|Prayer & Qibla|نماز اور قبلہ
 التقويم والمواسم|Calendar & worship seasons|تقویم اور عبادت کے مواقع

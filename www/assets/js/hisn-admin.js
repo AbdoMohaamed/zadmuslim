@@ -1,5 +1,7 @@
 (() => {
     const form = document.getElementById('hisn-admin-form');
+    const heading = document.getElementById('hisn-admin-form-title');
+    const cancel = document.getElementById('hisn-admin-cancel');
     const list = document.getElementById('hisn-admin-list');
     const status = document.getElementById('hisn-admin-status');
     const { groups, fields, builtIn, merge } = window.ZadHisn;
@@ -13,6 +15,8 @@
 
     function reset() {
         editing = undefined;
+        heading.textContent = 'إضافة ذكر';
+        cancel.hidden = true;
         form.reset();
     }
 
@@ -22,15 +26,19 @@
             const title = document.createElement('strong');
             title.textContent = entry.titleAr + ' · ' + groups[entry.group][0];
             const edit = document.createElement('button');
+            edit.className = 'btn';
             edit.type = 'button';
             edit.textContent = 'تعديل';
             edit.onclick = () => {
                 if (busy) return;
                 editing = id;
+                heading.textContent = 'تعديل الذكر';
+                cancel.hidden = false;
                 for (const field of fields) form.elements[field].value = entry[field];
                 form.elements.titleAr.focus();
             };
             const remove = document.createElement('button');
+            remove.className = 'btn';
             remove.type = 'button';
             remove.textContent = 'حذف';
             remove.onclick = () => {
@@ -77,7 +85,8 @@
         catch { status.textContent = 'تعذّر تحميل الأذكار.'; }
     });
 
-    document.getElementById('hisn-admin-cancel').onclick = reset;
+    cancel.onclick = reset;
+    reset();
     form.onsubmit = event => {
         event.preventDefault();
         const entry = Object.fromEntries(fields.map(field => [field, form.elements[field].value.trim()]));

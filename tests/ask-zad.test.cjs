@@ -57,7 +57,7 @@ test('AskZadKnowledge provides helpful suggestions for unfamiliar queries', () =
 });
 
 test('AskZad UI initializes, manages chat lifecycle, and stores history safely in DOM', async () => {
-    const dom = new JSDOM(`<!DOCTYPE html><html><head></head><body></body></html>`, {
+    const dom = new JSDOM(`<!DOCTYPE html><html><head></head><body><header class="top"><div class="settings-header-actions"></div></header><nav class="mobilebar"></nav></body></html>`, {
         url: 'http://localhost:4173/index.html',
         runScripts: 'dangerously'
     });
@@ -72,11 +72,26 @@ test('AskZad UI initializes, manages chat lifecycle, and stores history safely i
 
     // Init UI
     AskZad.init();
-    assert.ok(window.document.getElementById('btn-ask-zad-fab'));
+    const launcher = window.document.querySelector('.mobilebar #btn-ask-zad-mobile');
+    assert.equal(launcher.textContent.trim(), 'اسأل زاد');
+    assert.equal(launcher.getAttribute('aria-haspopup'), 'dialog');
+    for (const [language, label] of [['en', 'Ask Zad'], ['ur', 'زاد سے پوچھیں']]) {
+        window.dispatchEvent(new window.CustomEvent('zad:language-change', { detail: { language } }));
+        assert.equal(launcher.textContent.trim(), label);
+        assert.equal(launcher.hasAttribute('dir'), false);
+    }
     assert.ok(window.document.getElementById('ask-zad-modal'));
 
-    // Open chat
-    AskZad.open();
+    const headerLauncher = window.document.querySelector('header.top .settings-header-actions #btn-ask-zad-header');
+    assert.equal(headerLauncher.textContent.trim(), '');
+    assert.equal(headerLauncher.getAttribute('aria-label'), launcher.textContent.trim());
+    assert.equal(headerLauncher.title, launcher.textContent.trim());
+    headerLauncher.click();
+    assert.ok(window.document.getElementById('ask-zad-modal').classList.contains('is-active'));
+    AskZad.close();
+    assert.equal(window.document.activeElement, headerLauncher);
+
+    launcher.click();
     assert.ok(window.document.getElementById('ask-zad-modal').classList.contains('is-active'));
 
     // Send query

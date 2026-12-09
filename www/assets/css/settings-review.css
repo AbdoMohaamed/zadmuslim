@@ -200,14 +200,28 @@ body[data-settings-page="true"] #btn-settings-back:active {
    3. شريط التنقل السريع بين الأقسام (Segmented Strip)
 ======================================================== */
 .settings-nav-strip {
+  position: sticky;
+  top: calc(58px + env(safe-area-inset-top));
+  z-index: 900;
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding: 4px 4px 14px;
-  margin-bottom: 20px;
+  padding: 10px 8px;
+  margin: 0 -4px 18px;
+  border-radius: 14px;
+  background: rgba(10, 29, 23, 0.9);
+  border: 1px solid var(--settings-border-subtle);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   scroll-snap-type: x mandatory;
+}
+
+[data-theme="light"] .settings-nav-strip {
+  background: rgba(247, 250, 248, 0.94);
+  border-color: rgba(140, 110, 35, 0.2);
+  box-shadow: 0 4px 14px rgba(7, 63, 53, 0.06);
 }
 
 .settings-nav-strip::-webkit-scrollbar {
@@ -982,16 +996,40 @@ select:focus, input:focus, textarea:focus {
 .settings-delivery-status {
   padding: 16px 18px;
   border: 1px solid var(--settings-border-subtle);
+  border-inline-start: 4px solid var(--settings-accent-gold);
   border-radius: var(--settings-radius-md);
   margin-block: 16px;
   line-height: 1.85;
   background: rgba(0, 0, 0, 0.22);
   font-size: 0.9rem;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.settings-delivery-status.is-ok {
+  border-inline-start-color: var(--settings-accent-emerald);
+  background: rgba(16, 185, 129, 0.1);
+}
+
+.settings-delivery-status.is-warning {
+  border-inline-start-color: var(--settings-accent-gold-light);
+  background: rgba(245, 158, 11, 0.11);
 }
 
 [data-theme="light"] .settings-delivery-status {
   background: rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="light"] .settings-delivery-status.is-ok {
+  background: #edf9f3;
+  border-color: #b7e2ce;
+  border-inline-start-color: #059669;
+}
+
+[data-theme="light"] .settings-delivery-status.is-warning {
+  background: #fff8eb;
+  border-color: #f1d39a;
+  border-inline-start-color: #d97706;
 }
 
 .settings-status-actions {

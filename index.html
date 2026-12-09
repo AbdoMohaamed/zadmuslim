@@ -2,12 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <link rel="stylesheet" href="assets/css/loading-indicator.css?v=1">
-    <script src="assets/js/route-loading.js?v=2"></script>
+    <link rel="stylesheet" href="assets/css/loading-indicator.css?v=2">
+    <script src="assets/js/route-loading.js?v=3"></script>
+    <link rel="prefetch" href="services.html" as="document">
+    <script type="speculationrules">{"prefetch":[{"urls":["services.html","settings.html"],"eagerness":"moderate"}]}</script>
 
-    <script src="assets/js/i18n-dictionary.js?v=18"></script>
+    <script src="assets/js/i18n-dictionary.js?v=22"></script>
     <script src="assets/js/i18n.js?v=20"></script>
-    <link rel="stylesheet" href="assets/css/i18n.css?v=8">
+    <link rel="stylesheet" href="assets/css/i18n.css?v=10">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>زاد المسلم | القرآن الكريم، مواقيت الصلاة، الأذكار والسبحة (صدقة جارية)</title>
@@ -67,9 +69,6 @@
     <link rel="stylesheet" href="assets/css/fonts.css">
     <link rel="stylesheet" href="assets/css/all.min.css">
 
-    <!-- مكتبة Swiper الحديثة للسلايدر -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
-
     <!-- ضبط المظهر فورياً قبل المعالجة البصرية لمنع أي وميض نهائياً (Zero FOUC Theme Init) -->
     <script>
     (function() {
@@ -101,7 +100,7 @@
     </script>
 
     <!-- تنسيقات الموقع -->
-    <link rel="stylesheet" href="assets/css/style.css?v=115">
+    <link rel="stylesheet" href="assets/css/style.css?v=134">
 
     <!-- نظام المظهر الموحد لمنع الوميض ومزامنة المظهر -->
     <script src="assets/js/theme-controller.js"></script>
@@ -111,9 +110,9 @@
 <script src="assets/js/radio-navigation.js?v=6"></script>
 <link rel="stylesheet" href="assets/css/brand-intro.css?v=1">
 <script defer src="assets/js/brand-intro.js?v=1"></script>
-<link rel="stylesheet" href="assets/css/ask-zad.css?v=9">
+<link rel="stylesheet" href="assets/css/ask-zad.css?v=12">
     <link rel="stylesheet" href="assets/css/reading-font.css?v=4">
-    <script defer src="assets/js/reading-font.js?v=6"></script>
+    <script defer src="assets/js/reading-font.js?v=7"></script>
 </head>
 <body>
 
@@ -215,18 +214,13 @@
         </section>
 
         <script src="assets/js/home-prayer-display.js?v=4" defer></script>
-
         <section class="home-hero-compact home-verse-section">
-            <!-- البطاقة السفلية: آية اليوم المصحفية مع البرواز الإسلامي الفاخر -->
+            <!-- بطاقة آية اليوم الهادئة -->
             <div class="home-hero-card home-daily-verse-card" id="home-daily-verse-card">
-                <!-- أركان الزخرفة الإسلامية الملكية المذهبة -->
                 <div class="hero-corner-ornament corner-tr" aria-hidden="true"></div>
                 <div class="hero-corner-ornament corner-tl" aria-hidden="true"></div>
                 <div class="hero-corner-ornament corner-br" aria-hidden="true"></div>
                 <div class="hero-corner-ornament corner-bl" aria-hidden="true"></div>
-                <!-- هالات الضوء الروحانية المحيطة -->
-                <div class="hero-ambient-glow glow-gold" aria-hidden="true"></div>
-                <div class="hero-ambient-glow glow-emerald" aria-hidden="true"></div>
 
                 <div class="daily-verse-header">
                     <div class="daily-verse-badge">
@@ -241,37 +235,16 @@
                     </div>
                 </div>
 
-                <!-- البرواز المصحفي المحكم مع النجمة الإسلامية العلوية والسفلية -->
                 <div class="daily-verse-frame">
-                    <div class="verse-frame-star star-top" aria-hidden="true">
-                        <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
-                            <rect x="5" y="5" width="10" height="10" fill="currentColor" />
-                            <rect x="5" y="5" width="10" height="10" transform="rotate(45 10 10)" fill="currentColor" />
-                            <circle cx="10" cy="10" r="1.5" class="star-core-dot" />
-                        </svg>
-                    </div>
-
                     <div class="daily-verse-body" lang="ar" dir="rtl" translate="no">
                         <span class="quran-bracket quran-bracket-start" aria-hidden="true">﴿</span>
                         <blockquote class="daily-verse-text" id="daily-verse-text"></blockquote>
                         <span class="quran-bracket quran-bracket-end" aria-hidden="true">﴾</span>
                     </div>
-
-                    <div class="verse-frame-star star-bottom" aria-hidden="true">
-                        <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
-                            <rect x="5" y="5" width="10" height="10" fill="currentColor" />
-                            <rect x="5" y="5" width="10" height="10" transform="rotate(45 10 10)" fill="currentColor" />
-                            <circle cx="10" cy="10" r="1.5" class="star-core-dot" />
-                        </svg>
-                    </div>
                 </div>
 
                 <div class="daily-verse-footer">
                     <div class="daily-verse-ref-pill">
-                        <svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor" class="ref-star-svg" aria-hidden="true">
-                            <rect x="5" y="5" width="10" height="10" fill="currentColor" />
-                            <rect x="5" y="5" width="10" height="10" transform="rotate(45 10 10)" fill="currentColor" />
-                        </svg>
                         <span id="daily-verse-ref"></span>
                     </div>
                     <div class="daily-verse-refresh-hint">
@@ -279,7 +252,6 @@
                     </div>
                 </div>
             </div>
-
         </section>
         <!-- البطاقة الأولى: بطاقة الصلاة القادمة الكبرى (Hero Next Prayer Card) -->
         <div class="prayer panel home-next-prayer home-prayer-hero-card" id="home-next-prayer">
@@ -295,7 +267,7 @@
             <div class="home-prayer-progress-track" aria-hidden="true">
                 <div class="home-prayer-progress-fill" id="home-prayer-progress-bar" style="width: 0%;"></div>
             </div>
-            <!-- البطاقة الثانية: شريط مواقيت الصلوات الخمس اليومية (Today's 5 Prayers Strip) -->
+            <!-- شريط مواقيت الصلوات الخمس اليومية (Today's 5 Prayers Strip) -->
             <div class="home-prayers-strip-card" id="home-prayers-strip">
                 <div class="home-strip-item" id="home-strip-fajr">
                     <span class="home-strip-name">الفجر</span>
@@ -326,8 +298,70 @@
             </a>
         </div>
 
+        <!-- الوصول السريع لأهم العبادات اليومية -->
+        <div id="home-services-section">
+            <div class="section-head home-shortcuts-head" id="services">
+                <div class="home-shortcuts-head-bar">
+                    <span class="home-shortcuts-label">
+                        <i class="fa-solid fa-compass text-gold" aria-hidden="true"></i>
+                        <span>الوصول السريع</span>
+                    </span>
+                    <a class="home-shortcuts-customize-link subtle" href="settings.html#settings-shortcuts-section" title="تخصيص وترتيب اختصارات الصفحة الرئيسية">
+                        <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                        <span>تخصيص الاختصارات</span>
+                    </a>
+                </div>
+            </div>
 
-        <!-- البطاقة الثالثة: بنر السنن والتذكير الذكي بالسياق الزمني (Smart Contextual Sunnah / Reminder Banner) -->
+            <!-- بطاقات الوصول السريع الافتراضية -->
+            <section class="features quick-access-grid">
+                <a class="feature home-quick-card" href="services.html#quran-khatma?tab=mushaf" data-service="quran-khatma">
+                    <div class="home-quick-icon-box">
+                        <i class="fa-solid fa-book-quran" aria-hidden="true"></i>
+                    </div>
+                    <span class="home-quick-title">المصحف</span>
+                </a>
+                <a class="feature home-quick-card" href="services.html#azkar" data-service="azkar">
+                    <div class="home-quick-icon-box">
+                        <i class="fa-solid fa-hands-praying" aria-hidden="true"></i>
+                    </div>
+                    <span class="home-quick-title">أذكاري</span>
+                </a>
+                <a class="feature home-quick-card" href="services.html#smart-dhikr-panel" data-service="tasbeeh">
+                    <div class="home-quick-icon-box">
+                        <svg class="tasbih-vector-icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                            <circle cx="12" cy="4" r="2" />
+                            <circle cx="16.4" cy="5.8" r="1.85" />
+                            <circle cx="18.8" cy="9.8" r="1.85" />
+                            <circle cx="17.6" cy="14.3" r="1.85" />
+                            <circle cx="14.5" cy="17.2" r="1.7" />
+                            <circle cx="9.5" cy="17.2" r="1.7" />
+                            <circle cx="6.4" cy="14.3" r="1.85" />
+                            <circle cx="5.2" cy="9.8" r="1.85" />
+                            <circle cx="7.6" cy="5.8" r="1.85" />
+                            <rect x="11.15" y="17.8" width="1.7" height="3.2" rx="0.85" />
+                            <path d="M10.4 22.3c.5-1.1 1.1-1.6 1.6-1.6s1.1.5 1.6 1.6h-3.2z" />
+                        </svg>
+                    </div>
+                    <span class="home-quick-title">السبحة</span>
+                </a>
+                <a class="feature home-quick-card" href="services.html#seasons" data-service="seasons">
+                    <div class="home-quick-icon-box">
+                        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+                    </div>
+                    <span class="home-quick-title">مواسم الطاعات</span>
+                </a>
+            </section>
+
+            <!-- باقي الخدمات -->
+            <div class="home-services-more-wrap">
+                <a class="btn outline explore-all-btn home-more-services-btn" href="services.html">
+                    <span>باقي الخدمات</span>
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                </a>
+            </div>
+        </div>
+        <!-- سؤال اليوم -->
         <section class="container daily-quiz" id="daily-quiz" aria-labelledby="daily-quiz-title" hidden>
             <div class="daily-quiz-card">
                 <div class="daily-quiz-heading">
@@ -357,6 +391,7 @@
             </div>
         </section>
 
+        <!-- بنر السنن والتذكير الذكي بالسياق الزمني -->
         <div class="smart-reminder-banner home-sunnah-reminder-card container" id="smart-reminder-banner" style="display: none;">
             <div class="smart-reminder-top">
                 <div class="smart-reminder-title-wrap">
@@ -373,56 +408,6 @@
                         <i class="fa-solid fa-chevron-left" aria-hidden="true" style="font-size: 0.8rem; margin-inline-start: 4px;"></i>
                     </button>
                 </div>
-            </div>
-        </div>
-
-
-        <div id="home-services-section">
-            <div class="section-head" id="services">
-                <div class="container" style="display: flex; align-items: center; justify-content: center; margin: 14px 0;">
-                    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                        <a class="subtle" href="settings.html#settings-shortcuts-section" title="تخصيص وترتيب اختصارات الصفحة الرئيسية" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 9999px; background: rgba(212, 175, 55, 0.1); border: 1px solid rgba(212, 175, 55, 0.3); color: var(--gold-400); font-weight: 700; font-size: 0.85rem; text-decoration: none;">
-                            <i class="fa-solid fa-star"></i>
-                            <span>تخصيص الاختصارات</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- بطاقات الوصول السريع الافتراضية -->
-            <section class="features quick-access-grid">
-                <a class="feature home-quick-card" href="services.html#quran-khatma?tab=mushaf" data-service="quran-khatma">
-                    <div class="home-quick-icon-box">
-                        <i class="fa-solid fa-book-quran" aria-hidden="true"></i>
-                    </div>
-                    <span class="home-quick-title">المصحف</span>
-                </a>
-                <a class="feature home-quick-card" href="services.html#azkar" data-service="azkar">
-                    <div class="home-quick-icon-box">
-                        <i class="fa-solid fa-hands-praying" aria-hidden="true"></i>
-                    </div>
-                    <span class="home-quick-title">أذكاري</span>
-                </a>
-                <a class="feature home-quick-card" href="services.html#smart-dhikr-panel" data-service="tasbeeh">
-                    <div class="home-quick-icon-box">
-                        <span aria-hidden="true">📿</span>
-                    </div>
-                    <span class="home-quick-title">السبحة</span>
-                </a>
-                <a class="feature home-quick-card" href="services.html#seasons" data-service="seasons">
-                    <div class="home-quick-icon-box">
-                        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
-                    </div>
-                    <span class="home-quick-title">مواسم الطاعات</span>
-                </a>
-            </section>
-
-            <!-- باقي الخدمات -->
-            <div class="home-services-more-wrap">
-                <a class="btn outline explore-all-btn home-more-services-btn" href="services.html">
-                    <span>باقي الخدمات</span>
-                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-                </a>
             </div>
         </div>
 
@@ -509,66 +494,75 @@
         </div>
     </main>
     <!-- تذييل الصفحة الأنيق (Minimal Clean & Meaningful Footer) -->
-    <footer class="footer">
-        <div class="shell" style="max-width: 1000px; margin: auto; padding: 20px 24px;">
-            <div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 14px;">
-                <span class="logo-icon" style="width: 38px; height: 38px; font-size: 22px;">
-                    <img src="assets/icon-512.png?v=2" />
+    <footer class="footer site-footer">
+        <div class="shell site-footer-inner">
+            <div class="site-footer-brand">
+                <span class="logo-icon site-footer-logo">
+                    <img src="assets/icon-512.png?v=2" alt="" />
                 </span>
-                <span style="font-size: 20px; font-weight: 900; color: var(--dark);">زاد المسلم</span>
+                <span class="site-footer-brand-name">زاد المسلم</span>
             </div>
-            
-            <p style="font-size: 13px; color: var(--muted); margin: 0 auto 16px; max-width: 550px;">
+
+            <p class="site-footer-tagline">
                 منصة إسلامية شاملة خالية من الإعلانات • رفيقك اليومي إلى الله • صدقة جارية بإذن الله.
             </p>
 
-            <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 20px; margin-bottom: 20px; font-size: 13px; font-weight: 700;">
-                <!--   <a href="#home" style="color: var(--ink);">الرئيسية</a>-->
-                <a href="index.html" style="color: var(--gold-400); font-size: 13px; text-decoration: none; font-weight: 700;"><i class="fa-solid fa-house"></i> الرئيسية</a>
-                <a href="settings.html" style="color: var(--text-primary); font-size: 13px; text-decoration: none; font-weight: 600;"><i class="fa-solid fa-sliders text-gold"></i> الإعدادات والتخصيص</a>
-                <a href="services.html" style="color: var(--text-primary); font-size: 13px; text-decoration: none; font-weight: 600;"><i class="fa-solid fa-shapes text-gold"></i> فهرس الخدمات والعبادات</a>
-                <a href="privacy.html" style="color: var(--muted); font-size: 13px; text-decoration: none;"><i class="fa-solid fa-shield-halved"></i> الخصوصية</a>
-                <a style="color: var(--muted); font-size: 13px; text-decoration: none;cursor:pointer;" onclick="showModal('about')"> <i class="fa-solid fa-arrow-left text-gold"></i> عن المنصة  </a>
-            </div>
+            <nav class="site-footer-nav" aria-label="روابط التذييل">
+                <a href="index.html" class="site-footer-link is-current"><i class="fa-solid fa-house" aria-hidden="true"></i> الرئيسية</a>
+                <a href="settings.html" class="site-footer-link"><i class="fa-solid fa-sliders text-gold" aria-hidden="true"></i> الإعدادات والتخصيص</a>
+                <a href="services.html" class="site-footer-link"><i class="fa-solid fa-shapes text-gold" aria-hidden="true"></i> فهرس الخدمات والعبادات</a>
+                <a href="privacy.html" class="site-footer-link is-muted"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> الخصوصية</a>
+                <a class="site-footer-link is-muted" role="button" tabindex="0" onclick="showModal('about')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showModal('about');}"><i class="fa-solid fa-circle-info text-gold" aria-hidden="true"></i> عن المنصة</a>
+            </nav>
 
-            <div style="background: rgba(14, 102, 84, 0.05); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px 20px; margin-bottom: 22px;">
-                <div class="footer-quote" lang="ar" dir="rtl" translate="no" style="font-size: 14px; font-weight: 700; color: var(--green); margin-bottom: 6px;">
+            <div class="site-footer-dedication">
+                <div class="footer-quote" lang="ar" dir="rtl" translate="no">
                     "اللهم اغفر لموتانا وموتى المسلمين، وارحمنا إذا صرنا إلى ما صاروا إليه"
                 </div>
-                <p class="footer-text" style="font-size: 12.5px; margin: 0; line-height: 1.8; color: var(--ink);">
+                <p class="footer-text">
                     صدقة جارية بإذن الله عن
-                    <strong  style="color: var(--gold-500);">
+                    <strong class="site-footer-honored">
                         جدي الغالي عبدالمعبود أمين سعيد، وجدتي الغالية حكم عبدالصمد
                     </strong>،
                     رحمهما الله وأسكنهما فسيح جناته.
                     <br>
                     جزاكم الله خيرًا على زيارتكم وصالح دعواتكم لهما.
                 </p>
-                <p class="footer-text" style="font-size: 12px; margin: 6px 0 0; color: var(--muted);">
-                    لا تنسونا من صالح دعائكم <a class="footer-author" href="https://abdomohaamed.github.io/ABDELMABOUD27/" style="cursor: pointer; user-select: none; color: var(--gold-500);">— عبده محمد</a>
+                <p class="footer-text site-footer-author-row">
+                    لا تنسونا من صالح دعائكم <a class="footer-author" href="https://abdomohaamed.github.io/ABDELMABOUD27/">— عبده محمد</a>
                 </p>
                 <!-- id="footer-admin-trigger" -->
             </div>
 
-            <div class="footer-social-shares" style="display: flex; justify-content: center; gap: 10px; margin-bottom: 12px;">
-                <button class="btn outline btn-share-whatsapp" title="مشاركة واتساب" style="padding: 8px 14px; border-radius: 12px;">
-                    <i class="fa-brands fa-whatsapp text-emerald-500"></i>
-                </button>
-                <button class="btn outline btn-share-twitter" title="مشاركة تويتر" style="padding: 8px 14px; border-radius: 12px;">
-                    <i class="fa-brands fa-x-twitter"></i>
-                </button>
-                <button class="btn outline btn-copy-link" title="نسخ الرابط" style="padding: 8px 14px; border-radius: 12px;">
-                    <i class="fa-solid fa-share-nodes text-gold"></i>
-                </button>
+            <div class="footer-community">
+                <section class="footer-follow" aria-labelledby="footer-follow-title">
+                    <h2 id="footer-follow-title">تابع زاد المسلم</h2>
+                    <div class="footer-channel-links">
+                        <a class="footer-channel-link" href="https://www.tiktok.com/@zadmuslimapp" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-tiktok" aria-hidden="true"></i> <span>تيك توك</span></a>
+                        <a class="footer-channel-link" href="https://www.youtube.com/@zadmuslimapp" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube" aria-hidden="true"></i> <span>يوتيوب</span></a>
+                        <a class="footer-channel-link" href="https://whatsapp.com/channel/0029Vb8gMo935fLw5GgVJx1O" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> <span>قناة واتساب</span></a>
+                    </div>
+                </section>
+                <section class="footer-share" aria-labelledby="footer-share-title">
+                    <h2 id="footer-share-title">مشاركة التطبيق</h2>
+                    <div class="footer-social-shares">
+                        <button class="btn outline btn-share-whatsapp" type="button" title="مشاركة واتساب" aria-label="مشاركة واتساب">
+                            <i class="fa-brands fa-whatsapp text-emerald-500" aria-hidden="true"></i>
+                        </button>
+                        <button class="btn outline btn-share-twitter" type="button" title="مشاركة تويتر" aria-label="مشاركة تويتر">
+                            <i class="fa-brands fa-x-twitter" aria-hidden="true"></i>
+                        </button>
+                        <button class="btn outline btn-copy-link" type="button" title="نسخ الرابط" aria-label="نسخ الرابط">
+                            <i class="fa-solid fa-share-nodes text-gold" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </section>
             </div>
-            <div style="font-size: 11.5px; color: var(--muted);">
+            <div class="site-footer-copy">
                 زاد المسلم © 2026 • نسأل الله القبول والإخلاص
             </div>
         </div>
     </footer>
-    <!-- سكريبت مكتبة Swiper -->
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-
     <!-- مكتبات Firebase للتزامن الفوري للأدعية بين جميع الزوار -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -586,24 +580,24 @@
     <script src="assets/js/media-data.js?v=2"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="assets/js/firebase-config.js"></script>
-    <script src="assets/js/native-adhan-service.js?v=21"></script>
+    <script src="assets/js/native-adhan-service.js?v=24"></script>
     <script src="assets/js/onesignal-service.js?v=4"></script>
-    <script src="assets/js/location-service.js?v=1"></script>
-    <script src="assets/js/prayer-cities.js?v=1"></script>
-    <script src="assets/js/app.js?v=47"></script>
+    <script src="assets/js/location-service.js?v=2"></script>
+    <script src="assets/js/prayer-cities.js?v=2"></script>
+    <script src="assets/js/app.js?v=54"></script>
     <script src="assets/js/quran.js?v=31"></script>
     <script src="assets/js/offline-audio-catalog.js?v=2"></script>
     <script src="assets/js/offline-audio.js?v=4"></script>
     <script src="assets/js/radio-stream-urls.js"></script>
     <script src="assets/js/radio-player.js?v=7"></script>
-    <script src="assets/js/extended-modules.js?v=50"></script>
+    <script src="assets/js/extended-modules.js?v=52"></script>
     <script src="assets/js/smart-khatma.js?v=4"></script>
-    <script src="assets/js/share-card-generator.js?v=3"></script>
-    <script src="assets/js/smart-tasbih.js?v=2"></script>
+    <script src="assets/js/share-card-generator.js?v=6"></script>
+    <script src="assets/js/smart-tasbih.js?v=3"></script>
     <script src="assets/js/prayer-guide.js?v=1"></script>
     <script src="assets/js/app-developer.js?v=6"></script>
     <script src="assets/js/ask-zad-knowledge.js?v=4"></script>
-    <script src="assets/js/ask-zad.js?v=10"></script>
+    <script src="assets/js/ask-zad.js?v=13"></script>
 
     <!-- ==========================================
     نافذة التنبيهات والإشعارات الذكية (Smart Push Notifications Modal)
@@ -822,12 +816,12 @@
     ========================================== -->
     <script src="assets/js/radio-widget.js?v=4"></script>
 
-    <!-- شريط التنقل السفلي للهواتف (Mobile Bar) من النموذج المرجعي -->
-    <nav class="mobilebar">
-        <a href="#home" class="active"><i class="fa-solid fa-house text-gold"></i>الرئيسية</a>
-        <a href="services.html#daily-wird"><i class="fa-solid fa-leaf text-gold"></i>يومي</a>
-        <a href="services.html#islamic-media">  <i class="fa-solid fa-circle-play text-gold"></i>مقتطفات</a>
-        <a href="services.html"><i class="fa-solid fa-layer-group text-gold"></i>الخدمات</a>
+    <!-- شريط التنقل السفلي للهواتف (Mobile Bar) -->
+    <nav class="mobilebar" aria-label="التنقل السفلي">
+        <a href="#home" class="active"><i class="fa-solid fa-house" aria-hidden="true"></i><span>الرئيسية</span></a>
+        <a href="services.html#daily-wird"><i class="fa-solid fa-leaf" aria-hidden="true"></i><span>يومي</span></a>
+        <a href="services.html#islamic-media"><i class="fa-solid fa-circle-play" aria-hidden="true"></i><span>مقتطفات</span></a>
+        <a href="services.html"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>الخدمات</span></a>
     </nav>
 
     <!-- نافذة مشغل المرئيات والبودكاست (Islamic Media Video Modal) -->
@@ -1147,6 +1141,6 @@
         })();
     </script>
 
-    <script src="assets/js/user-tools.js?v=15"></script>
+    <script src="assets/js/user-tools.js?v=16"></script>
 </body>
 </html>

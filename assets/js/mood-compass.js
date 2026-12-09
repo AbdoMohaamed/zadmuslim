@@ -156,7 +156,7 @@
             if (!slot) return;
 
             const pillsHtml = MOODS_DATA.map(m => `
-                <button type="button" class="mood-pill-btn" onclick="MoodCompass.openMoodModal('${m.id}')" title="${m.title}">
+                <button type="button" class="mood-pill-btn" data-mood-id="${m.id}" style="--mood-accent:${m.accent};" onclick="MoodCompass.openMoodModal('${m.id}')" title="${m.title}">
                     <span class="mood-pill-emoji">${m.emoji}</span>
                     <span class="mood-pill-txt">${m.title}</span>
                 </button>
@@ -166,18 +166,104 @@
                 <div class="mood-compass-card">
                     <div class="mood-compass-header">
                         <div class="mood-compass-title-wrap">
-                            <span class="mood-icon-tag"><i class="fa-solid fa-heart-pulse text-gold"></i></span>
+                            <span class="mood-icon-tag"><i class="fa-solid fa-heart-pulse text-gold" aria-hidden="true"></i></span>
                             <div>
+                                <span class="mood-kicker">دواء القلب بالقرآن والدعاء</span>
                                 <h3 class="mood-compass-title">بوصلة القلوب والسكينة 🌿</h3>
-                                <p class="mood-compass-subtitle">كيف تجد في قلبك الآن؟ اختر شعورك وسيدلك زاد المسلم على ما يطمئنك:</p>
+                                <p class="mood-compass-subtitle">كيف تجد في قلبك الآن؟ اختر شعورك وستظهر لك مباشرة آية ودعاء وذكر يطمئن قلبك.</p>
                             </div>
                         </div>
                     </div>
                     <div class="mood-pills-grid">
                         ${pillsHtml}
                     </div>
+                    <div id="mood-inline-result" class="mood-inline-result" hidden aria-live="polite"></div>
                 </div>
             `;
+        },
+
+        buildMoodPrescriptionHtml(mood) {
+            const count = moodCounters[mood.id] || 0;
+            const pct = Math.min((count / mood.dhikrTarget) * 100, 100);
+            return `
+                <!-- آية الطمأنينة -->
+                <div class="mood-section-box mood-ayah-box">
+                    <div class="box-tag">
+                        <span>📖 آية الطمأنينة</span>
+                        <span class="box-meta">${mood.surah}</span>
+                    </div>
+                    <div class="mood-ayah-quote">
+                        « ${mood.ayahText} »
+                    </div>
+                    <div class="mood-ayah-actions">
+                        <button type="button" class="btn btn-audio-play" id="btn-play-mood-ayah" onclick="MoodCompass.toggleAudio('${mood.audioUrl}', this)">
+                            <i class="fa-solid fa-play"></i> <span>استمع للتلاوة الخاشعة 🎧</span>
+                        </button>
+                        <button type="button" class="btn-share-as-card" onclick="MoodCompass.shareMoodCard('${mood.id}')" title="مشاركة كستوري في واتساب وإنستغرام">
+                            <i class="fa-solid fa-camera-retro"></i> شارك كستوري 📷
+                        </button>
+                    </div>
+                </div>
+
+                <!-- الدعاء النبوي المأثور -->
+                <div class="mood-section-box mood-dua-box">
+                    <div class="box-tag">
+                        <span>🤲 دعاء النبي ﷺ لقلبك</span>
+                        <button type="button" class="btn-mood-copy" onclick="MoodCompass.copyMoodDua('${mood.id}')" title="نسخ الدعاء">
+                            <i class="fa-regular fa-copy"></i> <span>نسخ الدعاء</span>
+                        </button>
+                    </div>
+                    <div class="mood-dua-text">
+                        ${mood.duaText}
+                    </div>
+                    <div class="mood-dua-note">
+                        <i class="fa-solid fa-feather-pointed text-gold"></i>
+                        <span>${mood.duaExplanation}</span>
+                    </div>
+                </div>
+
+                <!-- الذكر والعداد الفوري -->
+                <div class="mood-section-box mood-dhikr-box">
+                    <div class="box-tag">
+                        <span>📿 ذكر موصى به مع عداد فوري</span>
+                        <span class="box-meta">الهدف: ${mood.dhikrTarget} مرات</span>
+                    </div>
+                    <div class="mood-dhikr-content">
+                        <div class="mood-dhikr-txt">${mood.dhikrText}</div>
+                        <p class="mood-dhikr-virtue">${mood.dhikrVirtue}</p>
+                    </div>
+
+                    <div class="mood-counter-row">
+                        <button type="button" class="btn-mood-counter" id="btn-mood-count" onclick="MoodCompass.incrementCount('${mood.id}')">
+                            <span class="count-digit" id="mood-count-digit">${count}</span>
+                            <span class="count-label">ردّد الذكر ✦</span>
+                        </button>
+                        <div class="counter-progress-info">
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="mood-bar-fill" style="width: ${pct}%;"></div>
+                            </div>
+                            <span class="counter-status" id="mood-counter-status">${count} / ${mood.dhikrTarget}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ومضة وتدبر ختامي -->
+                <div class="mood-reflection-footer">
+                    <i class="fa-solid fa-seedling text-emerald"></i>
+                    <span><strong>رسالة لقلبك:</strong> ${mood.reflection}</span>
+                </div>
+            `;
+        },
+
+        copyMoodDua(moodId) {
+            const mood = this.getMood(moodId);
+            const text = `🤲 ${mood.duaText}\n\n«${mood.ayahText}» — ${mood.surah}\n\n🌿 زاد المسلم: ${window.ZAD_APP_SHARE_URL || ""}`;
+            if (typeof window.copyTextToClipboard === "function") {
+                window.copyTextToClipboard(text);
+            } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text);
+                window.showToast?.("تم نسخ الدعاء بنجاح 📋");
+            }
         },
 
         bindEvents() {
@@ -199,19 +285,51 @@
             const mood = this.getMood(moodId);
             if (!moodCounters[moodId]) moodCounters[moodId] = 0;
 
-            let existing = document.getElementById("mood-compass-modal");
-            if (existing) {
-                if (currentAudio) {
-                    currentAudio.pause();
-                    currentAudio = null;
-                }
-                existing.remove();
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio = null;
             }
 
             // منح وسام طمأنينة القلب إن وُجد
             if (window.SmartKhatmaService && typeof window.SmartKhatmaService.awardBadge === "function") {
                 window.SmartKhatmaService.awardBadge("badge_mood_peace");
             }
+
+            // العرض المباشر داخل صفحة بوصلة القلوب إن كانت حاوية النتيجة موجودة
+            const inlineHost = document.getElementById("mood-inline-result");
+            if (inlineHost) {
+                document.querySelectorAll("#mood-compass-slot .mood-pill-btn").forEach(btn => {
+                    const isActive = btn.getAttribute("data-mood-id") === mood.id;
+                    btn.classList.toggle("is-active", isActive);
+                    btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+                });
+                inlineHost.style.setProperty("--mood-accent", mood.accent);
+                inlineHost.hidden = false;
+                inlineHost.innerHTML = `
+                    <div class="mood-inline-head">
+                        <div class="mood-inline-title">
+                            <span class="mood-inline-emoji">${mood.emoji}</span>
+                            <div>
+                                <span class="mood-inline-label">روشتة السكينة لقلبك</span>
+                                <h4>${mood.title}</h4>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-mood-close-inline" aria-label="إخفاء" onclick="MoodCompass.closeModal();">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <div class="mood-modal-body mood-inline-body">
+                        ${this.buildMoodPrescriptionHtml(mood)}
+                    </div>
+                `;
+                if (typeof inlineHost.scrollIntoView === "function") {
+                    inlineHost.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                }
+                return;
+            }
+
+            let existing = document.getElementById("mood-compass-modal");
+            if (existing) existing.remove();
 
             const modalHtml = `
                 <div class="modal-overlay active" id="mood-compass-modal" onclick="if(event.target===this)MoodCompass.closeModal();" style="z-index: 100000;">
@@ -225,70 +343,7 @@
                         </div>
 
                         <div class="modal-body-content mood-modal-body">
-                            <!-- آية الطمأنينة -->
-                            <div class="mood-section-box mood-ayah-box">
-                                <div class="box-tag">
-                                    <span>📖 آية الطمأنينة</span>
-                                    <span class="box-meta">${mood.surah}</span>
-                                </div>
-                                <div class="mood-ayah-quote">
-                                    « ${mood.ayahText} »
-                                </div>
-                                <div class="mood-ayah-actions">
-                                    <button type="button" class="btn btn-audio-play" id="btn-play-mood-ayah" onclick="MoodCompass.toggleAudio('${mood.audioUrl}', this)">
-                                        <i class="fa-solid fa-play"></i> <span>استمع للتلاوة الخاشعة 🎧</span>
-                                    </button>
-                                    <button type="button" class="btn-share-as-card" onclick="MoodCompass.shareMoodCard('${mood.id}')" title="مشاركة كستوري في واتساب وإنستغرام">
-                                        <i class="fa-solid fa-camera-retro"></i> شارك كستوري 📷
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- الدعاء النبوي المأثور -->
-                            <div class="mood-section-box mood-dua-box">
-                                <div class="box-tag">
-                                    <span>🤲 دعاء النبي ﷺ لقلبك</span>
-                                    <span class="box-meta">من السنة الصحيحة</span>
-                                </div>
-                                <div class="mood-dua-text">
-                                    ${mood.duaText}
-                                </div>
-                                <div class="mood-dua-note">
-                                    <i class="fa-solid fa-feather-pointed text-gold"></i>
-                                    <span>${mood.duaExplanation}</span>
-                                </div>
-                            </div>
-
-                            <!-- الذكر والعداد الفوري -->
-                            <div class="mood-section-box mood-dhikr-box">
-                                <div class="box-tag">
-                                    <span>📿 ذكر موصى به مع عداد فوري</span>
-                                    <span class="box-meta">الهدف: ${mood.dhikrTarget} مرات</span>
-                                </div>
-                                <div class="mood-dhikr-content">
-                                    <div class="mood-dhikr-txt">${mood.dhikrText}</div>
-                                    <p class="mood-dhikr-virtue">${mood.dhikrVirtue}</p>
-                                </div>
-
-                                <div class="mood-counter-row">
-                                    <button type="button" class="btn-mood-counter" id="btn-mood-count" onclick="MoodCompass.incrementCount('${mood.id}')">
-                                        <span class="count-digit" id="mood-count-digit">${moodCounters[moodId]}</span>
-                                        <span class="count-label">ردّد الذكر ✦</span>
-                                    </button>
-                                    <div class="counter-progress-info">
-                                        <div class="progress-bar-bg">
-                                            <div class="progress-bar-fill" id="mood-bar-fill" style="width: ${Math.min((moodCounters[moodId] / mood.dhikrTarget) * 100, 100)}%;"></div>
-                                        </div>
-                                        <span class="counter-status" id="mood-counter-status">${moodCounters[moodId]} / ${mood.dhikrTarget}</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- ومضة وتدبر ختامي -->
-                            <div class="mood-reflection-footer">
-                                <i class="fa-solid fa-seedling text-emerald"></i>
-                                <span><strong>رسالة لقلبك:</strong> ${mood.reflection}</span>
-                            </div>
+                            ${this.buildMoodPrescriptionHtml(mood)}
                         </div>
                     </div>
                 </div>
@@ -301,6 +356,15 @@
             if (currentAudio) {
                 currentAudio.pause();
                 currentAudio = null;
+            }
+            const inlineHost = document.getElementById("mood-inline-result");
+            if (inlineHost && !inlineHost.hidden) {
+                inlineHost.hidden = true;
+                inlineHost.innerHTML = "";
+                document.querySelectorAll("#mood-compass-slot .mood-pill-btn").forEach(btn => {
+                    btn.classList.remove("is-active");
+                    btn.setAttribute("aria-pressed", "false");
+                });
             }
             const m = document.getElementById("mood-compass-modal");
             if (m) m.remove();

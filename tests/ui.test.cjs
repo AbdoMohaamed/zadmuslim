@@ -74,20 +74,14 @@ test('web notification state translates all fragments and refreshes on language 
  }finally{dom.window.close();}
 });
 
-test('settings language control updates the whole interface and preserves reading preferences',async()=>{
+test('settings uses the saved app language without a duplicate language selector',async()=>{
  const {dom,errors}=await load('settings.html',{storage:{zad_language:'en'}});
  try{
-  const w=dom.window,d=w.document,select=d.getElementById('zad-language');
-  assert.deepEqual(errors,[]);assert.ok(select);assert.equal(select.value,'en');
-  assert.match(d.querySelector('#settings-language-section').textContent,/App language/);
+  const d=dom.window.document;
+  assert.deepEqual(errors,[]);
+  assert.equal(d.querySelector('[data-language-select]'),null);
+  assert.equal(d.documentElement.lang,'en');
   assert.equal(d.documentElement.dir,'ltr');
-  const previous=JSON.stringify(w.ZadReadingSettings.get());select.value='ur';select.dispatchEvent(new w.Event('change',{bubbles:true}));
-  await new Promise(r=>setTimeout(r,0));
-  assert.equal(d.documentElement.lang,'ur');assert.equal(d.documentElement.dir,'rtl');assert.equal(w.localStorage.getItem('zad_language'),'ur');
-  assert.match(d.querySelector('#settings-language-section').textContent,/ایپ کی زبان/);
-  assert.equal(JSON.stringify(w.ZadReadingSettings.get()),previous);
-  select.value='ar';select.dispatchEvent(new w.Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,0));
-  assert.match(d.querySelector('#settings-language-section').textContent,/لغة التطبيق/);
  }finally{dom.window.close();}
 });
 
@@ -147,12 +141,14 @@ test('home dates follow the selected language and retain the Hijri adjustment',a
  const {dom,errors}=await load('index.html',{storage:{zad_language:'en'}});
  try{
   const w=dom.window,d=w.document,date=new w.Date('2026-11-04T12:00:00');assert.deepEqual(errors,[]);
-  assert.match(w.getFullFormattedDate(date),/Wednesday/);assert.match(d.getElementById('today').textContent,/November/);
+  const englishMonth = new w.Intl.DateTimeFormat('en', { month: 'long' }).format(new w.Date());
+  assert.match(w.getFullFormattedDate(date),/Wednesday/);assert.ok(d.getElementById('today').textContent.includes(englishMonth));
   const before=w.getFullFormattedDate(date);w.localStorage.setItem('zad_hijri_offset','1');assert.notEqual(w.getFullFormattedDate(date),before);
-  w.ZadI18n.set('ur');assert.match(w.getFullFormattedDate(date),/بدھ/);assert.doesNotMatch(d.getElementById('today').textContent,/November/);
+  w.ZadI18n.set('ur');assert.match(w.getFullFormattedDate(date),/بدھ/);assert.ok(!d.getElementById('today').textContent.includes(englishMonth));
   assert.match(w.getFullFormattedDate(date),/جمادی الاولیٰ 1448 ھ/);
   assert.doesNotMatch(w.getFullFormattedDate(date),/قبل مسیح/);
-  w.ZadI18n.set('ar');assert.match(w.getFullFormattedDate(date),/الأربعاء/);assert.match(d.getElementById('today').textContent,/نوفمبر/);
+  w.ZadI18n.set('ar');assert.match(w.getFullFormattedDate(date),/الأربعاء/);const arabicMonth = new w.Intl.DateTimeFormat('ar-SA', { calendar: 'gregory', month: 'long' }).format(new w.Date());
+  assert.ok(d.getElementById('today').textContent.includes(arabicMonth));
  }finally{dom.window.close();}
 });
 

@@ -17,41 +17,73 @@
 #zad-route-loader {
     visibility: visible;
     position: fixed;
-    inset: 0;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
     z-index: 2147483647;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-    background: #F7F9F6;
-    color: #073f35;
-    font: 600 16px/1.8 system-ui, sans-serif;
+    pointer-events: none;
+    overflow: hidden;
+    background: rgba(13, 110, 85, 0.14);
+    opacity: 0;
+    animation: zad-route-bar-reveal 0.16s ease 0.2s forwards;
+}
+
+#zad-route-loader::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -40%;
+    width: 45%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, #0d6e55, #d4af37, transparent);
+    animation: zad-route-bar-sweep 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+html[data-theme="dark"] #zad-route-loader {
+    background: rgba(212, 175, 55, 0.14);
+}
+
+html[data-theme="dark"] #zad-route-loader::after {
+    background: linear-gradient(90deg, transparent, #e8c667, #34d399, transparent);
+}
+
+#zad-route-loader .zad-loading-ring,
+#zad-route-loader .zad-route-sr-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 
 .zad-excerpts-pending body {
     visibility: hidden;
 }
 
-html[data-theme="dark"] #zad-route-loader {
-    background: #081C17;
-    color: #e5cf91;
-}
-
-#zad-route-loader .zad-loading-ring,
 .golden-page-side.zad-page-loading::after {
     width: 36px;
     height: 36px;
     border-width: 3px;
-}
-
-.golden-page-side.zad-page-loading::after {
     content: "";
     position: absolute;
     inset: 0;
     margin: auto;
     pointer-events: none;
     color: var(--text-primary, #073f35);
+}
+
+@keyframes zad-route-bar-reveal {
+    to { opacity: 1; }
+}
+
+@keyframes zad-route-bar-sweep {
+    0% { inset-inline-start: -45%; }
+    100% { inset-inline-start: 105%; }
 }
 
 @keyframes zad-loading-spin {
@@ -61,7 +93,12 @@ html[data-theme="dark"] #zad-route-loader {
 @media (prefers-reduced-motion: reduce) {
     .zad-loading-ring,
     .golden-page-side.zad-page-loading::after,
-    #radio-panel:is([data-state="connecting"], [data-state="buffering"], [data-state="retrying"]) .radio-live-status-badge .radio-live-dot {
+    #radio-panel:is([data-state="connecting"], [data-state="buffering"], [data-state="retrying"]) .radio-live-status-badge .radio-live-dot,
+    #zad-route-loader::after {
         animation: none;
+    }
+    #zad-route-loader::after {
+        inset-inline-start: 0;
+        width: 100%;
     }
 }

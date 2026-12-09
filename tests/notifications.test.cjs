@@ -7,7 +7,7 @@ const source = fs.readFileSync('assets/js/native-adhan-service.js', 'utf8');
 const app = fs.readFileSync('assets/js/app.js', 'utf8');
 const off = { morning:false, evening:false, sleep:false, friday:false, fasting:false, hourlySalawat:false, prePrayer:false, adhan:false };
 
-test('prayer status displays the native-confirmed next alert and hides it when permission is denied', async () => {
+test('prayer status summarizes scheduling and reports denied permission', async () => {
     const h = harness({ settings: { adhan: true } });
     const dom = new JSDOM('<aside id="prayer-schedule-status"><strong data-prayer-place></strong><span data-prayer-status></span><small data-prayer-location></small><a></a></aside>');
     try {
@@ -19,7 +19,7 @@ test('prayer status displays the native-confirmed next alert and hides it when p
             nextPrayerAlert: { at: Date.now() + 60000, prayerName: 'الفجر', isPreAlert: false }
         });
         await h.service.schedulePrayers();
-        assert.match(details.textContent, /الأذان القادم مجدول.*الفجر/);
+        assert.equal(details.textContent, 'التنبيهات محدثة ومجدولة');
         assert.equal(link.hidden, true);
         h.service.requestPermissions = async () => false;
         await h.service.schedulePrayers();
@@ -399,4 +399,53 @@ test('local calculation metadata only follows its matching location and settings
  await h.service.schedulePrayers();assert.equal(h.calls.native.at(-1).localCalculation.latitude,30);
  h.data.set('zad_local_prayer_calculation',JSON.stringify({context:'other city'}));
  await h.service.schedulePrayers();assert.equal(h.calls.native.at(-1).localCalculation,undefined);
+});
+
+test('a GPS move during calendar loading prevents submitting alarms for the previous coordinates', async () => {
+    const h = harness({ settings: { adhan: true } });
+    const gpsCoords = JSON.stringify({ lat: 24.7136, lng: 46.6753 });
+    h.data.set('selected_prayer_city', 'gps');
+    h.data.set('gps_prayer_coords', gpsCoords);
+    const verified = JSON.parse(h.data.get('zad_prayer_verified'));
+    h.data.set('zad_prayer_verified', JSON.stringify({ ...verified, city: 'gps', gpsCoords }));
+    let resolveDays;
+    let startLoading;
+    const loading = new Promise(resolve => { startLoading = resolve; });
+    h.service.futurePrayerDays = () => new Promise(resolve => {
+        resolveDays = resolve;
+        startLoading();
+    });
+    const pending = h.service.schedulePrayers(h.timings);
+    await loading;
+    h.data.set('gps_prayer_coords', JSON.stringify({ lat: 21.3891, lng: 39.8579 }));
+    resolveDays([]);
+    assert.equal((await pending).success, false);
+    await h.service.schedulePrayers(h.timings);
+    assert.equal(h.calls.native.length, 0);
+    assert.equal(h.calls.local.length, 0);
+});
+
+test('December 31 after Isha without network forwards empty calendar and valid config to Android', async () => {
+  const h = harness({settings:{adhan:true}});
+  const fixed = Date.parse('2026-12-31T22:00:00');
+  h.context.Date = class extends Date {
+    constructor(...args) { super(...(args.length ? args : [fixed])); }
+    static now() { return fixed; }
+  };
+  const context = JSON.stringify(['Cairo','','0',null]);
+  h.data.set('zad_local_prayer_calculation',JSON.stringify({context}));
+  h.data.set('zad_prayer_verified',JSON.stringify({date:'2026-12-31',city:'Cairo',method:'',school:'0',offset:new Date(fixed).getTimezoneOffset(),zone:Intl.DateTimeFormat().resolvedOptions().timeZone}));
+  Object.assign(h.timings,{Fajr:'05:00',Dhuhr:'12:00',Asr:'15:00',Maghrib:'18:00',Isha:'19:30'});
+  h.context.zadPrayerApiSource='https://example.org/api/prayer-calendar?latitude=30&longitude=31';
+  h.context.AbortSignal={timeout:()=>undefined};
+  h.context.fetch=async()=>{throw Error('offline');};
+  h.native.schedulePrayerAlarms=async request=>{
+    h.calls.native.push(request);
+    return {success:true,automaticRenewal:true,scheduledCount:65,nextPrayerAlert:{at:Date.parse('2027-01-01T05:00:00'),prayerName:'Fajr'}};
+  };
+  const result = await h.service.schedulePrayers();
+  assert.equal(h.calls.native.length,1);
+  assert.equal(h.calls.native[0].alarmSchedule.length,0);
+  assert.equal(h.calls.native[0].localCalculation.context,context);
+  assert.equal(result.success,true);
 });

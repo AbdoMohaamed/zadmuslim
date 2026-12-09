@@ -42,8 +42,32 @@ public class LocalPrayerCalculatorTest {
         }
         LocalPrayerCalculator.validateReference(cairo(),refs,c);
     }
-    @Test(expected=IllegalArgumentException.class) public void intervalMethodRequiresCalendar() throws Exception {
-        JSONObject config=cairo();config.getJSONObject("params").put("Isha","90 min");
-        LocalPrayerCalculator.day(config,date(31));
+    @Test public void intervalMethodCalculatesIshaAfterMaghrib() throws Exception {
+        JSONObject doha = new JSONObject("{\"latitude\":25.2854,\"longitude\":51.5310,\"timeZone\":\"Asia/Qatar\",\"methodId\":10,\"school\":0,\"params\":{\"Fajr\":18,\"Isha\":\"90 min\"},\"latitudeAdjustmentMethod\":\"ANGLE_BASED\"}");
+        Calendar c = Calendar.getInstance(TimeZone.getTimeZone("Asia/Qatar"));
+        c.clear(); c.set(2026, Calendar.OCTOBER, 31, 12, 0);
+        Date[] times = LocalPrayerCalculator.day(doha, c);
+        assertEquals(90 * 60000L, times[4].getTime() - times[3].getTime());
+    }
+    @Test public void ummAlQuraUsesRamadanInterval() throws Exception {
+        LocalPrayerCalculator.RamadanDetector previous = LocalPrayerCalculator.ramadanDetector;
+        try {
+            JSONObject riyadh = new JSONObject("{\"latitude\":24.7136,\"longitude\":46.6753,\"timeZone\":\"Asia/Riyadh\",\"methodId\":4,\"school\":0,\"params\":{\"Fajr\":18.5,\"Isha\":\"90 min\"},\"latitudeAdjustmentMethod\":\"ANGLE_BASED\"}");
+            Calendar c = Calendar.getInstance(TimeZone.getTimeZone("Asia/Riyadh"));
+            c.clear(); c.set(2026, Calendar.MARCH, 10, 12, 0);
+            LocalPrayerCalculator.ramadanDetector = d -> false;
+            Date[] normal = LocalPrayerCalculator.day(riyadh, c);
+            assertEquals(90 * 60000L, normal[4].getTime() - normal[3].getTime());
+            LocalPrayerCalculator.ramadanDetector = d -> true;
+            Date[] ramadan = LocalPrayerCalculator.day(riyadh, c);
+            assertEquals(120 * 60000L, ramadan[4].getTime() - ramadan[3].getTime());
+        } finally {
+            LocalPrayerCalculator.ramadanDetector = previous;
+        }
+    }
+    @Test(expected=IllegalArgumentException.class) public void invalidIntervalStringRejected() throws Exception {
+        JSONObject config = cairo();
+        config.getJSONObject("params").put("Isha", "invalid");
+        LocalPrayerCalculator.day(config, date(31));
     }
 }

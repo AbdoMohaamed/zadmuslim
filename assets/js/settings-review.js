@@ -44,12 +44,22 @@ function init() {
     notificationButton.hidden=permissions.notificationsGranted===true;exactButton.hidden=permissions.exactAlarmsGranted===true;batteryButton.hidden=permissions.batteryOptimizationsIgnored===true;
     if(fullScreenButton)fullScreenButton.hidden=permissions.fullScreenIntentGranted!==false;
     if(!permissions.batteryOptimizationsIgnored)text.textContent+=tr(' راجع قيود البطارية إذا تأخر التنبيه.');
+    const healthy = permissions.notificationsGranted === true && permissions.exactAlarmsGranted === true && schedule.count > 0;
+    panel.classList.toggle('is-ok', healthy);
+    panel.classList.toggle('is-warning', !healthy);
    } else if(native) {
     const plugin=window.Capacitor.Plugins.LocalNotifications;
     const [permission,pending]=await Promise.all([plugin.checkPermissions(),plugin.getPending()]);
     const times=(pending.notifications||[]).filter(n=>n.id>0&&n.id<70000).map(n=>new Date(n.schedule?.at).getTime()).filter(t=>t>Date.now()).sort((a,b)=>a-b);
     text.textContent=tr('إذن الإشعارات: ')+(permission.display==='granted'?tr('مسموح'):tr('غير مفعّل'))+'. '+(times.length?tr('تنبيه الصلاة القادم: ')+new Date(times[0]).toLocaleString(window.ZadI18n?.locale() || 'ar-EG')+tr('. الجدولة حتى ')+new Date(times.at(-1)).toLocaleString(window.ZadI18n?.locale() || 'ar-EG')+tr('. افتح التطبيق لتجديدها؛ يصلك تذكير قبل انتهاء الجدولة.'):tr('لا توجد تنبيهات صلاة قادمة يمكن تأكيدها.'));
-   } else text.textContent=tr('المتصفح لا يضمن تشغيل الأذان عند إغلاقه.');
+    const healthy = permission.display === 'granted' && times.length > 0;
+    panel.classList.toggle('is-ok', healthy);
+    panel.classList.toggle('is-warning', !healthy);
+   } else {
+    text.textContent=tr('المتصفح لا يضمن تشغيل الأذان عند إغلاقه.');
+    panel.classList.remove('is-ok');
+    panel.classList.add('is-warning');
+   }
   }catch{text.textContent=tr('تعذّر التحقق من الجدولة. حدّث التطبيق أو أعد المحاولة؛ حفظ الاختيارات لا يؤكد وصول التنبيه.');}
  }
  window.addEventListener('zad:language-change',refresh);
