@@ -33835,25 +33835,26 @@ html.light-theme .site-footer-copy {
 }
 
 /* ==========================================================================
-   Floating Pill Mobile Bottom Bar (.mobilebar) — Dark & Light Modes
+   Docked Full-Width Pill-Highlight Mobile Bottom Bar (.mobilebar) — Dark & Light
    ========================================================================== */
 @media (max-width: 768px) {
     .mobilebar {
         position: fixed !important;
-        bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
-        left: 12px !important;
-        right: 12px !important;
-        width: auto !important;
-        max-width: 440px;
-        margin-inline: auto !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin-inline: 0 !important;
         height: auto !important;
-        min-height: 58px !important;
-        padding: 5px 6px !important;
-        gap: 4px;
-        border-radius: 999px !important;
-        background: rgba(9, 28, 22, 0.92) !important;
-        border: 1px solid rgba(212, 175, 55, 0.28) !important;
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+        min-height: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+        gap: 6px;
+        border-radius: 0 !important;
+        background: rgba(9, 28, 22, 0.96) !important;
+        border: 0 !important;
+        border-top: 1px solid rgba(212, 175, 55, 0.24) !important;
+        box-shadow: 0 -6px 22px rgba(0, 0, 0, 0.38) !important;
         backdrop-filter: blur(18px) !important;
         -webkit-backdrop-filter: blur(18px) !important;
         box-sizing: border-box !important;
@@ -33914,14 +33915,15 @@ html.light-theme .site-footer-copy {
         transform: scale(0.96);
     }
 
-    /* Light Mode — Floating Pill Mobile Bar */
+    /* Light Mode — Docked Full-Width Pill-Highlight Mobile Bar */
     html[data-theme="light"] .mobilebar,
     [data-theme="light"] .mobilebar,
     body.light-theme .mobilebar,
     html.light-theme .mobilebar {
-        background: rgba(255, 255, 255, 0.94) !important;
-        border: 1px solid #cfe0d6 !important;
-        box-shadow: 0 10px 28px rgba(10, 48, 37, 0.14), inset 0 1px 0 #ffffff !important;
+        background: rgba(255, 255, 255, 0.96) !important;
+        border: 0 !important;
+        border-top: 1px solid #d5e4db !important;
+        box-shadow: 0 -4px 18px rgba(10, 48, 37, 0.1) !important;
     }
 
     html[data-theme="light"] .mobilebar a,
@@ -33962,7 +33964,7 @@ html.light-theme .site-footer-copy {
 
 @media (max-width: 520px) {
     body {
-        padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+        padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
     }
 }
 
