@@ -144,7 +144,7 @@ public class RadioService extends Service {
    next.setOnErrorListener((mp,what,extra)->{if(ticket==generation){android.util.Log.e("ZadRadio","MediaPlayer error "+what+" / "+extra);lastError="تعذّر تشغيل البث على مشغّل أندرويد ("+what+" / "+extra+")";reconnect();}return true;});
    next.setOnCompletionListener(mp->{if(ticket!=generation)return;if(offline){wanted=false;position=0;getSharedPreferences("offline-audio",0).edit().remove(stationId).apply();try{mp.seekTo(0);}catch(Exception ignored){}publish("ended");}else reconnect();});
    next.setOnInfoListener((mp,what,extra)->{if(ticket!=generation)return false;if(what==MediaPlayer.MEDIA_INFO_BUFFERING_START){publish("buffering");watch();}else if(what==MediaPlayer.MEDIA_INFO_BUFFERING_END){if(watchdog!=null)handler.removeCallbacks(watchdog);watchdog=null;publish("playing");}return false;});
-   next.prepareAsync();watch(fastFallback ? 7000 : 18000);
+   next.prepareAsync();watch(fastFallback ? 5000 : 18000);
   }catch(Exception e){android.util.Log.e("ZadRadio","Stream connection failed",e);lastError="تعذّر الاتصال بالبث من مشغّل أندرويد";reconnect();}
  }
  private void watch(){watch(18000);}

@@ -28,6 +28,10 @@ final class ZadRadioPlayback {
     private var volume: Float = 0.8
     private var retryCount = 0
     private var backup = false
+    private var hasAlternateStream: Bool {
+        guard let alternate = station["backupUrl"], !alternate.isEmpty else { return false }
+        return alternate != station["url"]
+    }
     private var generation = 0
     private(set) var wanted = false
     private(set) var state = "paused"
@@ -83,9 +87,9 @@ final class ZadRadioPlayback {
         observation = nil; itemObservation = nil; clearItemEvents(); player?.pause()
         guard wanted, let url = savedAdhkar ?? URL(string: (backup ? station["backupUrl"] : nil) ?? station["url"] ?? "") else { stop(); return }
         let item = AVPlayerItem(url: url)
-        item.preferredForwardBufferDuration = 8
+        if !url.isFileURL { item.preferredForwardBufferDuration = 2 }
         let audio = AVPlayer(playerItem: item)
-        player = audio; audio.volume = volume; audio.automaticallyWaitsToMinimizeStalling = true
+        player = audio; audio.volume = volume
         publish("connecting")
         let ticket = generation
         observation = audio.observe(\.timeControlStatus, options: [.new]) { _, _ in
@@ -111,7 +115,9 @@ final class ZadRadioPlayback {
                 }
             })
         }
-        audio.play(); armTimeout(ticket)
+        if url.isFileURL { audio.play() }
+        else { audio.playImmediately(atRate: 1) }
+        armTimeout(ticket)
     }
     private func clearItemEvents() {
         itemEvents.forEach { NotificationCenter.default.removeObserver($0) }
@@ -119,8 +125,11 @@ final class ZadRadioPlayback {
     }
     private func armTimeout(_ ticket: Int) {
         timeout?.cancel()
+        let awaitingPrimary = retryCount == 0 && !backup && hasAlternateStream &&
+            savedAdhkar == nil && player?.currentItem?.status == .unknown
+        let wait: UInt64 = awaitingPrimary ? 5_000_000_000 : 25_000_000_000
         timeout = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 25_000_000_000)
+            try? await Task.sleep(nanoseconds: wait)
             guard !Task.isCancelled, ticket == generation, wanted, player?.timeControlStatus != .playing else { return }
             retry(ticket)
         }
@@ -129,11 +138,12 @@ final class ZadRadioPlayback {
         guard ticket == generation, wanted else { return }
         if savedAdhkar != nil { error = "تعذّر تشغيل التسجيل المحفوظ"; stop(failed: true); return }
         generation += 1; timeout?.cancel()
-        if retryCount > 0 { backup.toggle() }
+        let tryAlternateImmediately = retryCount == 0 && !backup && hasAlternateStream
+        if hasAlternateStream { backup.toggle() }
         retryCount += 1
         if retryCount >= 8 { error = "تعذّر الاتصال؛ اضغط تشغيل للمحاولة مجددًا"; stop(failed: true); return }
         publish("retrying")
-        let delay = UInt64(min(retryCount * 2, 15)) * 1_000_000_000
+        let delay = tryAlternateImmediately ? 0 : UInt64(min(retryCount * 2, 15)) * 1_000_000_000
         timeout = Task { @MainActor in
             try? await Task.sleep(nanoseconds: delay)
             guard !Task.isCancelled, wanted else { return }
