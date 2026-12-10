@@ -7,7 +7,7 @@
     <link rel="prefetch" href="index.html" as="document">
     <link rel="prefetch" href="services.html" as="document">
     <script type="speculationrules">{"prefetch":[{"urls":["index.html","services.html"],"eagerness":"moderate"}]}</script>
-    <script src="assets/js/i18n-dictionary.js?v=22"></script>
+    <script src="assets/js/i18n-dictionary.js?v=23"></script>
     <script src="assets/js/i18n.js?v=20"></script>
     <link rel="stylesheet" href="assets/css/i18n.css?v=10">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -20,11 +20,10 @@
     <link rel="stylesheet" href="assets/css/all.min.css">
 
     <!-- ملفات التنسيق الأساسية -->
-    <link rel="stylesheet" href="assets/css/style.css?v=135">
+    <link rel="stylesheet" href="assets/css/style.css?v=136">
     <link rel="stylesheet" href="assets/css/user-tools.css?v=7">
     <link rel="stylesheet" href="assets/css/reading-font.css?v=4">
     <script defer src="assets/js/reading-font.js?v=7"></script>
-    <link rel="stylesheet" href="assets/css/settings-review.css?v=11">
 
     <style>
         /* ========================================================
@@ -746,6 +745,7 @@
         }
     </style>
 
+    <link rel="stylesheet" href="assets/css/settings-review.css?v=12">
     <script src="assets/js/theme-controller.js"></script>
     <script defer src="assets/js/settings-review.js?v=8"></script>
     <script src="assets/js/radio-navigation.js?v=6"></script>
@@ -1046,8 +1046,8 @@
                             </select>
                         </label>
 
-                        <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 600; color: var(--text-primary); margin: 0; padding: 6px 10px; background: rgba(0,0,0,0.18); border-radius: 8px; border: 1px solid var(--border-color);">
-                            <input type="checkbox" id="notify-salawat-sound" checked style="accent-color: var(--settings-gold); width: 16px; height: 16px;">
+                        <label class="settings-inline-check" style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.84rem; font-weight: 600; color: var(--text-primary); margin: 0; padding: 8px 12px; background: var(--settings-row-bg); border-radius: 10px; border: 1px solid var(--settings-row-border);">
+                            <input type="checkbox" id="notify-salawat-sound" checked style="accent-color: var(--settings-accent-emerald); width: 16px; height: 16px;">
                             <span>🔊 تشغيل الصوت</span>
                         </label>
 
@@ -1300,7 +1300,7 @@
                         <i class="fa-solid fa-key text-gold"></i> طلب إذن التنبيهات
                     </button>
                 </div>
-                <div style="background: rgba(0, 0, 0, 0.14); padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border-color); margin: 8px 0 10px;">
+                <div class="settings-notif-state-box" style="background: var(--settings-row-bg); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--settings-row-border); margin: 8px 0 12px;">
                     <p id="zad-notification-state" style="font-size: 0.85rem; margin: 0; color: var(--text-primary); line-height: 1.6;"></p>
                 </div>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -1315,7 +1315,7 @@
             </div>
 
             <!-- إرشادات وحلول مشكلات التنبيهات على هواتف أندرويد وآيفون -->
-            <div class="zad-feature-card" style="margin-top: 14px; background: rgba(0,0,0,0.12);">
+            <div class="zad-feature-card settings-tips-card" style="margin-top: 12px;">
                 <div class="zad-feature-card-header">
                     <span class="zad-feature-card-title"><i class="fa-solid fa-lightbulb text-gold"></i> إرشادات لضمان عمل الأذان بدون توقف</span>
                 </div>
@@ -1375,7 +1375,7 @@
                     <a href="privacy.html"><i class="fa-solid fa-shield-halved text-gold"></i> سياسة الخصوصية</a>
                 </div>
                 <p class="settings-footer-copy">
-                    منصة وتطبيق زاد المسلم • صدقة جارية لوجه الله تعالى • الإصدار 3.6.28
+                    منصة وتطبيق زاد المسلم • صدقة جارية لوجه الله تعالى • الإصدار 3.6.29
                 </p>
             </div>
         </footer>
@@ -1386,12 +1386,12 @@
     <audio id="audio-pre-prayer-preview" preload="none"></audio>
     <audio id="audio-salawat-preview" preload="none"></audio>
 
-    <script src="assets/js/prayer-cities.js?v=2"></script>
+    <script src="assets/js/prayer-cities.js?v=3"></script>
     <script src="assets/js/firebase-config.js"></script>
     <script src="assets/js/onesignal-service.js?v=4"></script>
     <script src="assets/js/radio-stations-data.js?v=8"></script>
     <script src="assets/js/radio-stream-urls.js"></script>
-    <script src="assets/js/native-adhan-service.js?v=24"></script>
+    <script src="assets/js/native-adhan-service.js?v=25"></script>
     <script src="assets/js/location-service.js?v=2"></script>
     <script src="assets/js/user-tools.js?v=16"></script>
     <script src="assets/js/app-developer.js?v=6"></script>

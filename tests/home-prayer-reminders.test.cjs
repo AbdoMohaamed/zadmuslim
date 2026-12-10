@@ -6,6 +6,34 @@ const source = fs.readFileSync('assets/js/extended-modules.js', 'utf8');
 const helpers = source.slice(source.indexOf('function getHomePrayerTimings()'), source.indexOf('/* ==========================================================================', source.indexOf('function initSmartTimelyReminders()')));
 const strip = fs.readFileSync('assets/js/home-prayer-display.js', 'utf8');
 const timings = { Fajr: '05:00', Sunrise: '06:30', Dhuhr: '12:00', Asr: '15:00', Maghrib: '18:00', Isha: '20:00' };
+test('home renders the daily verse and matching cached prayers before Firebase', () => {
+    const page = fs.readFileSync('index.html', 'utf8');
+    const earlyMarkup = page.slice(0, page.indexOf('<script src="https://www.gstatic.com/firebasejs/'));
+    const dom = new JSDOM(earlyMarkup, { url: 'https://home.test', runScripts: 'outside-only' });
+    const w = dom.window;
+    try {
+        const now = new w.Date();
+        const zone = w.Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const signature = JSON.stringify(['Riyadh', '', '0', null, zone, now.getTimezoneOffset()]);
+        w.localStorage.setItem('selected_prayer_city', 'Riyadh');
+        w.localStorage.setItem('zad_home_prayer_snapshot', JSON.stringify({
+            date: now.toLocaleDateString('en-CA'), signature, timings
+        }));
+        for (const name of ['home-daily-verse', 'home-prayer-display']) {
+            const tag = w.document.querySelector('script[src^="assets/js/' + name + '.js"]');
+            assert.ok(tag);
+            assert.ok(!tag.hasAttribute('defer') && !tag.hasAttribute('async'));
+            w.eval(fs.readFileSync(tag.getAttribute('src').split('?')[0], 'utf8'));
+        }
+        assert.ok(w.document.getElementById('daily-verse-text').textContent.trim());
+        assert.notEqual(w.document.getElementById('home-prayer-time').textContent, '--:--');
+        w.localStorage.setItem('selected_prayer_city', 'Cairo');
+        w.updateHomePrayerCard();
+        assert.equal(w.document.getElementById('home-prayer-time').textContent, '--:--');
+    } finally {
+        w.close();
+    }
+});
 test('every contextual reminder translates its title, explanation and action and restores Arabic',async()=>{
  const dom=setup(12,0,26),w=dom.window,d=w.document;
  try{

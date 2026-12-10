@@ -410,7 +410,7 @@ function initHijriDate() {
             </div>
         `;
     }
-    initDailyQuranVerse();
+    window.initDailyQuranVerse?.();
 
     let formattedDate = weekday + dateSeparator + hijriPart;
     if (heroHijriEl) heroHijriEl.textContent = formattedDate;
@@ -422,64 +422,6 @@ window.addEventListener("zad:language-change", initHijriDate);
 /* ==========================================================================
    آية اليوم المتجددة تلقائياً (Daily Quranic Verse)
    ========================================================================== */
-const DAILY_QURAN_VERSES = [
-    { text: "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", ref: "سورة الرعد: ٢٨" },
-    { text: "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ", ref: "سورة البقرة: ١٨٦" },
-    { text: "وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ ۚ إِنَّ اللَّهَ بَالِغُ أَمْرِهِ", ref: "سورة الطلاق: ٣" },
-    { text: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا * إِنَّ مَعَ الْعُسْرِ يُسْرًا", ref: "سورة الشرح: ٥-٦" },
-    { text: "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ", ref: "سورة البقرة: ١٥٢" },
-    { text: "وَتَوَكَّلْ عَلَى الْحَيِّ الَّذِي لَا يَمُوتُ وَسَبِّحْ بِحَمْدِهِ", ref: "سورة الفرقان: ٥٨" },
-    { text: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ", ref: "سورة البقرة: ٢٠١" },
-    { text: "قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَىٰ أَنفُسِهِمْ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ", ref: "سورة الزمر: ٥٣" },
-    { text: "وَاسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ ۚ وَإِنَّهَا لَكَبِيرَةٌ إِلَّا عَلَى الْخَاشِعِينَ", ref: "سورة البقرة: ٤٥" },
-    { text: "وَاصْبِرْ لِحُكْمِ رَبِّكَ فَإِنَّكَ بِأَعْيُنِنَا ۖ وَسَبِّحْ بِحَمْدِ رَبِّكَ حِينَ تَقُومُ", ref: "سورة الطور: ٤٨" },
-    { text: "وَرَحْمَتِي وَسِعَتْ كُلَّ شَيْءٍ", ref: "سورة الأعراف: ١٥٦" },
-    { text: "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ", ref: "سورة آل عمران: ١٧٣" },
-    { text: "إِنَّ اللَّهَ مَعَ الصَّابِرِينَ", ref: "سورة البقرة: ١٥٣" },
-    { text: "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا", ref: "سورة البقرة: ٢٨٦" },
-    { text: "وَقُل رَّبِّ زِدْنِي عِلْمًا", ref: "سورة طه: ١١٤" },
-    { text: "رَبِّ اشْرَحْ لِي صَدْرِي * وَيَسِّرْ لِي أَمْرِي", ref: "سورة طه: ٢٥-٢٦" },
-    { text: "وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ ۚ وَاللَّهُ بِمَا تَعْمَلُونَ بَصِيرٌ", ref: "سورة الحديد: ٤" },
-    { text: "فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ ۚ إِنَّهُ كَانَ تَوَّابًا", ref: "سورة النصر: ٣" },
-    { text: "وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا * وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ", ref: "سورة الطلاق: ٢-٣" },
-    { text: "إِنَّ رَحْمَتَ اللَّهِ قَرِيبٌ مِّنَ الْمُحْسِنِينَ", ref: "سورة الأعراف: ٥٦" },
-    { text: "ادْعُونِي أَسْتَجِبْ لَكُمْ", ref: "سورة غافر: ٦٠" },
-    { text: "إِنَّ رَبِّي قَرِيبٌ مُّجِيبٌ", ref: "سورة هود: ٦١" },
-    { text: "وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ", ref: "سورة الضحى: ٥" },
-    { text: "أَلَيْسَ اللَّهُ بِكَافٍ عَبْدَهُ", ref: "سورة الزمر: ٣٦" },
-    { text: "وَقُولُوا لِلنَّاسِ حُسْنًا", ref: "سورة البقرة: ٨٣" },
-    { text: "وَمَا كَانَ اللَّهُ مُعَذِّبَهُمْ وَهُمْ يَسْتَغْفِرُونَ", ref: "سورة الأنفال: ٣٣" },
-    { text: "رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً ۚ إِنَّكَ أَنتَ الْوَهَّابُ", ref: "سورة آل عمران: ٨" },
-    { text: "وَقُل رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا", ref: "سورة الإسراء: ٢٤" },
-    { text: "إِنَّ رَبِّي لَطِيفٌ لِّمَا يَشَاءُ ۚ إِنَّهُ هُوَ الْعَلِيمُ الْحَكِيمُ", ref: "سورة يوسف: ١٠٠" },
-    { text: "قُل لَّن يُصِيبَنَا إِلَّا مَا كَتَبَ اللَّهُ لَنَا هُوَ مَوْلَانَا ۚ وَعَلَى اللَّهِ فَلْيَتَوَكَّلِ الْمُؤْمِنُونَ", ref: "سورة التوبة: ٥١" }
-];
-
-function initDailyQuranVerse() {
-    const textEl = document.getElementById("daily-verse-text");
-    const refEl = document.getElementById("daily-verse-ref");
-    const shareBtn = document.getElementById("btn-share-daily-verse");
-    if (!textEl || !refEl) return;
-
-    const now = new Date();
-    const startOfYear = new Date(now.getFullYear(), 0, 0);
-    const dayOfYear = Math.floor((now - startOfYear) / 86400000);
-    const verseIndex = (now.getFullYear() * 366 + dayOfYear) % DAILY_QURAN_VERSES.length;
-    const todayVerse = DAILY_QURAN_VERSES[verseIndex];
-
-    textEl.textContent = todayVerse.text;
-    refEl.textContent = todayVerse.ref;
-
-    if (shareBtn) {
-        shareBtn.onclick = () => window.ShareCardGenerator?.openModal({
-            text: todayVerse.text, title: "آية اليوم", ref: todayVerse.ref,
-            theme: "royal_dark", format: "story", dailyVerse: true
-        });
-    }
-}
-window.initDailyQuranVerse = initDailyQuranVerse;
-
-
 /* ==========================================================================
    2. سلايدر الأدعية (Swiper.js) والمزامنة السحابية (Firebase Realtime)
    ========================================================================== */
@@ -2967,7 +2909,8 @@ async function syncPrayersWithServiceWorker(timings) {
                     language: window.ZadI18n?.language ?? "ar",
                     actionLabels: ["🔊 سماع الأذان كاملاً", "🕌 مواقيت الصلاة", "📖 فتح التطبيق", "إغلاق"]
                         .map(label => window.ZadI18n?.t(label) ?? label),
-                    muazzin: (typeof getSelectedMuazzinId === "function") ? getSelectedMuazzinId() : (localStorage.getItem("zad_selected_muazzin") || "makkah")
+                    muazzin: (typeof getSelectedMuazzinId === "function") ? getSelectedMuazzinId() : (localStorage.getItem("zad_selected_muazzin") || "qatami"),
+                    prayerImages: localStorage.getItem("zad_show_prayer_images") !== "0"
                 });
             }
         };
@@ -4832,7 +4775,7 @@ function playPrePrayerAudio(prayerKey) {
         document.body.appendChild(audioEl);
     }
     const key = (prayerKey || "prayer").toLowerCase();
-    const sourceFile = `assets/audio/pre/pre_${key}.mp3?v=${Date.now()}`;
+    const sourceFile = `assets/audio/pre/pre_${key}.mp3`;
     audioEl.src = sourceFile;
     audioEl.currentTime = 0;
     const playPromise = audioEl.play();
@@ -4852,7 +4795,7 @@ function showAdhanAutoplayBanner(prayerName, prayerKey, muazzin) {
         document.body.appendChild(banner);
     }
 
-    const showImages = localStorage.getItem('zad_show_prayer_images') === '1';
+    const showImages = localStorage.getItem('zad_show_prayer_images') !== '0';
     const prayerImg = (showImages && prayerKey && prayerKey !== "prayer") ? `assets/images/prayers/pre_${prayerKey}.jpg` : null;
 
     banner.innerHTML = `

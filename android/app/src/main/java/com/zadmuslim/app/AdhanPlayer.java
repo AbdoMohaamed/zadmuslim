@@ -52,7 +52,7 @@ public class AdhanPlayer {
             if (pm != null) {
                 wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "zadmuslim:adhan_audio_wakelock");
                 wakeLock.setReferenceCounted(false);
-                wakeLock.acquire(4 * 60 * 1000L); // 4 دقائق كحد أقصى للأذان
+                wakeLock.acquire(5 * 60 * 1000L); // 5 دقائق كحد أقصى للأذان
             }
 
             // 2. طلب التركيز الصوتي (Audio Focus)
@@ -286,7 +286,7 @@ public class AdhanPlayer {
             if (pm != null) {
                 wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "zadmuslim:pre_prayer_audio_wakelock");
                 wakeLock.setReferenceCounted(false);
-                wakeLock.acquire(15 * 1000L); // 15 ثانية كافية للتنبيه المسبق
+                wakeLock.acquire(30 * 1000L); // 30 ثانية كافية لجميع التنبيهات المسبقة
             }
 
             int soundResId = getPrePrayerSoundResourceId(appContext, prayerKey);

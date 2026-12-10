@@ -4857,7 +4857,7 @@ html[data-theme="light"] .nav-links a.active {
 }
 
 .azkar-progress-summary {
-  max-width: 600px;
+  max-width: 100%;
   margin: 0 auto 2.5rem;
   text-align: center;
   color: var(--text-secondary);
@@ -14616,12 +14616,16 @@ body.light-theme .toggle-switch-desc {
 
 html[data-theme="light"] .slider-round,
 body.light-theme .slider-round {
-  background-color: gray !important;
+  background: #cfdcd6 !important;
+  border-color: #bfd0c8 !important;
 }
-    html[data-theme="light"] input:checked + .slider-round,
-    body.light-theme input:checked + .slider-round{
-        background-color:green !important;
-    }
+html[data-theme="light"] input:checked + .slider-round,
+body.light-theme input:checked + .slider-round,
+html[data-theme="light"] .custom-switch input:checked + .slider-round,
+body.light-theme .custom-switch input:checked + .slider-round {
+  background: linear-gradient(135deg, #10b981, #059669) !important;
+  border-color: #059669 !important;
+}
     /* Modals Content Specifics */
     html[data-theme="light"] #modal-asmaa-name,
     body.light-theme #modal-asmaa-name {
@@ -18307,7 +18311,7 @@ html.android-device .settings-header-bar {
 
     /* ضبط موضع زر الراديو العائم وحجمه المتناسق لمنع حجب المحتوى */
     .live-radio-widget {
-        bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+        bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
         left: 12px !important;
         z-index: 1500 !important;
     }
@@ -31712,7 +31716,7 @@ html.light-theme #categorized-duas .duas-empty-state {
 }
 
 #azkar .azkar-focus-bar {
-    max-width: 700px;
+    max-width: 100%;
     margin: 0 auto 1rem;
     padding: 0.72rem 0.95rem;
     border-radius: 16px;
@@ -31797,7 +31801,7 @@ html.light-theme #categorized-duas .duas-empty-state {
 }
 
 #azkar .azkar-cards-container.is-focus-mode {
-    grid-template-columns: minmax(0, 700px) !important;
+    grid-template-columns: minmax(0, 100%) !important;
     justify-content: center;
 }
 
@@ -31881,14 +31885,29 @@ html.light-theme #categorized-duas .duas-empty-state {
     min-height: 44px;
     padding: 0.52rem 0.95rem;
     border-radius: 12px;
-    border: 1px solid rgba(212, 175, 55, 0.42);
-    background: rgba(212, 175, 55, 0.13);
-    color: var(--gold-200, #f5e2a8);
+    border: 1px solid #f7d978;
+    background: linear-gradient(135deg, #fce28b 0%, #eab937 52%, #c99218 100%);
+    color: #16241d;
     font-family: var(--font-body);
-    font-size: 0.88rem;
-    font-weight: 700;
+    font-size: 0.9rem;
+    font-weight: 800;
     cursor: pointer;
-    transition: all 0.2s ease;
+    box-shadow: 0 4px 16px rgba(234, 185, 55, 0.34), inset 0 1px 0 rgba(255, 250, 224, 0.72);
+    text-shadow: 0 1px 0 rgba(255, 246, 204, 0.38);
+    transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+#azkar .azkar-tap-btn:hover {
+    background: linear-gradient(135deg, #ffea9e 0%, #f5c644 52%, #d89f20 100%);
+    border-color: #ffedb3;
+    color: #102019;
+    box-shadow: 0 6px 22px rgba(245, 198, 68, 0.48), inset 0 1px 0 rgba(255, 253, 238, 0.85);
+    transform: translateY(-1px);
+}
+
+#azkar .azkar-tap-btn:active {
+    transform: scale(0.97);
+    box-shadow: 0 2px 10px rgba(234, 185, 55, 0.32), inset 0 1px 2px rgba(120, 82, 8, 0.25);
 }
 
 #azkar .azkar-tap-progress {
@@ -31896,7 +31915,7 @@ html.light-theme #categorized-duas .duas-empty-state {
     inset-block: 0;
     inset-inline-start: 0;
     width: var(--azkar-progress, 0%);
-    background: rgba(16, 185, 129, 0.28);
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.48), rgba(52, 211, 153, 0.62));
     transition: width 0.22s ease;
     pointer-events: none;
 }
@@ -31916,6 +31935,8 @@ html.light-theme #categorized-duas .duas-empty-state {
     background: linear-gradient(135deg, #059669, #10b981) !important;
     border-color: #34d399 !important;
     color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+    text-shadow: none !important;
 }
 
 #azkar .azkar-icon-actions {
@@ -32579,12 +32600,44 @@ html.light-theme #azkar .azkar-footer {
     border-top-color: #e4eee8;
 }
 
-html[data-theme="light"] #azkar .azkar-tap-btn,
-body.light-theme #azkar .azkar-tap-btn,
-html.light-theme #azkar .azkar-tap-btn {
-    background: #fdf6e7 !important;
-    border-color: #e0be76 !important;
-    color: #7d5310 !important;
+html[data-theme="light"] #azkar .azkar-tap-btn:not(.all-done),
+body.light-theme #azkar .azkar-tap-btn:not(.all-done),
+html.light-theme #azkar .azkar-tap-btn:not(.all-done) {
+    background: linear-gradient(135deg, #fad972 0%, #e5b027 52%, #c68c14 100%) !important;
+    border-color: #d69c1c !important;
+    color: #16241d !important;
+    box-shadow: 0 4px 14px rgba(214, 156, 28, 0.32), inset 0 1px 0 rgba(255, 250, 224, 0.75) !important;
+    text-shadow: 0 1px 0 rgba(255, 246, 204, 0.4);
+}
+
+html[data-theme="light"] #azkar .azkar-tap-btn:not(.all-done):hover,
+body.light-theme #azkar .azkar-tap-btn:not(.all-done):hover,
+html.light-theme #azkar .azkar-tap-btn:not(.all-done):hover {
+    background: linear-gradient(135deg, #ffe285 0%, #f0bd35 52%, #d4981c 100%) !important;
+    border-color: #e2a824 !important;
+    color: #0f1e18 !important;
+    box-shadow: 0 6px 18px rgba(214, 156, 28, 0.44), inset 0 1px 0 rgba(255, 252, 234, 0.85) !important;
+    transform: translateY(-1px);
+}
+
+html[data-theme="light"] #azkar .azkar-tap-btn:not(.all-done):active,
+body.light-theme #azkar .azkar-tap-btn:not(.all-done):active,
+html.light-theme #azkar .azkar-tap-btn:not(.all-done):active {
+    transform: scale(0.97);
+    box-shadow: 0 2px 10px rgba(214, 156, 28, 0.30), inset 0 1px 2px rgba(120, 82, 8, 0.22) !important;
+}
+
+html[data-theme="light"] #azkar .azkar-tap-btn.all-done,
+body.light-theme #azkar .azkar-tap-btn.all-done,
+html.light-theme #azkar .azkar-tap-btn.all-done,
+html[data-theme="light"] #azkar .azkar-card.is-finished .azkar-tap-btn,
+body.light-theme #azkar .azkar-card.is-finished .azkar-tap-btn,
+html.light-theme #azkar .azkar-card.is-finished .azkar-tap-btn {
+    background: linear-gradient(135deg, #059669, #10b981) !important;
+    border-color: #34d399 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+    text-shadow: none !important;
 }
 
 html[data-theme="light"] #azkar .btn-azkar-action,
@@ -33038,6 +33091,145 @@ html.light-theme .service-live-badge.is-complete {
     gap: 1rem;
 }
 
+#zad-share-card-modal .share-custom-dhikr {
+    border-radius: 15px;
+    border: 1px solid rgba(245, 198, 68, 0.28);
+    background: rgba(255, 255, 255, 0.035);
+    overflow: hidden;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+#zad-share-card-modal .share-custom-dhikr[open] {
+    border-color: rgba(245, 198, 68, 0.56);
+    background: rgba(245, 198, 68, 0.06);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+}
+
+#zad-share-card-modal .share-custom-dhikr-trigger {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+    padding: 9px 13px;
+    cursor: pointer;
+    user-select: none;
+    color: #f6e7b8;
+    font-size: 0.86rem;
+    font-weight: 800;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+#zad-share-card-modal .share-custom-dhikr-trigger::-webkit-details-marker {
+    display: none;
+}
+
+#zad-share-card-modal .share-custom-dhikr-trigger:hover {
+    background: rgba(245, 198, 68, 0.12);
+    color: #fff6d6;
+}
+
+#zad-share-card-modal .share-custom-dhikr[open] .share-custom-dhikr-trigger {
+    background: rgba(245, 198, 68, 0.14);
+    border-bottom: 1px solid rgba(245, 198, 68, 0.22);
+    color: #ffe285;
+}
+
+#zad-share-card-modal .share-custom-dhikr-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+}
+
+#zad-share-card-modal .share-custom-dhikr-title i {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    display: inline-grid;
+    place-items: center;
+    background: rgba(245, 198, 68, 0.16);
+    border: 1px solid rgba(245, 198, 68, 0.34);
+    color: #f5c644;
+    font-size: 0.82rem;
+}
+
+#zad-share-card-modal .share-custom-dhikr-chevron {
+    font-size: 0.78rem;
+    color: rgba(245, 198, 68, 0.82);
+    transition: transform 0.22s ease;
+}
+
+#zad-share-card-modal .share-custom-dhikr[open] .share-custom-dhikr-chevron {
+    transform: rotate(180deg);
+}
+
+#zad-share-card-modal .share-custom-dhikr-body {
+    padding: 11px 13px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#zad-share-card-modal .share-custom-dhikr-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+#zad-share-card-modal .share-custom-dhikr-meta .control-label {
+    margin-bottom: 0;
+    font-size: 0.8rem;
+    color: #d7e7df;
+}
+
+#zad-share-card-modal .share-custom-dhikr-count {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #9bb8ac;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-variant-numeric: tabular-nums;
+}
+
+#zad-share-card-modal .share-custom-dhikr-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 82px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(245, 198, 68, 0.3);
+    background: rgba(4, 18, 13, 0.72);
+    color: #f6faf7;
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    line-height: 1.7;
+    text-align: start;
+    unicode-bidi: plaintext;
+    resize: vertical;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+#zad-share-card-modal .share-custom-dhikr-textarea::placeholder {
+    color: rgba(169, 196, 184, 0.62);
+}
+
+#zad-share-card-modal .share-custom-dhikr-textarea:focus {
+    outline: none;
+    border-color: #f5c644;
+    background: rgba(4, 18, 13, 0.88);
+    box-shadow: 0 0 0 3px rgba(245, 198, 68, 0.18);
+}
+
+#zad-share-card-modal #share-card-status {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #ffe285;
+    min-height: 1.2em;
+}
+
 #zad-share-card-modal .share-format-options {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -33267,6 +33459,95 @@ body.light-theme #zad-share-card-modal .share-format-options,
 html.light-theme #zad-share-card-modal .share-format-options {
     background: #eef4f0;
     border-color: #d6e4db;
+}
+
+html[data-theme="light"] #zad-share-card-modal .share-custom-dhikr,
+body.light-theme #zad-share-card-modal .share-custom-dhikr,
+html.light-theme #zad-share-card-modal .share-custom-dhikr {
+    background: #ffffff;
+    border-color: #d4e2d9;
+}
+
+html[data-theme="light"] #zad-share-card-modal .share-custom-dhikr[open],
+body.light-theme #zad-share-card-modal .share-custom-dhikr[open],
+html.light-theme #zad-share-card-modal .share-custom-dhikr[open] {
+    border-color: #d69c1c;
+    background: #fffdf7;
+    box-shadow: 0 6px 16px rgba(183, 133, 28, 0.12);
+}
+
+html[data-theme="light"] #zad-share-card-modal .share-custom-dhikr-trigger,
+body.light-theme #zad-share-card-modal .share-custom-dhikr-trigger,
+html.light-theme #zad-share-card-modal .share-custom-dhikr-trigger {
+    color: #16362d;
+}
+
+html[data-theme="light"] #zad-share-card-modal .share-custom-dhikr-trigger:hover,
+body.light-theme #zad-share-card-modal .share-custom-dhikr-trigger:hover,
+html.light-theme #zad-share-card-modal .share-custom-dhikr-trigger:hover {
+    background: #fcf6e8;
+    color: #6b4504;
+}
+
+html[data-theme="light"] #zad-share-card-modal .share-custom-dhikr[open] .share-custom-dhikr-trigger,
+body.light-theme #zad-share-card-modal .share-custom-dhikr[open] .share-custom-dhikr-trigger,
+html.light-theme #zad-share-card-modal .share-custom-dhikr[open] .share-custom-dhikr-trigger {
+    background: linear-gradient(135deg, #fff6d9, #fdebb0);
+    border-bottom-color: rgba(214, 156, 28, 0.32);
+    color: #5c3c04;
+}
+
+html[data-theme="light"] #zad-share-card-modal .share-custom-dhikr-title i,
+body.light-theme #zad-share-card-modal .share-custom-dhikr-title i,
+html.light-theme #zad-share-card-modal .share-custom-dhikr-title i {
+    background: #fdf3d7;
+    border-color: rgba(214, 156, 28, 0.45);
+    color: #a66f06;
+}
+
+html[data-theme="light"] #zad-share-card-modal .share-custom-dhikr-chevron,
+body.light-theme #zad-share-card-modal .share-custom-dhikr-chevron,
+html.light-theme #zad-share-card-modal .share-custom-dhikr-chevron {
+    color: #6b4504;
+}
+
+html[data-theme="light"] #zad-share-card-modal .share-custom-dhikr-meta .control-label,
+body.light-theme #zad-share-card-modal .share-custom-dhikr-meta .control-label,
+html.light-theme #zad-share-card-modal .share-custom-dhikr-meta .control-label {
+    color: #1c3f34;
+}
+
+html[data-theme="light"] #zad-share-card-modal .share-custom-dhikr-count,
+body.light-theme #zad-share-card-modal .share-custom-dhikr-count,
+html.light-theme #zad-share-card-modal .share-custom-dhikr-count {
+    color: #5b756b;
+}
+
+html[data-theme="light"] #zad-share-card-modal .share-custom-dhikr-textarea,
+body.light-theme #zad-share-card-modal .share-custom-dhikr-textarea,
+html.light-theme #zad-share-card-modal .share-custom-dhikr-textarea {
+    background: #ffffff;
+    border-color: #d4e2d9;
+    color: #13332c;
+}
+
+html[data-theme="light"] #zad-share-card-modal .share-custom-dhikr-textarea::placeholder,
+body.light-theme #zad-share-card-modal .share-custom-dhikr-textarea::placeholder,
+html.light-theme #zad-share-card-modal .share-custom-dhikr-textarea::placeholder {
+    color: #7c938a;
+}
+
+html[data-theme="light"] #zad-share-card-modal .share-custom-dhikr-textarea:focus,
+body.light-theme #zad-share-card-modal .share-custom-dhikr-textarea:focus,
+html.light-theme #zad-share-card-modal .share-custom-dhikr-textarea:focus {
+    border-color: #0d6e55;
+    box-shadow: 0 0 0 3px rgba(13, 110, 85, 0.14);
+}
+
+html[data-theme="light"] #zad-share-card-modal #share-card-status,
+body.light-theme #zad-share-card-modal #share-card-status,
+html.light-theme #zad-share-card-modal #share-card-status {
+    color: #0b634b;
 }
 
 html[data-theme="light"] #zad-share-card-modal .control-label,
@@ -33591,24 +33872,306 @@ html.light-theme #home-services-section .home-more-services-btn:hover {
     color: #0a5843;
 }
 
-/* 3. Calmer, Cleaner Daily Verse Card */
-#home .home-daily-verse-card {
-    border-radius: 22px;
-    border-color: rgba(212, 175, 55, 0.24);
+/* 3. Refined Royal Daily Verse Card (#home-daily-verse-card) — Dark & Light */
+#home #home-daily-verse-card.home-daily-verse-card {
+    position: relative;
+    padding: 20px 22px 18px !important;
+    border-radius: 24px !important;
+    background-image:
+        radial-gradient(ellipse 80% 55% at 50% 0%, rgba(245, 198, 68, 0.14) 0%, transparent 66%),
+        linear-gradient(160deg, #0f3226 0%, #071d16 100%) !important;
+    border: 1px solid rgba(245, 198, 68, 0.34) !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 240, 185, 0.16) !important;
+    overflow: hidden;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-#home .home-daily-verse-card .daily-verse-frame {
+#home #home-daily-verse-card.home-daily-verse-card:hover {
+    border-color: rgba(247, 217, 120, 0.54) !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.34), 0 0 24px rgba(245, 198, 68, 0.12), inset 0 1px 0 rgba(255, 244, 198, 0.24) !important;
+}
+
+#home #home-daily-verse-card.home-daily-verse-card::after {
+    opacity: 0.04;
+}
+
+#home #home-daily-verse-card .hero-corner-ornament {
+    width: 18px;
+    height: 18px;
+    border-width: 1.5px;
+    border-color: rgba(245, 198, 68, 0.58) !important;
+    opacity: 0.72 !important;
+    box-shadow: none !important;
+}
+
+#home #home-daily-verse-card .corner-tr { top: 11px; right: 11px; border-top-right-radius: 10px; }
+#home #home-daily-verse-card .corner-tl { top: 11px; left: 11px; border-top-left-radius: 10px; }
+#home #home-daily-verse-card .corner-br { bottom: 11px; right: 11px; border-bottom-right-radius: 10px; }
+#home #home-daily-verse-card .corner-bl { bottom: 11px; left: 11px; border-bottom-left-radius: 10px; }
+
+#home #home-daily-verse-card .daily-verse-header {
+    margin-bottom: 14px;
+    gap: 10px;
+}
+
+#home #home-daily-verse-card .daily-verse-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 13px;
+    border-radius: 9999px;
+    background: rgba(245, 198, 68, 0.12);
+    border: 1px solid rgba(245, 198, 68, 0.34);
+    color: #ffe285;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.15px;
+}
+
+#home #home-daily-verse-card .daily-verse-badge i {
+    color: #f5c644;
+    font-size: 0.84rem;
+}
+
+#home #home-daily-verse-card .btn-verse-action {
+    min-height: 36px;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(245, 198, 68, 0.34);
+    color: #f6e7b8;
+    font-size: 0.8rem;
+    font-weight: 700;
+    gap: 7px;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+#home #home-daily-verse-card .btn-verse-action:hover {
+    background: linear-gradient(135deg, #fce28b 0%, #eab937 52%, #c99218 100%);
+    border-color: #f7d978;
+    color: #14241d;
+    box-shadow: 0 4px 14px rgba(234, 185, 55, 0.34);
+    transform: translateY(-1px);
+}
+
+#home #home-daily-verse-card .daily-verse-frame {
+    position: relative;
+    min-height: 0;
+    margin: 0 0 15px;
+    padding: clamp(22px, 4.5vw, 30px) clamp(16px, 4vw, 28px);
     border-radius: 18px;
-    border-color: rgba(212, 175, 55, 0.2);
-    background: rgba(255, 255, 255, 0.025);
-    padding: 20px 18px;
+    border: 1px solid rgba(245, 198, 68, 0.22);
+    background: radial-gradient(circle at 50% 45%, rgba(245, 198, 68, 0.065) 0%, rgba(3, 18, 13, 0.38) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
-html[data-theme="light"] #home .home-daily-verse-card .daily-verse-frame,
-body.light-theme #home .home-daily-verse-card .daily-verse-frame,
-html.light-theme #home .home-daily-verse-card .daily-verse-frame {
-    background: rgba(253, 248, 236, 0.72);
-    border-color: rgba(183, 133, 28, 0.24);
+#home #home-daily-verse-card .daily-verse-frame::before,
+#home #home-daily-verse-card .daily-verse-frame::after {
+    content: "";
+    position: absolute;
+    inset: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 56px;
+    height: 2px;
+    border-radius: 9999px;
+    border: 0;
+    background: linear-gradient(90deg, transparent, #f5c644, transparent);
+    opacity: 0.72;
+    pointer-events: none;
+}
+
+#home #home-daily-verse-card .daily-verse-frame::before {
+    top: -1px;
+}
+
+#home #home-daily-verse-card .daily-verse-frame::after {
+    bottom: -1px;
+}
+
+#home #home-daily-verse-card .daily-verse-body {
+    display: block;
+    text-align: center;
+    padding: 2px 0;
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+#home #home-daily-verse-card .daily-verse-text {
+    display: inline;
+    color: #fffef8;
+    font-size: clamp(1.4rem, 4.4vw, 1.92rem);
+    font-weight: 600;
+    line-height: 2.08;
+    letter-spacing: 0;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    overflow-wrap: break-word;
+}
+
+#home #home-daily-verse-card .quran-bracket {
+    display: inline;
+    color: #f5c644;
+    font-size: clamp(1.5rem, 4.6vw, 2rem);
+    font-weight: 700;
+    line-height: 1;
+    margin-inline: 0.18em;
+    filter: drop-shadow(0 0 8px rgba(245, 198, 68, 0.42));
+    vertical-align: baseline;
+}
+
+#home #home-daily-verse-card .daily-verse-footer {
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-top: 2px;
+}
+
+#home #home-daily-verse-card .daily-verse-ref-pill {
+    min-height: 34px;
+    padding: 5px 15px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #fce28b 0%, #eab937 52%, #c99218 100%) !important;
+    border: 1px solid rgba(255, 240, 185, 0.72);
+    color: #14241d !important;
+    font-size: 0.8rem;
+    font-weight: 800;
+    box-shadow: 0 4px 14px rgba(234, 185, 55, 0.28), inset 0 1px 0 rgba(255, 252, 232, 0.72);
+    gap: 7px;
+}
+
+#home #home-daily-verse-card .daily-verse-ref-pill::before {
+    content: "✦";
+    font-size: 0.72rem;
+    color: #4f3504;
+    line-height: 1;
+}
+
+#home #home-daily-verse-card .daily-verse-ref-pill #daily-verse-ref {
+    color: #14241d !important;
+    font-weight: 800;
+}
+
+#home #home-daily-verse-card .daily-verse-refresh-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: rgba(186, 212, 199, 0.8);
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+#home #home-daily-verse-card .daily-verse-refresh-hint::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(245, 198, 68, 0.65);
+    flex-shrink: 0;
+}
+
+/* Light Mode — Refined Royal Daily Verse Card */
+html[data-theme="light"] #home #home-daily-verse-card.home-daily-verse-card,
+body.light-theme #home #home-daily-verse-card.home-daily-verse-card,
+html.light-theme #home #home-daily-verse-card.home-daily-verse-card {
+    background-image:
+        radial-gradient(ellipse 80% 55% at 50% 0%, rgba(245, 198, 68, 0.14) 0%, transparent 66%),
+        linear-gradient(165deg, #ffffff 0%, #fcfbf7 62%, #f5f1e6 100%) !important;
+    border: 1px solid rgba(214, 156, 28, 0.34) !important;
+    box-shadow: 0 12px 30px rgba(7, 63, 53, 0.07), inset 0 1px 0 #ffffff !important;
+}
+
+html[data-theme="light"] #home #home-daily-verse-card.home-daily-verse-card::after,
+body.light-theme #home #home-daily-verse-card.home-daily-verse-card::after,
+html.light-theme #home #home-daily-verse-card.home-daily-verse-card::after {
+    opacity: 0.045;
+}
+
+html[data-theme="light"] #home #home-daily-verse-card .hero-corner-ornament,
+body.light-theme #home #home-daily-verse-card .hero-corner-ornament,
+html.light-theme #home #home-daily-verse-card .hero-corner-ornament {
+    border-color: rgba(214, 156, 28, 0.48) !important;
+    opacity: 0.65 !important;
+}
+
+html[data-theme="light"] #home #home-daily-verse-card .daily-verse-badge,
+body.light-theme #home #home-daily-verse-card .daily-verse-badge,
+html.light-theme #home #home-daily-verse-card .daily-verse-badge {
+    background: linear-gradient(135deg, #fff5d1, #fde79b);
+    border-color: rgba(214, 156, 28, 0.45);
+    color: #6b4504 !important;
+}
+
+html[data-theme="light"] #home #home-daily-verse-card .daily-verse-badge i,
+body.light-theme #home #home-daily-verse-card .daily-verse-badge i,
+html.light-theme #home #home-daily-verse-card .daily-verse-badge i {
+    color: #b07708 !important;
+}
+
+html[data-theme="light"] #home #home-daily-verse-card .btn-verse-action,
+body.light-theme #home #home-daily-verse-card .btn-verse-action,
+html.light-theme #home #home-daily-verse-card .btn-verse-action {
+    background: #ffffff !important;
+    border-color: #d6e4dc !important;
+    color: #13332c !important;
+    box-shadow: 0 2px 6px rgba(7, 63, 53, 0.05);
+}
+
+html[data-theme="light"] #home #home-daily-verse-card .btn-verse-action:hover,
+body.light-theme #home #home-daily-verse-card .btn-verse-action:hover,
+html.light-theme #home #home-daily-verse-card .btn-verse-action:hover {
+    background: linear-gradient(135deg, #fff4cc, #fde596) !important;
+    border-color: #d69c1c !important;
+    color: #5e3c04 !important;
+}
+
+html[data-theme="light"] #home #home-daily-verse-card .daily-verse-frame,
+body.light-theme #home #home-daily-verse-card .daily-verse-frame,
+html.light-theme #home #home-daily-verse-card .daily-verse-frame {
+    background: linear-gradient(180deg, rgba(255, 253, 247, 0.92) 0%, rgba(251, 246, 232, 0.72) 100%) !important;
+    border-color: rgba(214, 156, 28, 0.26) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+html[data-theme="light"] #home #home-daily-verse-card .daily-verse-text,
+body.light-theme #home #home-daily-verse-card .daily-verse-text,
+html.light-theme #home #home-daily-verse-card .daily-verse-text {
+    color: #102d25 !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="light"] #home #home-daily-verse-card .quran-bracket,
+body.light-theme #home #home-daily-verse-card .quran-bracket,
+html.light-theme #home #home-daily-verse-card .quran-bracket {
+    color: #c68a12 !important;
+    filter: none !important;
+}
+
+html[data-theme="light"] #home #home-daily-verse-card .daily-verse-ref-pill,
+body.light-theme #home #home-daily-verse-card .daily-verse-ref-pill,
+html.light-theme #home #home-daily-verse-card .daily-verse-ref-pill {
+    background: linear-gradient(135deg, #fad972 0%, #e5b027 52%, #c68c14 100%) !important;
+    border-color: #d69c1c;
+    box-shadow: 0 3px 12px rgba(214, 156, 28, 0.24), inset 0 1px 0 rgba(255, 252, 232, 0.72);
+}
+
+html[data-theme="light"] #home #home-daily-verse-card .daily-verse-refresh-hint,
+body.light-theme #home #home-daily-verse-card .daily-verse-refresh-hint,
+html.light-theme #home #home-daily-verse-card .daily-verse-refresh-hint {
+    color: #557267 !important;
+}
+
+@media (max-width: 640px) {
+    #home #home-daily-verse-card.home-daily-verse-card {
+        padding: 16px 15px 15px !important;
+        border-radius: 20px !important;
+    }
+    #home #home-daily-verse-card .daily-verse-frame {
+        padding: 20px 14px;
+        margin-bottom: 13px;
+    }
+    #home #home-daily-verse-card .daily-verse-footer {
+        justify-content: space-between;
+    }
 }
 
 /* 4. Daily Featured Media Clip — Unified Emerald-Gold Palette */

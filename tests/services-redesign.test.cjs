@@ -160,11 +160,12 @@ test('Settings sticky nav & semantic delivery status, Privacy topbar, and unifie
     // Verify style.css & i18n-dictionary.js versions are unified across HTML pages and sw.js
     for (const page of ['index.html', 'services.html', 'settings.html']) {
         const html = fs.readFileSync(page, 'utf8');
-        assert.match(html, /style\.css\?v=135/, page);
-        assert.match(html, /i18n-dictionary\.js\?v=22/, page);
+        assert.match(html, /style\.css\?v=136/, page);
+        assert.match(html, /i18n-dictionary\.js\?v=23/, page);
     }
     const sw = fs.readFileSync('sw.js', 'utf8');
-    assert.match(sw, /style\.css\?v=135/);
+    assert.match(sw, /style\.css\?v=136/);
+    assert.match(sw, /i18n-dictionary\.js\?v=23/);
     assert.doesNotMatch(sw, /style\.css\?v=122/);
     assert.match(css, /#daily-wird \.wird-task-item\s*\{[^}]*flex-direction:\s*row\s*!important/);
     assert.match(css, /#daily-wird \.wird-task-reward\s*\{[^}]*padding-inline-start:\s*0\s*!important/);

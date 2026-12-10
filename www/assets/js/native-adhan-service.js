@@ -1178,6 +1178,19 @@ const NativeAdhanService = {
                 console.warn("Error checking alarm permissions:", e);
             }
         }
+        if (window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.LocalNotifications?.checkPermissions) {
+            try {
+                const status = await window.Capacitor.Plugins.LocalNotifications.checkPermissions();
+                return {
+                    notificationsGranted: status?.display === 'granted',
+                    exactAlarmsGranted: true,
+                    batteryOptimizationsIgnored: true,
+                    fullScreenIntentGranted: null
+                };
+            } catch (e) {
+                console.warn("Error checking native notification permissions:", e);
+            }
+        }
         return {
             notificationsGranted: typeof Notification !== 'undefined' && Notification.permission === 'granted',
             exactAlarmsGranted: null,

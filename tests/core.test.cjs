@@ -53,7 +53,7 @@ test('all application scripts and inline scripts parse', () => {
     for (const name of ['app.html','index.html','services.html','settings.html','admin.html']) {
         const text = fs.readFileSync(name,'utf8');
         for (const match of text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
-            if (match[1].includes('application/ld+json')) { JSON.parse(match[2]); continue; }
+            if (match[1].includes('application/ld+json') || match[1].includes('speculationrules')) { JSON.parse(match[2]); continue; }
             if (match[2].trim()) new vm.Script(match[2],{filename:name});
         }
     }

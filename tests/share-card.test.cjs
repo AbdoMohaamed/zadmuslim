@@ -20,6 +20,40 @@ function setup() {
     return {dom,w,g:w.ShareCardGenerator,ctx,draws,logos};
 }
 const ready = () => new Promise(resolve=>setImmediate(resolve));
+test('personal dhikr can replace a verse for sharing and restore the original card', async () => {
+    const { dom, w, g, draws } = setup();
+    try {
+        g.openModal({ text: 'Original verse', ref: 'Original reference', dailyVerse: true });
+        await ready();
+        const editor = w.document.querySelector('.share-custom-dhikr');
+        const input = editor.querySelector('textarea');
+        const share = w.document.querySelector('.btn-share-story');
+        editor.open = true;
+        editor.dispatchEvent(new w.Event('toggle'));
+        assert.equal(share.disabled, true);
+        assert.equal(g.prepared, null);
+        draws.length = 0;
+        input.value = 'سبحان الله وبحمده';
+        input.dispatchEvent(new w.Event('input'));
+        g.switchFormat('square');
+        await ready();
+        assert.ok(draws.some(draw => draw.text === input.value));
+        assert.ok(draws.every(draw => !draw.text.includes('Original reference')));
+        let shared;
+        w.Capacitor = { isPluginAvailable: () => true, Plugins: { ImageShare: {
+            share: async payload => { shared = payload; }
+        } } };
+        await g.shareDirectlyToStory();
+        assert.equal(shared.base64, 'PNG1080');
+        editor.open = false;
+        editor.dispatchEvent(new w.Event('toggle'));
+        await ready();
+        assert.ok(draws.some(draw => draw.text === 'Original verse'));
+        assert.equal(w.document.querySelector('.btn-copy-story-text').hidden, true);
+    } finally {
+        dom.window.close();
+    }
+});
 test('an open daily verse card updates its controls and exported labels when the language changes',async()=>{
     const {dom,w,g,draws}=setup();
     try {
@@ -60,7 +94,7 @@ test('daily card offers both image formats, hides copy, and closes with focus re
 test('all daily verses and a long verse keep every word within the available text box',()=>{
     const {dom,g,ctx}=setup();
     try {
-        const app=fs.readFileSync('assets/js/app.js','utf8');
+        const app=fs.readFileSync('assets/js/home-daily-verse.js','utf8');
         const texts=[...app.slice(app.indexOf('const DAILY_QURAN_VERSES'),app.indexOf('function initDailyQuranVerse')).matchAll(/text: "([^"]+)"/g)].map(m=>m[1]);
         assert.ok(texts.length>10);texts.push('إِنَّ اللَّهَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ '.repeat(40).trim());
         for(const text of texts)for(const height of [480,1050]){

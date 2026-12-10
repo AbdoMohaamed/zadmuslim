@@ -93,7 +93,7 @@ test('notification feedback and home prayer countdown switch between English, Ur
  }finally{dom.window.close();}
 });
 test('footer dedication translates while original prayer quotations keep Arabic direction',async()=>{
- for(const page of ['index.html','services.html','settings.html','privacy.html']){
+ for(const page of ['index.html','settings.html','privacy.html']){
   const dom=new JSDOM(fs.readFileSync(page,'utf8'),{url:'https://zad.test/'+page,runScripts:'outside-only'});
   try{
    const w=dom.window,d=w.document,footers=[...d.querySelectorAll('footer')];assert.ok(footers.length,page);

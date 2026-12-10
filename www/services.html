@@ -6,7 +6,7 @@
     <script src="assets/js/route-loading.js?v=3"></script>
     <link rel="prefetch" href="index.html" as="document">
     <script type="speculationrules">{"prefetch":[{"urls":["index.html","settings.html"],"eagerness":"moderate"}]}</script>
-    <script src="assets/js/i18n-dictionary.js?v=22"></script>
+    <script src="assets/js/i18n-dictionary.js?v=23"></script>
     <script src="assets/js/service-translations.js?v=2"></script>
     <script src="assets/js/i18n.js?v=20"></script>
     <link rel="stylesheet" href="assets/css/i18n.css?v=10">
@@ -54,7 +54,7 @@
     <!-- تنسيقات الموقع المتطابقة مع النموذج المرجعي -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"></noscript>
-    <link rel="stylesheet" href="assets/css/style.css?v=135">
+    <link rel="stylesheet" href="assets/css/style.css?v=136">
     
     <!-- نظام المظهر الموحد لمنع الوميض ومزامنة المظهر -->
     <script src="assets/js/theme-controller.js"></script>
@@ -66,7 +66,7 @@
 <script src="assets/js/radio-navigation.js?v=6"></script>
 <link rel="stylesheet" href="assets/css/brand-intro.css?v=1">
 <script defer src="assets/js/brand-intro.js?v=1"></script>
-<link rel="stylesheet" href="assets/css/services-personal.css?v=28">
+<link rel="stylesheet" href="assets/css/services-personal.css?v=29">
 <script src="assets/js/services-personal.js?v=6"></script>
 <link rel="stylesheet" href="assets/css/ask-zad.css?v=12">
     <link rel="stylesheet" href="assets/css/reading-font.css?v=4">
@@ -113,7 +113,7 @@
                     <h1 class="services-page-title" style="margin: 0; font-weight: 900; color: var(--ink);">الخدمات</h1>
                     <span id="services-total" hidden data-i18n-skip></span>
                 </div>
-                <p class="services-page-desc" style="color: var(--muted); margin: 6px 0 0;">اختار تصنيفًا أو ابحث عن الخدمة اللي محتاجها.</p>
+                <p class="services-page-desc" style="color: var(--muted); margin: 6px 0 0;">اختر تصنيفًا أو ابحث عن الخدمة التي تحتاجها.</p>
             </div>
         </div>
 
@@ -153,13 +153,13 @@
         </div>
 
         <section class="category-block" data-category="القرآن الكريم">
-            <div class="category-title-wrap"><span aria-hidden="true">📖</span><h2 class="category-title">القرآن الكريم</h2></div>
+            <div class="category-title-wrap"><span aria-hidden="true"><i class="fa-solid fa-book-quran"></i></span><h2 class="category-title">القرآن الكريم</h2></div>
             <p class="category-desc">قراءة المصحف والاستماع والمشاركة في الختمات.</p>
             <div id="services-resume" class="services-resume-container" hidden></div>
             <div class="services-grid">
                 <a class="service-card" href="#quran-khatma?tab=mushaf">
                     <div class="service-card-top">
-                        <div class="service-icon-box">📖</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-book-quran" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>المصحف</h3>
                             <p>اقرأ واستمع واحفظ موضعك.</p>
@@ -169,7 +169,7 @@
                 </a>
                 <a class="service-card" href="#radio-panel" data-open-radio="true">
                     <div class="service-card-top">
-                        <div class="service-icon-box" aria-hidden="true">📻</div>
+                        <div class="service-icon-box" aria-hidden="true"><i class="fa-solid fa-radio"></i></div>
                         <div class="service-info">
                             <h3>إذاعات القرآن</h3>
                             <p>استمع لإذاعة القاهرة وباقي المحطات.</p>
@@ -179,7 +179,7 @@
                 </a>
                 <a class="service-card" href="#quran-khatma?tab=khatma">
                     <div class="service-card-top">
-                        <div class="service-icon-box">🌟</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-users" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>الختمة الجماعية</h3>
                             <p>احجز جزءًا وشارك في الختمة.</p>
@@ -191,15 +191,15 @@
         </section>
 
         <section class="category-block" data-category="الصلاة">
-            <div class="category-title-wrap"><span aria-hidden="true">🕌</span><h2 class="category-title">الصلاة والقبلة</h2></div>
+            <div class="category-title-wrap"><span aria-hidden="true"><i class="fa-solid fa-mosque"></i></span><h2 class="category-title">الصلاة والقبلة</h2></div>
             <p class="category-desc">مواقيت الصلاة واتجاه القبلة وتعلّم الصلاة وأقرب مسجد.</p>
             <div class="services-grid">
                 <a class="service-card" href="#prayer-times">
                     <div class="service-card-top">
-                        <div class="service-icon-box">🕌</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-clock" aria-hidden="true"></i></div>
                         <div class="service-info">
-                            <h3>مواقيت الصلاة </h3>
-                            <p>مواقيت الصلاة.</p>
+                            <h3>مواقيت الصلاة</h3>
+                            <p>أوقات الأذان والعد التنازلي للصلاة القادمة.</p>
                         </div>
                     </div>
                     <span class="service-action-link">فتح مواقيت الصلاة ←</span>
@@ -207,26 +207,26 @@
                 <a class="service-card" href="#qibla-section">
                     <div class="service-card-top">
                         <div class="service-icon-box"><i class="fa-solid fa-compass" aria-hidden="true"></i></div>
-                        <div class="service-info"><h3>بوصلة القبلة</h3><p>اتجاه القبلة</p></div>
+                        <div class="service-info"><h3>بوصلة القبلة</h3><p>حدّد اتجاه الكعبة بدقة حسب موقعك.</p></div>
                     </div>
                     <span class="service-action-link">فتح البوصلة ←</span>
                 </a>
                 <a class="service-card" href="#prayer-guide-section" onclick="if(window.PrayerGuide) PrayerGuide.openPrayerGuideSection();">
                     <div class="service-card-top">
-                        <div class="service-icon-box">📖</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-person-praying" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>دليل الصلاة</h3>
                             <p>تعلّم الصلاة خطوة بخطوة.</p>
                         </div>
                     </div>
-                    <span class="service-action-link">استكشف فقه الصلاة 🕌 ←</span>
+                    <span class="service-action-link">استكشف فقه الصلاة ←</span>
                 </a>
                 <a class="service-card" href="#nearby-mosques-section">
                     <div class="service-card-top">
-                        <div class="service-icon-box">🗺️</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>المساجد القريبة</h3>
-                            <p>اعثر على المساجد القريبة.</p>
+                            <p>اعثر على أقرب المساجد من موقعك الحالي.</p>
                         </div>
                     </div>
                     <span class="service-action-link">عرض أقرب المساجد ←</span>
@@ -235,12 +235,12 @@
         </section>
 
         <section class="category-block" data-category="الأذكار">
-            <div class="category-title-wrap"><span aria-hidden="true">📿</span><h2 class="category-title">الأذكار والتسبيح</h2></div>
+            <div class="category-title-wrap"><span aria-hidden="true"><i class="fa-solid fa-sun"></i></span><h2 class="category-title">الأذكار والتسبيح</h2></div>
             <p class="category-desc">أذكار يومك والسبحة الإلكترونية.</p>
             <div class="services-grid">
                 <a class="service-card" href="#azkar">
                     <div class="service-card-top">
-                        <div class="service-icon-box">🤲</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-sun" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>أذكار الصباح والمساء</h3>
                             <p>أذكار يومك مع حفظ تقدمك.</p>
@@ -251,7 +251,7 @@
                 </a>
                 <a class="service-card" href="#azkar?tab=sleep">
                     <div class="service-card-top">
-                        <div class="service-icon-box"><i class="fa-solid fa-book-open" aria-hidden="true"></i></div>
+                        <div class="service-icon-box"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>حصن المسلم</h3>
                             <p>أذكار النوم وبعد الصلاة والرقية الشرعية.</p>
@@ -261,7 +261,7 @@
                 </a>
                 <a class="service-card" href="#smart-dhikr-panel">
                     <div class="service-card-top">
-                        <div class="service-icon-box">📿</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-circle-dot" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>السبحة</h3>
                             <p>عداد تسبيح ذكي تفاعلي.</p>
@@ -274,12 +274,12 @@
         </section>
 
         <section class="category-block" data-category="الدعاء والسكينة">
-            <div class="category-title-wrap"><span aria-hidden="true">🤲</span><h2 class="category-title">الدعاء والسكينة</h2></div>
+            <div class="category-title-wrap"><span aria-hidden="true"><i class="fa-solid fa-hands-praying"></i></span><h2 class="category-title">الدعاء والسكينة</h2></div>
             <p class="category-desc">أدعية مأثورة وذكر يناسب شعورك وطلبات الدعاء.</p>
             <div class="services-grid">
                 <a class="service-card" href="#categorized-duas">
                     <div class="service-card-top">
-                        <div class="service-icon-box">✨</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-hands-praying" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>الأدعية النبوية والقرآنية</h3>
                             <p>أدعية مصنفة للنسخ والمشاركة.</p>
@@ -290,17 +290,17 @@
                 </a>
                 <a class="service-card" href="#mood-compass-section" onclick="if(window.MoodCompass && typeof window.MoodCompass.init === 'function') window.MoodCompass.init();">
                     <div class="service-card-top">
-                        <div class="service-icon-box">🌿</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>بوصلة القلوب</h3>
-                            <p>اختار شعورك واقرأ ذكرًا مناسبًا.</p>
+                            <p>اختر شعورك واقرأ ذكرًا وآيةً تناسب قلبك.</p>
                         </div>
                     </div>
-                    <span class="service-action-link">اختار شعورك ←</span>
+                    <span class="service-action-link">اختر شعورك ←</span>
                 </a>
                 <a class="service-card" href="#wall-of-duas">
                     <div class="service-card-top">
-                        <div class="service-icon-box">🤲</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>ادعُ لغيرك</h3>
                             <p>اطلب الدعاء لنفسك أو لغيرك، وادعُ لأصحاب الطلبات.</p>
@@ -312,12 +312,12 @@
         </section>
 
         <section class="category-block" data-category="الورد والمتابعة">
-            <div class="category-title-wrap"><span aria-hidden="true">🌿</span><h2 class="category-title">وردي ومتابعتي</h2></div>
+            <div class="category-title-wrap"><span aria-hidden="true"><i class="fa-solid fa-seedling"></i></span><h2 class="category-title">وردي ومتابعتي</h2></div>
             <p class="category-desc">تابع وردك اليومي وعاداتك في الذكر والقراءة.</p>
             <div class="services-grid">
                 <a class="service-card service-card-primary" href="#daily-wird">
                     <div class="service-card-top">
-                        <div class="service-icon-box">📋</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-list-check" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>الورد اليومي</h3>
                             <p id="services-wird-progress">تابع عباداتك اليومية.</p>
@@ -327,7 +327,7 @@
                 </a>
                 <a class="service-card" href="#spiritual-garden">
                     <div class="service-card-top">
-                        <div class="service-icon-box">🌱</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-seedling" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>حديقة الحسنات</h3>
                             <p>شاهد شجرتك تنمو مع الذكر وتلاوة القرآن.</p>
@@ -339,15 +339,15 @@
         </section>
 
         <section class="category-block" data-category="المواسم والتقويم">
-            <div class="category-title-wrap"><span aria-hidden="true">🗓️</span><h2 class="category-title">التقويم والمواسم</h2></div>
+            <div class="category-title-wrap"><span aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span><h2 class="category-title">التقويم والمواسم</h2></div>
             <p class="category-desc">التقويم الهجري والمناسبات ومواسم الطاعات.</p>
             <div class="services-grid">
                 <a class="service-card" href="#seasons">
                     <div class="service-card-top">
-                        <div class="service-icon-box">📅</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>التقويم الهجري ومواسم الطاعات</h3>
-                            <p>التقويم الهجري ومواسم الطاعات.</p>
+                            <p>تابع التاريخ الهجري والعد التنازلي للمواسم المباركة.</p>
                         </div>
                     </div>
                     <span class="service-action-link">عرض التقويم والمواسم ←</span>
@@ -356,12 +356,12 @@
         </section>
 
         <section class="category-block" data-category="المعرفة الإسلامية">
-            <div class="category-title-wrap"><span aria-hidden="true">📚</span><h2 class="category-title">تعلّم واكتشف</h2></div>
+            <div class="category-title-wrap"><span aria-hidden="true"><i class="fa-solid fa-book-open"></i></span><h2 class="category-title">تعلّم واكتشف</h2></div>
             <p class="category-desc">اقرأ القصص، وتعرّف على الأسماء الحسنى، وشاهد المواعظ.</p>
             <div class="services-grid">
                 <a class="service-card" href="#asmaa-allah">
                     <div class="service-card-top">
-                        <div class="service-icon-box">✨</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-star-and-crescent" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>أسماء الله الحسنى</h3>
                             <p>تعرّف على الأسماء ومعانيها.</p>
@@ -371,58 +371,57 @@
                 </a>
                 <a class="service-card" href="#islamic-stories">
                     <div class="service-card-top">
-                        <div class="service-icon-box">📜</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-scroll" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>قصص الأنبياء والصحابة</h3>
-                            <p>اقرأ قصص الأنبياء والصحابة.</p>
+                            <p>قصص وعِبر مختارة من سير الأنبياء والصحابة.</p>
                         </div>
                     </div>
                     <span class="service-action-link">قراءة القصص ←</span>
                 </a>
                 <a class="service-card" href="#islamic-media">
-                    <div class="service-card-top"><div class="service-icon-box"><i class="fa-solid fa-circle-play text-gold"></i> </div><div class="service-info"><h3>مقتطفات</h3><p>شاهد المواعظ أو استمع لها.</p></div></div>
+                    <div class="service-card-top"><div class="service-icon-box"><i class="fa-solid fa-circle-play" aria-hidden="true"></i></div><div class="service-info"><h3>مقتطفات</h3><p>شاهد المواعظ أو استمع لها.</p></div></div>
                     <span class="service-action-link">تصفح المقتطفات ←</span>
                 </a>
             </div>
-            <a class="service-directory-shortcut" href="#prayer-guide-section">دليل الصلاة</a>
         </section>
 
         <section class="category-block" data-category="التحديات">
-            <div class="category-title-wrap"><span aria-hidden="true">🏆</span><h2 class="category-title">مسابقات وتحديات</h2></div>
+            <div class="category-title-wrap"><span aria-hidden="true"><i class="fa-solid fa-trophy"></i></span><h2 class="category-title">مسابقات وتحديات</h2></div>
             <div class="services-grid">
                 <a class="service-card" href="#islamic-quiz">
                     <div class="service-card-top">
-                        <div class="service-icon-box">🏆</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-trophy" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>المسابقة الإسلامية</h3>
-                            <p>٥ أسئلة في القرآن والسنة والسيرة</p>
+                            <p>٥ أسئلة يومية في القرآن والسنة والسيرة.</p>
                         </div>
                     </div>
-                    <span class="service-action-link">ابدأ الجولة</span>
+                    <span class="service-action-link">ابدأ الجولة ←</span>
                 </a>
                 <a class="service-card" href="#seven-day-challenge">
                     <div class="service-card-top">
-                        <div class="service-icon-box">🗓️</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-fire-flame-curved" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>تحدي 7 أيام</h3>
-                            <p>خطوة بسيطة كل يوم</p>
+                            <p>خطوة إيمانية بسيطة كل يوم.</p>
                         </div>
                     </div>
-                    <span class="service-action-link">ادخل التحدي</span>
+                    <span class="service-action-link">ادخل التحدي ←</span>
                 </a>
             </div>
         </section>
 
         <section class="category-block" data-category="الزكاة">
-            <div class="category-title-wrap"><span aria-hidden="true">🧮</span><h2 class="category-title">الزكاة</h2></div>
+            <div class="category-title-wrap"><span aria-hidden="true"><i class="fa-solid fa-calculator"></i></span><h2 class="category-title">الزكاة</h2></div>
             <p class="category-desc">حساب زكاة المال والذهب والتجارة.</p>
             <div class="services-grid">
                 <a class="service-card" href="#zakat-calculator-section">
                     <div class="service-card-top">
-                        <div class="service-icon-box">🧮</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-calculator" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>حاسبة الزكاة</h3>
-                            <p>احسب زكاة المال والذهب والتجارة.</p>
+                            <p>احسب زكاة المال والذهب والتجارة بدقة.</p>
                         </div>
                     </div>
                     <span class="service-action-link">احسب زكاتك الآن ←</span>
@@ -431,22 +430,22 @@
         </section>
 
         <section class="category-block" data-category="للمتوفى">
-            <div class="category-title-wrap"><span aria-hidden="true">🤍</span><h2 class="category-title">دعاء وصدقة للمتوفى</h2></div>
+            <div class="category-title-wrap"><span aria-hidden="true"><i class="fa-solid fa-dove"></i></span><h2 class="category-title">دعاء وصدقة للمتوفى</h2></div>
             <p class="category-desc">صفحة صدقة جارية ودعوات للمتوفى ودليل الجنائز.</p>
             <div class="services-grid">
                 <a class="service-card" href="index.html#sadaqa">
                     <div class="service-card-top">
-                        <div class="service-icon-box">🕊️</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-dove" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>بطاقة دعاء للمتوفى</h3>
-                            <p>أنشئ رابطاً مخصصاً لفقيدك واجمع له الدعوات وقراءات القرآن.</p>
+                            <p>أنشئ رابطًا مخصصًا لفقيدك واجمع له الدعوات وقراءات القرآن.</p>
                         </div>
                     </div>
                     <span class="service-action-link">إنشاء بطاقة الآن ←</span>
                 </a>
                 <a class="service-card" href="#prayers">
                     <div class="service-card-top">
-                        <div class="service-icon-box">🤍</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-heart" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>أدعية الزوار</h3>
                             <p>اكتب دعاءً للمتوفى أو رسالة مواساة لأهله.</p>
@@ -456,7 +455,7 @@
                 </a>
                 <a class="service-card" href="#islamic-guide">
                     <div class="service-card-top">
-                        <div class="service-icon-box">⚖️</div>
+                        <div class="service-icon-box"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i></div>
                         <div class="service-info">
                             <h3>دليل الجنائز</h3>
                             <p>دليل أحكام الجنائز والصدقة.</p>
@@ -4007,11 +4006,11 @@
     <script src="assets/js/firebase-config.js"></script>
     <script src="assets/js/hisn-data.js?v=2"></script>
     <script src="assets/js/hisn-situations.js?v=3"></script>
-        <script src="assets/js/native-adhan-service.js?v=24"></script>
+        <script src="assets/js/native-adhan-service.js?v=25"></script>
         <script src="assets/js/onesignal-service.js?v=4"></script>
         <script src="assets/js/location-service.js?v=2"></script>
-    <script src="assets/js/prayer-cities.js?v=2"></script>
-    <script src="assets/js/app.js?v=54"></script>
+    <script src="assets/js/prayer-cities.js?v=3"></script>
+    <script src="assets/js/app.js?v=55"></script>
         <script src="assets/js/quran.js?v=31"></script>
         <script src="assets/js/offline-audio-catalog.js?v=2"></script>
     <script src="assets/js/offline-audio.js?v=4"></script>
@@ -4019,7 +4018,7 @@
     <script src="assets/js/radio-player.js?v=7"></script>
     <script src="assets/js/extended-modules.js?v=52"></script>
         <script src="assets/js/smart-khatma.js?v=4"></script>
-        <script src="assets/js/share-card-generator.js?v=6"></script>
+        <script src="assets/js/share-card-generator.js?v=7"></script>
         <script src="assets/js/mood-compass.js?v=2"></script>
         <script src="assets/js/smart-tasbih.js?v=3"></script>
         <script src="assets/js/zakat-calculator.js?v=1"></script>

@@ -4,7 +4,7 @@
  * يمنع أخطاء التوجيه "Response served by service worker has redirections"
  */
 
-const CACHE_NAME = "zad-muslim-v264";
+const CACHE_NAME = "zad-muslim-v267";
 const QURAN_CACHE_NAME = "sadqah-quran-cache-v1";
 const ASSETS_TO_CACHE = [
   "./assets/js/service-translations.js?v=2",
@@ -12,10 +12,10 @@ const ASSETS_TO_CACHE = [
   "./assets/js/reading-font.js?v=7",
   "./assets/js/i18n.js?v=20",
   "./assets/css/i18n.css?v=10",
-  "./assets/js/app.js?v=54",
+  "./assets/js/app.js?v=55",
   "./assets/css/loading-indicator.css?v=2",
   "./assets/js/route-loading.js?v=3",
-  "./assets/js/i18n-dictionary.js?v=22",
+  "./assets/js/i18n-dictionary.js?v=23",
   "./assets/css/quran-reading.css?v=4",
   "./assets/js/app-developer.js?v=6",
   "./assets/js/offline-audio-catalog.js?v=2",
@@ -52,7 +52,7 @@ const ASSETS_TO_CACHE = [
   "./assets/js/ask-zad-knowledge.js?v=4",
   "./assets/css/ask-zad.css?v=12",
   "./assets/js/services-personal.js?v=6",
-  "./assets/css/services-personal.css?v=28",
+  "./assets/css/services-personal.css?v=29",
   "./assets/js/hisn-data.js?v=2",
   "./assets/js/hisn-situations.js?v=3",
   "./assets/js/brand-intro.js?v=1",
@@ -67,7 +67,7 @@ const ASSETS_TO_CACHE = [
   "./assets/css/radio-player.css?v=6",
   "./assets/js/radio-player.js?v=7",
   "./assets/js/location-service.js?v=2",
-  "./assets/css/style.css?v=135",
+  "./assets/css/style.css?v=136",
   "./assets/js/theme-controller.js",
   "./assets/css/user-tools.css?v=7",
   "./assets/js/data.js",
@@ -81,12 +81,13 @@ const ASSETS_TO_CACHE = [
   "./assets/js/islamic-stories-data.js?v=3",
   "./assets/js/media-data.js?v=2",
   "./assets/js/firebase-config.js",
-  "./assets/js/native-adhan-service.js?v=24",
+  "./assets/js/native-adhan-service.js?v=25",
   "./assets/js/onesignal-service.js?v=4",
   "./assets/js/quran.js?v=31",
+  "./assets/js/home-daily-verse.js?v=1",
   "./assets/js/home-prayer-display.js?v=4",
   "./assets/js/smart-khatma.js?v=4",
-  "./assets/js/share-card-generator.js?v=6",
+  "./assets/js/share-card-generator.js?v=7",
   "./assets/branding/app-logo.png",
   "./assets/js/mood-compass.js?v=2",
   "./assets/js/smart-tasbih.js?v=3",
@@ -100,8 +101,8 @@ const ASSETS_TO_CACHE = [
   "./services.html",
   "./settings.html",
   "./assets/js/settings-review.js?v=8",
-  "./assets/css/settings-review.css?v=11",
-  "./assets/js/prayer-cities.js?v=2",
+  "./assets/css/settings-review.css?v=12",
+  "./assets/js/prayer-cities.js?v=3",
   "./privacy.html",
   "./assets/js/user-tools.js?v=16",
   "./assets/css/user-tools.css?v=7",
@@ -146,6 +147,9 @@ const ASSETS_TO_CACHE = [
   "./assets/audio/adhan/qatami.mp3",
   "./assets/audio/adhan/abdulbasit.mp3",
   "./assets/audio/adhan/refaat.mp3",
+  "./assets/audio/adhan/makkah.mp3",
+  "./assets/audio/adhan/madinah.mp3",
+  "./assets/audio/adhan/aqsa.mp3",
   "./assets/audio/adhan/fajr.mp3",
   "./assets/images/prayers/pre_fajr.jpg",
   "./assets/images/prayers/pre_dhuhr.jpg",
@@ -180,7 +184,7 @@ function cleanResponse(response) {
 let scheduledPrayerAlarms = [];
 let activeAlarmTimers = [];
 let selectedMuazzinPreference = "qatami";
-let showPrayerImagesPreference = false;
+let showPrayerImagesPreference = true;
 
 // مرحلة التثبيت وتخزين الملفات الأساسية بأمان
 self.addEventListener("install", (event) => {

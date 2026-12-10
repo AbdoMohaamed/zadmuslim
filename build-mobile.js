@@ -13,7 +13,7 @@ if (!fs.existsSync(targetDir)) {
 }
 
 // Copy files
-const filesToCopy = ['index.html', 'services.html', 'app.html', 'settings.html', 'admin.html', 'privacy.html', 'manifest.json', 'sw.js', 'radios.json', 'embed.html'];
+const filesToCopy = ['index.html', 'services.html', 'app.html', 'settings.html', 'admin.html', 'privacy.html', 'manifest.json', 'sw.js', 'radios.json', 'service-titles.json', 'embed.html'];
 filesToCopy.forEach(file => {
     const srcFile = path.join(srcDir, file);
     const destFile = path.join(targetDir, file);

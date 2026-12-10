@@ -198,7 +198,13 @@
     const ShareCardGenerator = {
         init() {
             window.addEventListener('zad:language-change', () => {
-                if (document.getElementById('zad-share-card-modal')) this.renderCanvas();
+                const modal = document.getElementById('zad-share-card-modal');
+                if (!modal) return;
+                const customInput = modal.querySelector('#share-custom-dhikr-text');
+                if (customInput && !customInput.value.trim()) {
+                    customInput.dir = document.documentElement.dir || 'rtl';
+                }
+                this.renderCanvas();
             });
             // الاستماع لأي أزرار مشاركة تحمل الصنف .btn-share-as-card
             document.addEventListener("click", (e) => {
@@ -255,6 +261,22 @@
                                 </div>
                             </div>
                             <div class="share-card-controls">
+                                <details class="share-custom-dhikr">
+                                    <summary class="share-custom-dhikr-trigger">
+                                        <span class="share-custom-dhikr-title">
+                                            <i class="fa-solid fa-pen-nib" aria-hidden="true"></i>
+                                            <span>اكتب ذكرك</span>
+                                        </span>
+                                        <i class="fa-solid fa-chevron-down share-custom-dhikr-chevron" aria-hidden="true"></i>
+                                    </summary>
+                                    <div class="share-custom-dhikr-body">
+                                        <div class="share-custom-dhikr-meta">
+                                            <label class="control-label" for="share-custom-dhikr-text">نص الذكر</label>
+                                            <span class="share-custom-dhikr-count" aria-hidden="true">0 / 240</span>
+                                        </div>
+                                        <textarea id="share-custom-dhikr-text" class="share-custom-dhikr-textarea" dir="${document.documentElement.dir || 'rtl'}" rows="3" maxlength="240" placeholder="اكتب الذكر أو الدعاء الذي ترغب في مشاركته..."></textarea>
+                                    </div>
+                                </details>
                                 <div class="share-format-options" role="group" aria-label="مقاس الصورة">
                                     <button type="button" class="theme-pill-btn" data-format="story" onclick="ShareCardGenerator.switchFormat('story')">حالة / ستوري · 9:16</button>
                                     <button type="button" class="theme-pill-btn" data-format="square" onclick="ShareCardGenerator.switchFormat('square')">منشور مربع · 1:1</button>
@@ -318,11 +340,36 @@
             document.body.insertAdjacentHTML("beforeend", modalHtml);
 
             const dialog = document.getElementById('zad-share-card-modal');
+            const editor = dialog.querySelector('.share-custom-dhikr');
+            const input = editor.querySelector('textarea');
+            const counter = editor.querySelector('.share-custom-dhikr-count');
+            const copy = dialog.querySelector('.btn-copy-story-text');
+            const original = { ...currentCardState };
+            const syncInputDir = () => {
+                input.dir = input.value.trim() ? 'auto' : (document.documentElement.dir || 'rtl');
+            };
+            const updateDhikr = () => {
+                syncInputDir();
+                if (counter) counter.textContent = `${input.value.length} / 240`;
+                const { text, title, ref, subtitle } = original;
+                Object.assign(currentCardState, editor.open
+                    ? { text: input.value.trim(), title: 'ذكر مخصص', ref: '', subtitle: '' }
+                    : { text, title, ref, subtitle });
+                copy.hidden = !editor.open && original.dailyVerse;
+                copy.disabled = !currentCardState.text;
+                this.renderCanvas();
+            };
+            syncInputDir();
+            editor.addEventListener('toggle', () => {
+                updateDhikr();
+                if (editor.open) setTimeout(() => input.focus(), 40);
+            });
+            input.addEventListener('input', updateDhikr);
             dialog.querySelector('.btn-close-modal').focus();
             dialog.onkeydown = e => {
                 if (e.key === 'Escape') { e.preventDefault(); this.closeModal(); }
                 if (e.key === 'Tab') {
-                    const buttons = [...dialog.querySelectorAll('button:not([hidden]):not(:disabled)')];
+                    const buttons = [...dialog.querySelectorAll('button:not([hidden]):not(:disabled), summary, details[open] textarea')];
                     const first = buttons[0], last = buttons[buttons.length - 1];
                     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
                     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
@@ -376,6 +423,11 @@
             this.prepared = null;
             const buttons = document.querySelectorAll('#zad-share-card-modal .btn-share-story, #zad-share-card-modal .btn-download-story');
             buttons.forEach(button => button.disabled = true);
+            if (!currentCardState.text) {
+                canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+                this.status(label('اكتب نص الذكر أولًا.'));
+                return;
+            }
             this.status('جارٍ تجهيز الصورة…');
             try {
             const [logo] = await Promise.all([
@@ -553,7 +605,13 @@
             ctx.save();
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.direction = 'rtl';
+            const rawText = String(currentCardState.text || '').trim();
+            let textDir = document.documentElement.dir || 'rtl';
+            for (const ch of rawText) {
+                if (/[\u0591-\u07FF\uFB1D-\uFDFD\uFE70-\uFEFC]/.test(ch)) { textDir = 'rtl'; break; }
+                if (/[A-Za-z]/.test(ch)) { textDir = 'ltr'; break; }
+            }
+            ctx.direction = textDir;
             const maxWidth = options.maxWidth || (w - 230);
             const maxSize = options.maxSize || 76;
             const subtitleHeight = currentCardState.subtitle ? Math.min(160, (bottom - top) * 0.26) : 0;

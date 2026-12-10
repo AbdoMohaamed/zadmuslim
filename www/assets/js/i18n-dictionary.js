@@ -2,6 +2,26 @@
 (function(root){
  'use strict';
  const rows=`
+اكتب ذكرك|Write your own dhikr|اپنا ذکر لکھیں
+نص الذكر|Dhikr text|ذکر کا متن
+اكتب الذكر أو الدعاء الذي ترغب في مشاركته...|Write the dhikr or dua you want to share...|وہ ذکر یا دعا لکھیں جو آپ شیئر کرنا چاہتے ہیں...
+اختر تصنيفًا أو ابحث عن الخدمة التي تحتاجها.|Choose a category or search for the service you need.|کوئی زمرہ منتخب کریں یا اپنی مطلوبہ خدمت تلاش کریں۔
+أوقات الأذان والعد التنازلي للصلاة القادمة.|Adhan times and countdown to the next prayer.|اذان کے اوقات اور اگلی نماز کی الٹی گنتی۔
+حدّد اتجاه الكعبة بدقة حسب موقعك.|Find the Qibla direction accurately from your location.|اپنے مقام کے مطابق کعبے کی درست سمت معلوم کریں۔
+استكشف فقه الصلاة ←|Explore prayer guide ←|نماز کا طریقہ دیکھیں ←
+اعثر على أقرب المساجد من موقعك الحالي.|Find the nearest mosques to your current location.|اپنے موجودہ مقام کے قریب ترین مساجد تلاش کریں۔
+اختر شعورك واقرأ ذكرًا وآيةً تناسب قلبك.|Choose how you feel and read a fitting dhikr and ayah.|اپنے احساس کا انتخاب کریں اور دل کے مطابق ذکر اور آیت پڑھیں۔
+اختر شعورك ←|Choose your feeling ←|اپنا احساس منتخب کریں ←
+تابع التاريخ الهجري والعد التنازلي للمواسم المباركة.|Track the Hijri date and countdown to blessed seasons.|ہجری تاریخ اور بابرکت مواقع کی الٹی گنتی دیکھیں۔
+قصص وعِبر مختارة من سير الأنبياء والصحابة.|Selected stories and lessons from the prophets and companions.|انبیاء اور صحابہ کی سیرت سے منتخب قصے اور عبرتیں۔
+٥ أسئلة يومية في القرآن والسنة والسيرة.|5 daily questions on the Quran, Sunnah, and Seerah.|قرآن، سنت اور سیرت سے روزانہ ۵ سوالات۔
+ابدأ الجولة ←|Start the round ←|راؤنڈ شروع کریں ←
+خطوة إيمانية بسيطة كل يوم.|A simple step of faith each day.|ہر روز ایمان کی ایک آسان مشق۔
+ادخل التحدي ←|Join the challenge ←|چیلنج میں شامل ہوں ←
+احسب زكاة المال والذهب والتجارة بدقة.|Calculate zakat on savings, gold, and trade accurately.|مال، سونے اور تجارت کی زکوٰۃ درست طریقے سے معلوم کریں۔
+أنشئ رابطًا مخصصًا لفقيدك واجمع له الدعوات وقراءات القرآن.|Create a dedicated link for your loved one to gather duas and Quran recitations.|اپنے مرحوم کے لیے خاص لنک بنائیں اور دعائیں اور قرآن کی تلاوت جمع کریں۔
+ذكر مخصص|Personal dhikr|ذاتی ذکر
+اكتب نص الذكر أولًا.|Enter your dhikr first.|پہلے اپنا ذکر لکھیں۔
 مشاركة التطبيق|Share the app|ایپ شیئر کریں
 تابع زاد المسلم|Follow Zad Al-Muslim|زاد المسلم کو فالو کریں
 تيك توك|TikTok|ٹک ٹاک

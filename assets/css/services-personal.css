@@ -34,10 +34,10 @@
   gap: 16px;
   padding: 14px 20px;
   border-radius: 18px;
-  border: 1.5px solid rgba(212, 175, 55, 0.45);
-  background: linear-gradient(135deg, rgba(212, 175, 55, 0.16) 0%, rgba(8, 38, 30, 0.95) 100%);
+  border: 1.5px solid rgba(247, 217, 120, 0.58);
+  background: linear-gradient(135deg, rgba(245, 198, 68, 0.22) 0%, rgba(8, 38, 30, 0.96) 100%);
   color: #f4f8f5;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 15px rgba(212, 175, 55, 0.12);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 20px rgba(245, 198, 68, 0.18);
   cursor: pointer;
   text-align: start;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -55,8 +55,8 @@
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: rgba(212, 175, 55, 0.18);
-  border: 1px solid rgba(212, 175, 55, 0.35);
+  background: linear-gradient(135deg, rgba(252, 226, 139, 0.28), rgba(234, 185, 55, 0.14));
+  border: 1px solid rgba(247, 217, 120, 0.55);
 }
 
 .services-resume-text {
@@ -79,7 +79,7 @@
 
 .services-resume-button span {
   font-size: 0.85rem;
-  color: #dfd3ac;
+  color: #ffe38a;
   display: block;
   margin: 0;
   line-height: 1.35;
@@ -88,10 +88,11 @@
 .services-resume-button::after {
   content: "متابعة ←";
   font-size: 0.86rem;
-  font-weight: 700;
-  color: #fef08a;
-  background: rgba(212, 175, 55, 0.22);
-  border: 1px solid rgba(212, 175, 55, 0.45);
+  font-weight: 800;
+  color: #16241d;
+  background: linear-gradient(135deg, #fce28b 0%, #eab937 52%, #c99218 100%);
+  border: 1px solid #f7d978;
+  box-shadow: 0 4px 14px rgba(234, 185, 55, 0.34), inset 0 1px 0 rgba(255, 250, 224, 0.72);
   padding: 8px 18px;
   border-radius: 9999px;
   white-space: nowrap;
@@ -102,14 +103,15 @@
 
 .services-resume-button:hover {
   transform: translateY(-2px);
-  border-color: rgba(212, 175, 55, 0.75);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 22px rgba(212, 175, 55, 0.28);
+  border-color: #f7d978;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 26px rgba(245, 198, 68, 0.34);
 }
 
 .services-resume-button:hover::after {
-  background: #fef08a;
-  color: #08261e;
-  border-color: #fef08a;
+  background: linear-gradient(135deg, #ffea9e 0%, #f5c644 52%, #d89f20 100%);
+  color: #102019;
+  border-color: #ffedb3;
+  box-shadow: 0 6px 18px rgba(245, 198, 68, 0.48), inset 0 1px 0 rgba(255, 253, 238, 0.85);
 }
 
 /* 2. Personal Favorites & Recent Sections (المفضلة والأخيرة) */
@@ -117,7 +119,7 @@
   font-size: 0.9rem;
   font-weight: 800;
   margin: 0 0 10px;
-  color: #dfd3ac;
+  color: #ffd966;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -156,7 +158,7 @@
   padding: 8px 16px;
   border-radius: 9999px;
   background: rgba(16, 44, 37, 0.7);
-  border: 1px solid rgba(212, 175, 55, 0.28);
+  border: 1px solid rgba(245, 198, 68, 0.36);
   color: #f1f8f5;
   backdrop-filter: blur(8px);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -167,8 +169,8 @@
 }
 
 .services-personal-links button:hover {
-  background: rgba(212, 175, 55, 0.2);
-  border-color: rgba(212, 175, 55, 0.55);
+  background: rgba(245, 198, 68, 0.22);
+  border-color: #f7d978;
   transform: translateY(-1px);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
   color: #fff;
@@ -273,7 +275,7 @@
   padding-inline: 54px 50px !important;
   border-radius: 9999px;
   background: rgba(8, 34, 27, 0.88);
-  border: 1.5px solid rgba(212, 175, 55, 0.35);
+  border: 1.5px solid rgba(245, 198, 68, 0.45);
   color: #fff;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
   backdrop-filter: blur(14px);
@@ -283,8 +285,8 @@
 
 #services-directory .services-search-input:focus {
   outline: none;
-  border-color: rgba(212, 175, 55, 0.8);
-  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.45), 0 0 16px rgba(212, 175, 55, 0.3);
+  border-color: #f5c644;
+  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.45), 0 0 18px rgba(245, 198, 68, 0.36);
 }
 
 #services-directory .services-search-input::placeholder {
@@ -299,7 +301,7 @@
   transform: translateY(-50%);
   right: 20px !important;
   left: auto !important;
-  color: #d4af37 !important;
+  color: #f5c644 !important;
   font-size: 1.15rem !important;
   pointer-events: none;
   z-index: 3;
@@ -495,7 +497,7 @@
 .service-card-shell .service-action-link {
   font-size: 0.82rem;
   font-weight: 700;
-  color: var(--gold-400, #d4af37);
+  color: #f5c644;
   margin-top: 12px;
   display: inline-flex;
   align-items: center;
@@ -504,7 +506,7 @@
 }
 
 .service-card-shell .service-card:hover .service-action-link {
-  color: #fef08a;
+  color: #ffea9e;
   transform: translateX(-3px);
 }
 
@@ -539,23 +541,23 @@
 }
 
 .service-favorite:hover {
-  background: rgba(212, 175, 55, 0.2);
-  border-color: rgba(212, 175, 55, 0.5);
-  color: #fbbf24;
+  background: rgba(245, 198, 68, 0.24);
+  border-color: #f7d978;
+  color: #ffdf6b;
   transform: scale(1.1);
 }
 
 .service-favorite[aria-pressed="true"] {
-  background: linear-gradient(135deg, rgba(212, 175, 55, 0.28), rgba(212, 175, 55, 0.12));
-  border-color: rgba(212, 175, 55, 0.65);
-  color: #f59e0b;
-  box-shadow: 0 0 12px rgba(212, 175, 55, 0.35);
+  background: linear-gradient(135deg, rgba(252, 226, 139, 0.34), rgba(234, 185, 55, 0.18));
+  border-color: #f7d978;
+  color: #ffd54f;
+  box-shadow: 0 0 14px rgba(245, 198, 68, 0.45);
 }
 
 .service-favorite:focus-visible,
 .services-personal button:focus-visible,
 #services-clear-search:focus-visible {
-  outline: 2px solid #bda565;
+  outline: 2px solid #f5c644;
   outline-offset: 2px;
 }
 
@@ -798,7 +800,9 @@ body.light-theme #services-clear-search:hover {
 
 /* Category Filter Pills in Light Mode */
 html[data-theme="light"] #services-directory .cat-pill-btn,
-body.light-theme #services-directory .cat-pill-btn {
+body.light-theme #services-directory .cat-pill-btn,
+html[data-theme="light"] #services-directory .category-more-btn,
+body.light-theme #services-directory .category-more-btn {
   background: #ffffff !important;
   border: 1.5px solid #cbd5e1 !important;
   color: #334155 !important;
@@ -807,7 +811,9 @@ body.light-theme #services-directory .cat-pill-btn {
 }
 
 html[data-theme="light"] #services-directory .cat-pill-btn:hover,
-body.light-theme #services-directory .cat-pill-btn:hover {
+body.light-theme #services-directory .cat-pill-btn:hover,
+html[data-theme="light"] #services-directory .category-more-btn:hover,
+body.light-theme #services-directory .category-more-btn:hover {
   background: #f0fdf4 !important;
   border-color: #10b981 !important;
   color: #064e3b !important;
@@ -817,10 +823,10 @@ body.light-theme #services-directory .cat-pill-btn:hover {
 
 html[data-theme="light"] #services-directory .cat-pill-btn.active,
 body.light-theme #services-directory .cat-pill-btn.active {
-  background: #059669 !important;
-  border-color: #047857 !important;
+  background: #075b45 !important;
+  border-color: #075b45 !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3) !important;
+  box-shadow: 0 4px 14px rgba(7, 91, 69, 0.28) !important;
   font-weight: 800 !important;
 }
 
@@ -975,8 +981,8 @@ body.light-theme #services-search-results { background:#f0fdf4; border-color:#86
   border: 0;
 }
 #services-directory .category-title-wrap {
-  --section-divider: rgba(121, 94, 27, .24);
-  --section-icon-bg: rgba(171, 133, 39, .12);
+  --section-divider: rgba(214, 156, 28, 0.32);
+  --section-icon-bg: linear-gradient(135deg, #fff5cf, #fde38a);
   align-items: center;
   flex-wrap: nowrap;
   gap: 10px;
@@ -986,8 +992,8 @@ body.light-theme #services-search-results { background:#f0fdf4; border-color:#86
 }
 
 [data-theme="dark"] #services-directory .category-title-wrap {
-  --section-divider: rgba(226, 187, 85, .24);
-  --section-icon-bg: rgba(226, 187, 85, .12);
+  --section-divider: rgba(245, 198, 68, 0.34);
+  --section-icon-bg: linear-gradient(135deg, rgba(252, 226, 139, 0.24), rgba(234, 185, 55, 0.12));
 }
 
 #services-directory .category-title-wrap > [aria-hidden="true"] {
@@ -1034,8 +1040,8 @@ body.light-theme #services-directory .services-page-desc { color: #475569 !impor
 #services-directory {
   --directory-card: #112e26;
   --directory-edge: #2c493c;
-  --directory-focus: #e2bb55;
-  --directory-icon: #283e29;
+  --directory-focus: #f5c644;
+  --directory-icon: #263f32;
 }
 
 html[data-theme="light"] #services-directory,
@@ -1151,13 +1157,21 @@ body.light-theme #services-directory {
   }
 
   #services-directory .category-filter-pills button:not(.active) {
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
   }
 
   #services-directory .category-filter-pills button:not(.active):hover {
-    border-color: var(--category-active);
+    border-color: var(--category-active) !important;
+  }
+
+  html[data-theme="light"] #services-directory .category-filter-pills button:not(.active):hover,
+  body.light-theme #services-directory .category-filter-pills button:not(.active):hover {
+    background: #eef8f3 !important;
+    border-color: #075b45 !important;
+    color: #073f35 !important;
+    transform: none;
   }
 
   #services-directory .services-extra-categories {
@@ -1175,8 +1189,16 @@ body.light-theme #services-directory {
   }
 
   html[data-theme="dark"] #services-directory .category-filter-pills {
-    --category-active: #e2bb55;
+    --category-active: #f5c644;
     --category-on-active: #10251e;
+  }
+
+  html[data-theme="dark"] #services-directory .category-filter-pills .cat-pill-btn.active {
+    background: linear-gradient(135deg, #fce28b 0%, #eab937 52%, #c99218 100%);
+    border-color: #f7d978;
+    color: #10251e;
+    box-shadow: 0 4px 16px rgba(234, 185, 55, 0.34), inset 0 1px 0 rgba(255, 250, 224, 0.72);
+    font-weight: 800;
   }
 
   #services-directory .services-directory-content {
@@ -1360,18 +1382,54 @@ body.light-theme #services-directory {
   outline: 1px solid var(--gold-400);
 }
 
+[data-theme="dark"] #hisn-situation-groups button[aria-pressed="true"],
+[data-theme="dark"] #hisn-situation-choices button[aria-pressed="true"] {
+  background: linear-gradient(135deg, rgba(252, 226, 139, 0.24), rgba(234, 185, 55, 0.14));
+  border-color: #f7d978;
+  color: #ffe285;
+  outline: 1px solid rgba(247, 217, 120, 0.65);
+}
+
+html[data-theme="light"] #hisn-situation-groups button[aria-pressed="true"],
+body.light-theme #hisn-situation-groups button[aria-pressed="true"],
+html.light-theme #hisn-situation-groups button[aria-pressed="true"],
+html[data-theme="light"] #hisn-situation-choices button[aria-pressed="true"],
+body.light-theme #hisn-situation-choices button[aria-pressed="true"],
+html.light-theme #hisn-situation-choices button[aria-pressed="true"] {
+  background: #073f35;
+  border-color: #073f35;
+  color: #ffffff;
+  outline: none;
+}
+
 #hisn-situation-list {
   display: grid;
   gap: 10px;
 }
 
-    #hisn-situation-list article {
-        padding: 14px;
-        border: 1px solid var(--border-color);
-        border-radius: 14px;
-        background: rgb(22, 51, 41) !important;
-        overflow-wrap: anywhere;
-    }
+#hisn-situation-list article {
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: rgb(22, 51, 41);
+  color: #f3f8f4;
+  overflow-wrap: anywhere;
+}
+
+html[data-theme="light"] #hisn-situation-list article,
+body.light-theme #hisn-situation-list article,
+html.light-theme #hisn-situation-list article {
+  background: #ffffff !important;
+  border-color: #d9e6df !important;
+  color: #13332c !important;
+  box-shadow: 0 4px 14px rgba(7, 63, 53, 0.06);
+}
+
+html[data-theme="light"] #hisn-situation-list article small,
+body.light-theme #hisn-situation-list article small,
+html.light-theme #hisn-situation-list article small {
+  color: #4a665d;
+}
 
 #hisn-situation-list article h3,
 #hisn-situation-list article p {
@@ -1380,4 +1438,362 @@ body.light-theme #services-directory {
 
 #azkar-standard-content[hidden] {
   display: none;
+}
+
+/* ==========================================================================
+   11. Luminous Royal Gold System for Services Page (Dark & Light Modes)
+   ترقية درجات اللون الذهبي في صفحة الخدمات ليصبح لامعًا وحيويًا غير مطفي
+   مع عزل كامل بين الوضع الليلي والوضع النهاري لمنع أي تداخل في الألوان
+   ========================================================================== */
+:root,
+html[data-theme="light"],
+html.light-theme,
+body.light-theme {
+  --gold: #C68A12;
+  --accent: #C68A12 !important;
+  --gold-100: #FFF6D6;
+  --gold-200: #FDE38A;
+  --gold-300: #F5C644;
+  --gold-400: #E2A824;
+  --gold-500: #C68A12;
+  --gold-600: #A87008;
+  --gold-700: #875704;
+  --text-gold: #A66F06;
+  --shadow-gold: 0 4px 18px rgba(214, 156, 28, 0.28);
+}
+
+html[data-theme="dark"],
+[data-theme="dark"] {
+  --gold: #F5C644;
+  --accent: #F5C644 !important;
+  --gold-100: #FFF8DC;
+  --gold-200: #FFEB99;
+  --gold-300: #FFD966;
+  --gold-400: #F5C644;
+  --gold-500: #E5B027;
+  --gold-600: #C99218;
+  --gold-700: #A6740C;
+  --text-gold: #FFD966;
+  --shadow-gold: 0 0 22px rgba(245, 198, 68, 0.28);
+}
+
+.text-gold {
+  color: var(--text-gold);
+}
+
+/* توحيد تفاعل دليل الخدمات في الوضع الداكن (تجاوز !important القديم في style.css) */
+[data-theme="dark"] #services-directory .services-search-input:focus {
+  border-color: #f5c644 !important;
+  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.45), 0 0 18px rgba(245, 198, 68, 0.34) !important;
+}
+
+[data-theme="dark"] #services-directory .category-title-wrap > [aria-hidden="true"] {
+  color: #f5c644;
+  border: 1px solid rgba(245, 198, 68, 0.3);
+  font-size: 0.92rem;
+}
+
+html[data-theme="light"] #services-directory .category-title-wrap > [aria-hidden="true"],
+body.light-theme #services-directory .category-title-wrap > [aria-hidden="true"],
+html.light-theme #services-directory .category-title-wrap > [aria-hidden="true"] {
+  color: #8f5f04;
+  border: 1px solid rgba(214, 156, 28, 0.32);
+  font-size: 0.92rem;
+}
+
+[data-theme="dark"] #services-directory .service-card-shell .service-icon-box {
+  background: linear-gradient(145deg, rgba(245, 198, 68, 0.16), rgba(16, 185, 129, 0.08)) !important;
+  border: 1px solid rgba(245, 198, 68, 0.28) !important;
+  color: #f5c644 !important;
+  font-size: 1.15rem !important;
+  transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+[data-theme="dark"] #services-directory .service-card-shell .service-card:hover .service-icon-box,
+[data-theme="dark"] #services-directory .service-card-shell .service-card:focus-visible .service-icon-box {
+  background: linear-gradient(135deg, #fce28b 0%, #eab937 52%, #c99218 100%) !important;
+  border-color: #f7d978 !important;
+  color: #14241d !important;
+  box-shadow: 0 4px 12px rgba(234, 185, 55, 0.34);
+  transform: scale(1.04);
+}
+
+html[data-theme="light"] #services-directory .service-card-shell .service-icon-box,
+body.light-theme #services-directory .service-card-shell .service-icon-box,
+html.light-theme #services-directory .service-card-shell .service-icon-box {
+  background: #edf7f2 !important;
+  border: 1px solid #d2e6dc !important;
+  color: #0b634b !important;
+  font-size: 1.15rem !important;
+  transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+}
+
+html[data-theme="light"] #services-directory .service-card-shell .service-card:hover .service-icon-box,
+body.light-theme #services-directory .service-card-shell .service-card:hover .service-icon-box,
+html.light-theme #services-directory .service-card-shell .service-card:hover .service-icon-box {
+  background: #073f35 !important;
+  border-color: #073f35 !important;
+  color: #fce28b !important;
+  transform: scale(1.04);
+}
+
+[data-theme="dark"] #services-directory .service-card-shell .service-card {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+[data-theme="dark"] #services-directory .service-card-shell .service-card:hover,
+[data-theme="dark"] #services-directory .service-card-shell .service-card:focus-visible {
+  border-color: #f5c644 !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), 0 0 14px rgba(245, 198, 68, 0.2) !important;
+  transform: translateY(-2px);
+}
+
+[data-theme="dark"] #services-directory .service-card-shell .service-action-link {
+  color: #f5c644 !important;
+}
+
+[data-theme="dark"] #services-directory .service-card-shell .service-card:hover .service-action-link {
+  color: #ffea9e !important;
+}
+
+/* أزرار .btn-gold الأساسية في جميع أقسام صفحة الخدمات */
+[data-theme="dark"] .btn-gold {
+  background: linear-gradient(135deg, #fce28b 0%, #eab937 52%, #c99218 100%) !important;
+  border: 1px solid #f7d978 !important;
+  color: #16241d !important;
+  font-weight: 800;
+  box-shadow: 0 4px 16px rgba(234, 185, 55, 0.34), inset 0 1px 0 rgba(255, 250, 224, 0.72) !important;
+  text-shadow: 0 1px 0 rgba(255, 246, 204, 0.35);
+}
+
+[data-theme="dark"] .btn-gold:hover {
+  background: linear-gradient(135deg, #ffea9e 0%, #f5c644 52%, #d89f20 100%) !important;
+  border-color: #ffedb3 !important;
+  color: #102019 !important;
+  box-shadow: 0 6px 22px rgba(245, 198, 68, 0.48), inset 0 1px 0 rgba(255, 253, 238, 0.85) !important;
+  transform: translateY(-1px);
+}
+
+[data-theme="dark"] .btn-gold:active {
+  transform: scale(0.97);
+}
+
+html[data-theme="light"] .btn-gold,
+body.light-theme .btn-gold,
+html.light-theme .btn-gold {
+  background: linear-gradient(135deg, #fad972 0%, #e5b027 52%, #c68c14 100%) !important;
+  border: 1px solid #d69c1c !important;
+  color: #16241d !important;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(214, 156, 28, 0.32), inset 0 1px 0 rgba(255, 250, 224, 0.75) !important;
+  text-shadow: 0 1px 0 rgba(255, 246, 204, 0.4);
+}
+
+html[data-theme="light"] .btn-gold:hover,
+body.light-theme .btn-gold:hover,
+html.light-theme .btn-gold:hover {
+  background: linear-gradient(135deg, #ffe285 0%, #f0bd35 52%, #d4981c 100%) !important;
+  border-color: #e2a824 !important;
+  color: #0f1e18 !important;
+  box-shadow: 0 6px 18px rgba(214, 156, 28, 0.44), inset 0 1px 0 rgba(255, 252, 234, 0.85) !important;
+  transform: translateY(-1px);
+}
+
+html[data-theme="light"] .btn-gold:active,
+body.light-theme .btn-gold:active,
+html.light-theme .btn-gold:active {
+  transform: scale(0.97);
+}
+
+/* شارات الإنجاز الحية في دليل الخدمات */
+[data-theme="dark"] .service-live-badge:not(.is-complete) {
+  background: linear-gradient(135deg, rgba(252, 226, 139, 0.24), rgba(234, 185, 55, 0.14));
+  border-color: rgba(247, 217, 120, 0.58);
+  color: #ffe285;
+  box-shadow: 0 2px 8px rgba(234, 185, 55, 0.16);
+}
+
+html[data-theme="light"] .service-live-badge:not(.is-complete),
+body.light-theme .service-live-badge:not(.is-complete),
+html.light-theme .service-live-badge:not(.is-complete) {
+  background: linear-gradient(135deg, #fff3c4, #fde38a);
+  border-color: #e2a824;
+  color: #6b4504;
+}
+
+/* زر تكرار الدعاء (.btn-repeat-dua) بتناسق كامل مع .azkar-tap-btn */
+[data-theme="dark"] #categorized-duas .btn-repeat-dua:not(.all-done) {
+  border: 1px solid #f7d978;
+  background: linear-gradient(135deg, #fce28b 0%, #eab937 52%, #c99218 100%);
+  color: #16241d;
+  font-weight: 800;
+  box-shadow: 0 4px 16px rgba(234, 185, 55, 0.34), inset 0 1px 0 rgba(255, 250, 224, 0.72);
+  text-shadow: 0 1px 0 rgba(255, 246, 204, 0.38);
+}
+
+[data-theme="dark"] #categorized-duas .btn-repeat-dua:not(.all-done):hover {
+  background: linear-gradient(135deg, #ffea9e 0%, #f5c644 52%, #d89f20 100%);
+  border-color: #ffedb3;
+  color: #102019;
+  box-shadow: 0 6px 22px rgba(245, 198, 68, 0.48), inset 0 1px 0 rgba(255, 253, 238, 0.85);
+  transform: translateY(-1px);
+}
+
+[data-theme="dark"] #categorized-duas .btn-repeat-dua:not(.all-done):active {
+  transform: scale(0.97);
+}
+
+#categorized-duas .btn-repeat-progress {
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.48), rgba(52, 211, 153, 0.62));
+}
+
+html[data-theme="light"] #categorized-duas .btn-repeat-dua:not(.all-done),
+body.light-theme #categorized-duas .btn-repeat-dua:not(.all-done),
+html.light-theme #categorized-duas .btn-repeat-dua:not(.all-done) {
+  background: linear-gradient(135deg, #fad972 0%, #e5b027 52%, #c68c14 100%) !important;
+  border-color: #d69c1c !important;
+  color: #16241d !important;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(214, 156, 28, 0.32), inset 0 1px 0 rgba(255, 250, 224, 0.75) !important;
+  text-shadow: 0 1px 0 rgba(255, 246, 204, 0.4);
+}
+
+html[data-theme="light"] #categorized-duas .btn-repeat-dua:not(.all-done):hover,
+body.light-theme #categorized-duas .btn-repeat-dua:not(.all-done):hover,
+html.light-theme #categorized-duas .btn-repeat-dua:not(.all-done):hover {
+  background: linear-gradient(135deg, #ffe285 0%, #f0bd35 52%, #d4981c 100%) !important;
+  border-color: #e2a824 !important;
+  color: #0f1e18 !important;
+  box-shadow: 0 6px 18px rgba(214, 156, 28, 0.44), inset 0 1px 0 rgba(255, 252, 234, 0.85) !important;
+  transform: translateY(-1px);
+}
+
+html[data-theme="light"] #categorized-duas .btn-repeat-dua:not(.all-done):active,
+body.light-theme #categorized-duas .btn-repeat-dua:not(.all-done):active,
+html.light-theme #categorized-duas .btn-repeat-dua:not(.all-done):active {
+  transform: scale(0.97);
+  box-shadow: 0 2px 10px rgba(214, 156, 28, 0.3), inset 0 1px 2px rgba(120, 82, 8, 0.22) !important;
+}
+
+html[data-theme="light"] #categorized-duas .btn-repeat-dua.all-done,
+body.light-theme #categorized-duas .btn-repeat-dua.all-done,
+html.light-theme #categorized-duas .btn-repeat-dua.all-done {
+  background: linear-gradient(135deg, #059669, #10b981) !important;
+  border-color: #34d399 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+  text-shadow: none !important;
+}
+
+/* الوضع الليلي فقط: أزرار التبديل والتنقل النشطة والشارات والحدود الذهبية */
+[data-theme="dark"] #azkar .azkar-view-btn.active,
+[data-theme="dark"] #azkar .azkar-focus-nav-btn.is-primary,
+[data-theme="dark"] #categorized-duas .duas-view-btn.active,
+[data-theme="dark"] #categorized-duas .duas-focus-nav-btn.is-primary,
+[data-theme="dark"] #seasons .season-next-badge,
+[data-theme="dark"] #zad-share-card-modal .share-format-options .theme-pill-btn.active {
+  background: linear-gradient(135deg, #fce28b 0%, #eab937 52%, #c99218 100%);
+  border-color: #f7d978;
+  color: #16241d;
+  font-weight: 800;
+  box-shadow: 0 3px 12px rgba(234, 185, 55, 0.34), inset 0 1px 0 rgba(255, 250, 224, 0.7);
+}
+
+[data-theme="dark"] #azkar .azkar-focus-progress-fill,
+[data-theme="dark"] #categorized-duas .duas-focus-progress-fill {
+  background: linear-gradient(90deg, #eab937, #ffe285);
+  box-shadow: 0 0 8px rgba(245, 198, 68, 0.45);
+}
+
+[data-theme="dark"] #azkar .azkar-repeat-pill,
+[data-theme="dark"] #categorized-duas .cat-dua-type-badge:not(.is-quran),
+[data-theme="dark"] #smart-dhikr-panel .tasbih-stat-chip,
+[data-theme="dark"] #mood-compass-section .btn-mood-copy,
+[data-theme="dark"] #daily-wird .wird-shortcut-btn,
+[data-theme="dark"] #zad-share-card-modal .btn-download-story {
+  background: linear-gradient(135deg, rgba(252, 226, 139, 0.22), rgba(234, 185, 55, 0.13));
+  border-color: rgba(247, 217, 120, 0.56);
+  color: #ffe285;
+}
+
+[data-theme="dark"] #daily-wird .wird-shortcut-btn:hover,
+[data-theme="dark"] #mood-compass-section .btn-mood-copy:hover,
+[data-theme="dark"] #zad-share-card-modal .btn-download-story:hover {
+  background: linear-gradient(135deg, #fce28b 0%, #eab937 52%, #c99218 100%);
+  border-color: #f7d978;
+  color: #16241d;
+  box-shadow: 0 4px 14px rgba(234, 185, 55, 0.36);
+}
+
+[data-theme="dark"] #azkar .azkar-text,
+[data-theme="dark"] #categorized-duas .cat-dua-card:not(.is-quran) .cat-dua-body {
+  border-inline-start-color: #f0c03e;
+}
+
+[data-theme="dark"] #smart-dhikr-panel .tasbih-ring-fill,
+[data-theme="dark"] #daily-wird .wird-ring-fill:not(.all-done) {
+  stroke: #f5c644;
+  filter: drop-shadow(0 0 10px rgba(245, 198, 68, 0.6));
+}
+
+[data-theme="dark"] #seasons .season-card.is-next-season {
+  border-color: rgba(247, 217, 120, 0.68);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28), 0 0 24px rgba(245, 198, 68, 0.2);
+}
+
+/* الوضع النهاري فقط: ترقية الشارات والحدود الذهبية الباهتة بتباين مريح ونقي */
+html[data-theme="light"] #azkar .azkar-repeat-pill,
+body.light-theme #azkar .azkar-repeat-pill,
+html.light-theme #azkar .azkar-repeat-pill,
+html[data-theme="light"] #categorized-duas .cat-dua-type-badge:not(.is-quran),
+body.light-theme #categorized-duas .cat-dua-type-badge:not(.is-quran),
+html.light-theme #categorized-duas .cat-dua-type-badge:not(.is-quran),
+html[data-theme="light"] #mood-compass-section .btn-mood-copy,
+body.light-theme #mood-compass-section .btn-mood-copy,
+html.light-theme #mood-compass-section .btn-mood-copy,
+html[data-theme="light"] #zad-share-card-modal .btn-download-story,
+body.light-theme #zad-share-card-modal .btn-download-story,
+html.light-theme #zad-share-card-modal .btn-download-story {
+  background: linear-gradient(135deg, #fff3c4, #fde38a);
+  border-color: #e2a824;
+  color: #6b4504;
+}
+
+html[data-theme="light"] #mood-compass-section .btn-mood-copy:hover,
+body.light-theme #mood-compass-section .btn-mood-copy:hover,
+html.light-theme #mood-compass-section .btn-mood-copy:hover,
+html[data-theme="light"] #zad-share-card-modal .btn-download-story:hover,
+body.light-theme #zad-share-card-modal .btn-download-story:hover,
+html.light-theme #zad-share-card-modal .btn-download-story:hover {
+  background: linear-gradient(135deg, #fad972 0%, #e5b027 52%, #c68c14 100%);
+  border-color: #d69c1c;
+  color: #16241d;
+}
+
+html[data-theme="light"] #azkar .azkar-text,
+body.light-theme #azkar .azkar-text,
+html.light-theme #azkar .azkar-text,
+html[data-theme="light"] #categorized-duas .cat-dua-card:not(.is-quran) .cat-dua-body,
+body.light-theme #categorized-duas .cat-dua-card:not(.is-quran) .cat-dua-body,
+html.light-theme #categorized-duas .cat-dua-card:not(.is-quran) .cat-dua-body {
+  border-inline-start-color: #e2a824 !important;
+}
+
+html[data-theme="light"] #smart-dhikr-panel .tasbih-stat-chip strong,
+body.light-theme #smart-dhikr-panel .tasbih-stat-chip strong,
+html.light-theme #smart-dhikr-panel .tasbih-stat-chip strong,
+html[data-theme="light"] #mood-compass-section .mood-kicker,
+body.light-theme #mood-compass-section .mood-kicker,
+html.light-theme #mood-compass-section .mood-kicker,
+html[data-theme="light"] #mood-compass-section .mood-inline-label,
+body.light-theme #mood-compass-section .mood-inline-label,
+html.light-theme #mood-compass-section .mood-inline-label {
+  color: #a66f06;
+}
+
+html[data-theme="light"] #seasons .season-card.is-next-season,
+body.light-theme #seasons .season-card.is-next-season,
+html.light-theme #seasons .season-card.is-next-season {
+  border-color: #e2a824 !important;
+  box-shadow: 0 10px 26px rgba(214, 156, 28, 0.16) !important;
 }
