@@ -1,6 +1,14 @@
-window.ZAD_APP_SHARE_URL = window.Capacitor?.isNativePlatform?.() && window.Capacitor?.getPlatform?.() === 'android'
-    ? 'https://play.google.com/store/apps/details?id=com.abdomohamed.zadmuslim'
-    : 'https://zadmuslim-zeta.vercel.app/';
+window.ZAD_APP_SHARE_URL = (() => {
+    const platform = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.getPlatform?.() : 'web';
+    const webUrl = 'https://zadmuslim-zeta.vercel.app/';
+    if (platform === 'android') return 'https://play.google.com/store/apps/details?id=com.abdomohamed.zadmuslim';
+    if (platform === 'ios') {
+        const appBanner = document.querySelector('meta[name="apple-itunes-app"]')?.content;
+        const appId = appBanner?.match(/(?:^|,)\s*app-id\s*=\s*(\d+)\s*(?:,|$)/)?.[1];
+        if (appId) return `https://apps.apple.com/app/id${appId}`;
+    }
+    return webUrl;
+})();
 
 /**
  * الرابط العام المعتمد للمشاركة والإهداء في الويب وتطبيق الهاتف

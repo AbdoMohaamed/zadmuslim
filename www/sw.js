@@ -4,7 +4,7 @@
  * يمنع أخطاء التوجيه "Response served by service worker has redirections"
  */
 
-const CACHE_NAME = "zad-muslim-v267";
+const CACHE_NAME = "zad-muslim-v268";
 const QURAN_CACHE_NAME = "sadqah-quran-cache-v1";
 const ASSETS_TO_CACHE = [
   "./assets/js/service-translations.js?v=2",
@@ -12,7 +12,7 @@ const ASSETS_TO_CACHE = [
   "./assets/js/reading-font.js?v=7",
   "./assets/js/i18n.js?v=20",
   "./assets/css/i18n.css?v=10",
-  "./assets/js/app.js?v=55",
+  "./assets/js/app.js?v=56",
   "./assets/css/loading-indicator.css?v=2",
   "./assets/js/route-loading.js?v=3",
   "./assets/js/i18n-dictionary.js?v=23",

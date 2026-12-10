@@ -11,7 +11,7 @@ for (const file of ['index.html', 'www/index.html']) {
         try {
             const w = dom.window, d = w.document;
             const app = fs.readFileSync(file.replace('index.html', 'assets/js/app.js'), 'utf8');
-            w.eval(app.slice(0, app.indexOf(';') + 1));
+            w.eval(app.slice(0, app.indexOf('window.getPublicAppUrl')));
             w.eval(source);
             w.makeCard();
             assert.equal(d.querySelector('#cardResult').children.length, 0);
@@ -38,8 +38,28 @@ test('Android sharing uses the Google Play listing', () => {
     try {
         const { window } = dom;
         window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android' };
-        window.eval(app.slice(0, app.indexOf(';') + 1));
+        window.eval(app.slice(0, app.indexOf('window.getPublicAppUrl')));
         assert.equal(window.ZAD_APP_SHARE_URL, 'https://play.google.com/store/apps/details?id=com.abdomohamed.zadmuslim');
+    } finally {
+        dom.window.close();
+    }
+});
+
+test('iOS uses a configured App Store link and falls back to the public website', () => {
+    const app = fs.readFileSync('assets/js/app.js', 'utf8');
+    const source = app.slice(0, app.indexOf('window.getPublicAppUrl'));
+    const dom = new JSDOM('', { runScripts: 'outside-only' });
+    try {
+        const { window } = dom;
+        window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios' };
+        window.eval(source);
+        assert.equal(window.ZAD_APP_SHARE_URL, 'https://zadmuslim-zeta.vercel.app/');
+        window.document.head.innerHTML = '<meta name="apple-itunes-app" content="app-id=123456789">';
+        window.eval(source);
+        assert.equal(window.ZAD_APP_SHARE_URL, 'https://apps.apple.com/app/id123456789');
+        window.Capacitor.isNativePlatform = () => false;
+        window.eval(source);
+        assert.equal(window.ZAD_APP_SHARE_URL, 'https://zadmuslim-zeta.vercel.app/');
     } finally {
         dom.window.close();
     }
