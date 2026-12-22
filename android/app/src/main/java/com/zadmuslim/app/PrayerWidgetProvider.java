@@ -7,6 +7,8 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.location.Address;
+import android.location.Geocoder;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -15,6 +17,7 @@ import android.widget.RemoteViews;
 import org.json.JSONObject;
 
 import java.util.Calendar;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -111,14 +114,15 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
             // 3. قراءة البيانات المحفوظة لمواقيت الصلاة والتاريخ
             SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
             String timingsJson = prefs.getString("last_timings_json", null);
-            views.setTextViewText(R.id.widget_city, prefs.getString("widget_city", NativeLanguage.text(context, "اختر المدينة من التطبيق")));
-            String savedHijri = prefs.getString("widget_hijri_date", null);
-            String savedGregorian = prefs.getString("widget_gregorian_date", null);
+            String displayCity = resolveWidgetCity(context, prefs);
+            views.setTextViewText(R.id.widget_city, NativeLanguage.text(context, displayCity));
+            String savedHijri = sanitizeHijriDate(prefs.getString("widget_hijri_date", null));
+            String savedGregorian = sanitizeGregorianDate(prefs.getString("widget_gregorian_date", null));
 
-            if (savedHijri == null || savedHijri.trim().isEmpty()) {
+            if (savedHijri.isEmpty()) {
                 savedHijri = getNativeHijriDate();
             }
-            if (savedGregorian == null || savedGregorian.trim().isEmpty()) {
+            if (savedGregorian.isEmpty()) {
                 savedGregorian = getNativeGregorianDate();
             }
 
@@ -151,21 +155,17 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_txt_next_prayer_time, NativeLanguage.text(context, calc.prayerTime12H));
                 views.setTextViewText(R.id.widget_txt_countdown, NativeLanguage.text(context, calc.countdownText));
 
-                // إبراز عمود الصلاة القادمة بلون ذهبي متناسق
-                resetPrayerColumnBackgrounds(views);
-                highlightActivePrayerColumn(views, calc.prayerKey);
+                // إبراز عمود الصلاة القادمة بلون متناسق حسب تصميم الويدجت (عاجي فاتح أو زمردي ليلي)
+                boolean isIvory = (layout == R.layout.prayer_widget_center);
+                resetPrayerColumnBackgrounds(views, isIvory);
+                highlightActivePrayerColumn(views, calc.prayerKey, isIvory);
             } else {
                 views.setTextViewText(R.id.widget_txt_next_prayer_name, NativeLanguage.text(context, "افتح التطبيق لضبط المدينة"));
                 views.setTextViewText(R.id.widget_txt_next_prayer_time, "--:--");
                 views.setTextViewText(R.id.widget_txt_countdown, NativeLanguage.text(context, "اضغط للإعداد"));
-                resetPrayerColumnBackgrounds(views);
+                resetPrayerColumnBackgrounds(views, layout == R.layout.prayer_widget_center);
             }
 
-            // Light design needs dark type even after the shared active-prayer styling.
-            if (layout == R.layout.prayer_widget_center) {
-                for (int id : new int[]{R.id.col_fajr,R.id.col_dhuhr,R.id.col_asr,R.id.col_maghrib,R.id.col_isha}) views.setInt(id, "setBackgroundResource", R.drawable.widget_surface_center);
-                for (int id : new int[]{R.id.widget_label_fajr,R.id.widget_label_dhuhr,R.id.widget_label_asr,R.id.widget_label_maghrib,R.id.widget_label_isha,R.id.widget_time_fajr,R.id.widget_time_dhuhr,R.id.widget_time_asr,R.id.widget_time_maghrib,R.id.widget_time_isha}) views.setTextColor(id, 0xFF493B29);
-            }
             appWidgetManager.updateAppWidget(widgetId, views);
         } catch (Exception e) {
             Log.e(TAG, "Failed to render prayer widget: ", e);
@@ -189,10 +189,10 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
         return val;
     }
 
-    private static void resetPrayerColumnBackgrounds(RemoteViews views) {
-        int normalBg = R.drawable.widget_prayer_col_normal;
-        int normalLabelColor = 0xFFC0D2C7;
-        int normalTimeColor = 0xFFFFFFFF;
+    private static void resetPrayerColumnBackgrounds(RemoteViews views, boolean isIvory) {
+        int normalBg = isIvory ? R.drawable.widget_prayer_col_ivory_normal : R.drawable.widget_prayer_col_normal;
+        int normalLabelColor = isIvory ? 0xFF6B532C : 0xFFBBD1C6;
+        int normalTimeColor = isIvory ? 0xFF073F35 : 0xFFFFFFFF;
 
         views.setInt(R.id.col_fajr, "setBackgroundResource", normalBg);
         views.setTextColor(R.id.widget_label_fajr, normalLabelColor);
@@ -215,30 +215,31 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
         views.setTextColor(R.id.widget_time_isha, normalTimeColor);
     }
 
-    private static void highlightActivePrayerColumn(RemoteViews views, String prayerKey) {
-        int activeBg = R.drawable.widget_prayer_col_active;
-        int activeGoldColor = 0xFFD4AF37;
+    private static void highlightActivePrayerColumn(RemoteViews views, String prayerKey, boolean isIvory) {
+        int activeBg = isIvory ? R.drawable.widget_prayer_col_ivory_active : R.drawable.widget_prayer_col_active;
+        int activeLabelColor = isIvory ? 0xFFFFE699 : 0xFFF5C644;
+        int activeTimeColor = isIvory ? 0xFFFFFFFF : 0xFFFFE699;
 
         if ("fajr".equalsIgnoreCase(prayerKey)) {
             views.setInt(R.id.col_fajr, "setBackgroundResource", activeBg);
-            views.setTextColor(R.id.widget_label_fajr, activeGoldColor);
-            views.setTextColor(R.id.widget_time_fajr, activeGoldColor);
+            views.setTextColor(R.id.widget_label_fajr, activeLabelColor);
+            views.setTextColor(R.id.widget_time_fajr, activeTimeColor);
         } else if ("dhuhr".equalsIgnoreCase(prayerKey)) {
             views.setInt(R.id.col_dhuhr, "setBackgroundResource", activeBg);
-            views.setTextColor(R.id.widget_label_dhuhr, activeGoldColor);
-            views.setTextColor(R.id.widget_time_dhuhr, activeGoldColor);
+            views.setTextColor(R.id.widget_label_dhuhr, activeLabelColor);
+            views.setTextColor(R.id.widget_time_dhuhr, activeTimeColor);
         } else if ("asr".equalsIgnoreCase(prayerKey)) {
             views.setInt(R.id.col_asr, "setBackgroundResource", activeBg);
-            views.setTextColor(R.id.widget_label_asr, activeGoldColor);
-            views.setTextColor(R.id.widget_time_asr, activeGoldColor);
+            views.setTextColor(R.id.widget_label_asr, activeLabelColor);
+            views.setTextColor(R.id.widget_time_asr, activeTimeColor);
         } else if ("maghrib".equalsIgnoreCase(prayerKey)) {
             views.setInt(R.id.col_maghrib, "setBackgroundResource", activeBg);
-            views.setTextColor(R.id.widget_label_maghrib, activeGoldColor);
-            views.setTextColor(R.id.widget_time_maghrib, activeGoldColor);
+            views.setTextColor(R.id.widget_label_maghrib, activeLabelColor);
+            views.setTextColor(R.id.widget_time_maghrib, activeTimeColor);
         } else if ("isha".equalsIgnoreCase(prayerKey)) {
             views.setInt(R.id.col_isha, "setBackgroundResource", activeBg);
-            views.setTextColor(R.id.widget_label_isha, activeGoldColor);
-            views.setTextColor(R.id.widget_time_isha, activeGoldColor);
+            views.setTextColor(R.id.widget_label_isha, activeLabelColor);
+            views.setTextColor(R.id.widget_time_isha, activeTimeColor);
         }
     }
 
@@ -387,10 +388,144 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
         return res;
     }
 
+    public static String sanitizeHijriDate(String raw) {
+        if (raw == null) return "";
+        String text = raw.trim();
+        if (text.isEmpty()) return "";
+        if (text.contains("AH") || text.contains("ھ")) return text;
+        String stripped = text.replaceAll("(?:\\s*هـ\\.?|\\s+ه\\.?)+$", "").trim();
+        return stripped.isEmpty() ? "" : (stripped + " هـ");
+    }
+
+    private static String sanitizeGregorianDate(String raw) {
+        if (raw == null) return "";
+        String text = raw.trim();
+        if (text.isEmpty()) return "";
+        if (text.contains("CE") || text.contains("AD")) return text;
+        String stripped = text.replaceAll("(?:\\s+م\\.?)+$", "").trim();
+        return stripped.isEmpty() ? "" : (stripped + " م");
+    }
+
+    private static volatile String lastGeocodeAttemptKey = "";
+
+    private static boolean isGenericLocationLabel(String city) {
+        if (city == null) return true;
+        String c = city.trim();
+        return c.isEmpty()
+                || "موقعك الحالي".equals(c)
+                || "موقعي".equals(c)
+                || "موقعي الحالي (GPS)".equals(c)
+                || "موقعي المحفوظ (GPS)".equals(c)
+                || "الموقع الحالي (GPS)".equals(c)
+                || "Your location".equalsIgnoreCase(c)
+                || "Current location".equalsIgnoreCase(c)
+                || "آپ کا مقام".equals(c);
+    }
+
+    private static final Object[][] OFFLINE_CITIES = {
+        {"مكة المكرمة", 21.4225, 39.8262}, {"المدينة المنورة", 24.4672, 39.6112},
+        {"الرياض", 24.7136, 46.6753}, {"جدة", 21.4858, 39.1925},
+        {"الدمام", 26.4207, 50.0888}, {"الطائف", 21.2703, 40.4158},
+        {"أبها", 18.2164, 42.5053}, {"تبوك", 28.3838, 36.5550},
+        {"بريدة", 26.3260, 43.9750}, {"حائل", 27.5114, 41.7208},
+        {"القاهرة", 30.0444, 31.2357}, {"الجيزة", 30.0131, 31.2089},
+        {"الإسكندرية", 31.2001, 29.9187}, {"المنصورة", 31.0409, 31.3785},
+        {"طنطا", 30.7865, 31.0004}, {"الزقازيق", 30.5877, 31.5020},
+        {"بورسعيد", 31.2653, 32.3019}, {"السويس", 29.9668, 32.5498},
+        {"أسيوط", 27.1809, 31.1837}, {"الأقصر", 25.6872, 32.6396},
+        {"أسوان", 24.0889, 32.8998}, {"شرم الشيخ", 27.9158, 34.3300},
+        {"دبي", 25.2048, 55.2708}, {"أبوظبي", 24.4539, 54.3773},
+        {"الشارقة", 25.3463, 55.4209}, {"الدوحة", 25.2854, 51.5310},
+        {"الكويت", 29.3759, 47.9774}, {"المنامة", 26.2285, 50.5860},
+        {"مسقط", 23.5880, 58.3829}, {"عمّان", 31.9454, 35.9284},
+        {"القدس", 31.7683, 35.2137}, {"بيروت", 33.8938, 35.5018},
+        {"دمشق", 33.5138, 36.2765}, {"بغداد", 33.3152, 44.3661},
+        {"صنعاء", 15.3694, 44.1910}, {"الدار البيضاء", 33.5731, -7.5898},
+        {"الرباط", 34.0209, -6.8416}, {"الجزائر", 36.7538, 3.0588},
+        {"تونس", 36.8065, 10.1815}, {"طرابلس", 32.8872, 13.1913},
+        {"الخرطوم", 15.5007, 32.5599}, {"إسطنبول", 41.0082, 28.9784},
+        {"لندن", 51.5074, -0.1278}, {"باريس", 48.8566, 2.3522},
+        {"كوالالمبور", 3.1390, 101.6869}, {"جاكرتا", -6.2088, 106.8456}
+    };
+
+    private static String nearestOfflineCity(double lat, double lon) {
+        String best = "";
+        double bestKm = Double.MAX_VALUE;
+        for (Object[] c : OFFLINE_CITIES) {
+            double cLat = (Double) c[1];
+            double cLon = (Double) c[2];
+            double dLat = Math.toRadians(cLat - lat);
+            double dLon = Math.toRadians(cLon - lon);
+            double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                    + Math.cos(Math.toRadians(lat)) * Math.cos(Math.toRadians(cLat))
+                    * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            double km = 6371.0 * 2.0 * Math.atan2(Math.sqrt(a), Math.sqrt(1.0 - a));
+            if (km < bestKm) {
+                bestKm = km;
+                best = (String) c[0];
+            }
+        }
+        return bestKm <= 180.0 ? best : "";
+    }
+
+    private static String resolveWidgetCity(Context context, SharedPreferences prefs) {
+        String savedCity = prefs.getString("widget_city", "");
+        if (!isGenericLocationLabel(savedCity)) {
+            return savedCity.trim();
+        }
+        try {
+            String rawLocal = prefs.getString("local_calculation", null);
+            if (rawLocal != null && !rawLocal.isEmpty()) {
+                JSONObject cfg = new JSONObject(rawLocal);
+                if (cfg.has("latitude") && cfg.has("longitude")) {
+                    double lat = cfg.optDouble("latitude", Double.NaN);
+                    double lon = cfg.optDouble("longitude", Double.NaN);
+                    if (Double.isFinite(lat) && Double.isFinite(lon)) {
+                        String key = String.format(Locale.US, "%.2f,%.2f", lat, lon);
+                        String cachedCity = prefs.getString("widget_resolved_city", "");
+                        String cachedKey = prefs.getString("widget_resolved_coords", "");
+                        if (!isGenericLocationLabel(cachedCity) && key.equals(cachedKey)) {
+                            return cachedCity.trim();
+                        }
+                        if (Geocoder.isPresent() && !key.equals(lastGeocodeAttemptKey)) {
+                            lastGeocodeAttemptKey = key;
+                            final Context appCtx = context.getApplicationContext();
+                            new Thread(() -> {
+                                try {
+                                    Locale loc = new Locale(NativeLanguage.language(appCtx));
+                                    Geocoder geocoder = new Geocoder(appCtx, loc);
+                                    List<Address> addresses = geocoder.getFromLocation(lat, lon, 1);
+                                    if (addresses != null && !addresses.isEmpty()) {
+                                        Address addr = addresses.get(0);
+                                        String resolved = addr.getLocality();
+                                        if (resolved == null || resolved.trim().isEmpty()) resolved = addr.getSubAdminArea();
+                                        if (resolved == null || resolved.trim().isEmpty()) resolved = addr.getAdminArea();
+                                        if (resolved != null && !resolved.trim().isEmpty()) {
+                                            String clean = resolved.trim();
+                                            appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+                                                    .putString("widget_resolved_city", clean)
+                                                    .putString("widget_resolved_coords", key)
+                                                    .putString("widget_city", clean)
+                                                    .apply();
+                                            updateAllWidgets(appCtx);
+                                        }
+                                    }
+                                } catch (Exception ignored) {}
+                            }).start();
+                        }
+                        String nearby = nearestOfflineCity(lat, lon);
+                        if (!nearby.isEmpty()) return nearby;
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        return savedCity != null && !savedCity.trim().isEmpty() ? savedCity.trim() : "اختر المدينة من التطبيق";
+    }
+
     public static String getNativeGregorianDate() {
         try {
             java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("d MMMM yyyy", new java.util.Locale("ar"));
-            return sdf.format(new java.util.Date()) + " م";
+            return sanitizeGregorianDate(sdf.format(new java.util.Date()));
         } catch (Exception e) {
             return "";
         }
@@ -402,7 +537,7 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
                 android.icu.util.IslamicCalendar cal = new android.icu.util.IslamicCalendar();
                 android.icu.text.SimpleDateFormat sdf = new android.icu.text.SimpleDateFormat("d MMMM yyyy", new java.util.Locale("ar"));
                 sdf.setCalendar(cal);
-                return sdf.format(new java.util.Date()) + " هـ";
+                return sanitizeHijriDate(sdf.format(new java.util.Date()));
             }
         } catch (Exception ignored) {}
         return "التقويم الهجري المبارك";

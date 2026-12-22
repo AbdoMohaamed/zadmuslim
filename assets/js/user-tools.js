@@ -417,39 +417,27 @@
         },
         {
             id: 'smart_reminder',
-            name: 'شريط التذكير الذكي',
-            desc: 'بنر التذكير بالسياق الزمني والأدعية المناسبة لوقتك الحالي',
+            name: 'التذكير الذكي',
+            desc: 'أذكار وأدعية مناسبة للوقت الحالي',
             icon: 'fa-bell'
         },
         {
             id: 'daily_journey',
-            name: 'الصلاة القادمة',
-            desc: 'تختلف المواقيت حسب مدينتك',
+            name: 'بطاقة الصلاة القادمة',
+            desc: 'مواقيت الصلوات الخمس والعدّاد التنازلي',
             icon: 'fa-calendar-check'
         },
         {
-            id: 'smart_khatma',
-            name: 'الختمة القرآنية الذكية',
-            desc: 'بطاقة خطة الختمة الشخصية والصفحات المتبقية ومتابعة القراءة اليومية',
-            icon: 'fa-book-quran'
-        },
-        {
             id: 'daily_clip',
-            name: 'موعظة اليوم المرئية والبودكاست',
-            desc: 'مقاطع فيديو إيمانية قصيرة ومختارات وعظية متجددة يومياً',
+            name: 'موعظة اليوم',
+            desc: 'مقطع إيماني متجدد يومياً',
             icon: 'fa-film'
         },
         {
             id: 'quick_services',
-            name: 'بطاقات الوصول السريع للخدمات',
-            desc: 'شبكة بطاقات الخدمات الرئيسية (القرآن، الأذكار، القبلة، الزكاة، المساجد...)',
+            name: 'الوصول السريع للخدمات',
+            desc: 'القرآن، الأذكار، القبلة، والخدمات المفضلة',
             icon: 'fa-table-cells'
-        },
-        {
-            id: 'sadaqa_challenge',
-            name: 'الصدقة الجارية',
-            desc: 'إنشاء صفحة صدقة جارية للأحباب ومشاركة الدعاء',
-            icon: 'fa-hand-holding-heart'
         }
     ];
 
@@ -536,10 +524,6 @@
             if (sGrid) sGrid.style.display = sVis ? '' : 'none';
             if (sBtn) sBtn.style.display = sVis ? '' : 'none';
         }
-
-        // 9. Sadaqa & Challenge
-        const sadaqaSec = $('sadaqa');
-        if (sadaqaSec) sadaqaSec.style.display = isVisible('sadaqa_challenge') ? '' : 'none';
 
         // Empty notice if all sections are hidden
         const emptyNotice = $('home-empty-sections-notice');
@@ -958,7 +942,10 @@
             const cityOptions = root.ZadPrayerCities || {};
             zadCity.replaceChildren();
             Object.entries(cityOptions).forEach(([key, config]) => zadCity.add(new Option(config.label || config.city, key)));
-            if (store.getItem('selected_prayer_city') === 'gps') zadCity.add(new Option('الموقع الحالي (GPS)', 'gps'));
+            if (store.getItem('selected_prayer_city') === 'gps') {
+                const gpsResolved = (store.getItem('gps_city_name') || root.ZadLocation?.savedCityName?.() || '').trim();
+                zadCity.add(new Option(gpsResolved ? `${gpsResolved} (GPS)` : 'الموقع الحالي (GPS)', 'gps'));
+            }
             zadCity.value = store.getItem('selected_prayer_city') || 'Cairo';
             if (!zadCity.value) zadCity.selectedIndex = 0;
             zadCity.addEventListener('change', () => {
@@ -1244,7 +1231,12 @@
             (window.zadNavigate || location.replace.bind(location))('services.html#smart-dhikr-panel');
             return;
         }
-        if (!['home','services','sadaqa'].includes(id)) return;
+        if (id === 'sadaqa' && typeof window.showModal === 'function') {
+            history.replaceState(history.state, '', location.pathname + location.search);
+            window.showModal('sadaqa');
+            return;
+        }
+        if (!['home','services'].includes(id)) return;
         const target = document.getElementById(id);
         if (!target) return;
         for (let el=target; el && el!==document.body; el=el.parentElement) {

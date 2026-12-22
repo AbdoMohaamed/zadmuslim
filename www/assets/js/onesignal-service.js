@@ -114,11 +114,14 @@ const OneSignalService = {
         let panel=document.getElementById('zad-admin-push-status');
         if(!panel){
             panel=document.createElement('div');panel.id='zad-admin-push-status';panel.className='settings-delivery-status';
-            panel.innerHTML='<strong>رسائل الإدارة خارج التطبيق</strong><p role="status"></p><label>معرّف الجهاز للتجربة<input readonly aria-label="معرّف الجهاز لتجربة إشعار الإدارة" style="width:100%;direction:ltr"></label><button type="button" class="btn outline">إعادة التحقق</button>';
-            (document.getElementById('zad-help-section') || document.getElementById('notifications-section'))?.append(panel);
+            panel.innerHTML='<strong>رسائل الإدارة خارج التطبيق</strong><p role="status"></p><details class="zad-push-device-details"><summary>معرّف الجهاز للتشخيص</summary><label><span class="sr-only">معرّف الجهاز للتجربة</span><input readonly aria-label="معرّف الجهاز لتجربة إشعار الإدارة" style="width:100%;direction:ltr"></label></details><button type="button" class="btn outline">إعادة التحقق</button>';
+            const host=document.getElementById('zad-help-section') || document.getElementById('notifications-section');
+            const target=host?.querySelector(':scope > details') || host;
+            target?.append(panel);
             panel.querySelector('button').onclick=()=>this.init();
         }
         panel.querySelector('p').textContent=message;panel.querySelector('input').value=id;
+        const details=panel.querySelector('.zad-push-device-details');if(details)details.hidden=!id;
         panel.querySelector('label').hidden=!id;
     },
 

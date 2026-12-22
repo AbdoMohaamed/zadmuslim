@@ -8,29 +8,73 @@
  */
 
 
+function scheduleExtendedInit(sectionIds, fn, idleDelay = 120) {
+    const isServicesPage = !!document.getElementById('services-directory');
+    if (!isServicesPage) {
+        fn();
+        return;
+    }
+    const activeHash = (location.hash || '').replace(/^#/, '').split('?')[0];
+    if (!sectionIds || sectionIds.includes(activeHash)) {
+        fn();
+        return;
+    }
+    let done = false;
+    const run = () => {
+        if (done) return;
+        done = true;
+        document.removeEventListener('zad:service-view-change', onViewChange);
+        document.removeEventListener('input', onSectionInteract, true);
+        document.removeEventListener('click', onSectionInteract, true);
+        fn();
+    };
+    const onViewChange = event => {
+        if (event.detail?.sectionId !== undefined) {
+            if (sectionIds.includes(event.detail.sectionId)) run();
+            return;
+        }
+        const activeElId = document.querySelector('.service-view-section.active-service-view')?.id || '';
+        const current = activeElId || (location.hash || '').replace(/^#/, '').split('?')[0];
+        if (sectionIds.includes(current)) run();
+    };
+    const onSectionInteract = (e) => {
+        const sec = e.target?.closest?.('.service-view-section');
+        if (sec && sectionIds.includes(sec.id)) run();
+    };
+    document.addEventListener('zad:service-view-change', onViewChange);
+    document.addEventListener('input', onSectionInteract, true);
+    document.addEventListener('click', onSectionInteract, true);
+    if (window.ZadRouteLoading?.onDemandServices?.()) return;
+    if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(run, { timeout: 1300 + idleDelay });
+    } else {
+        setTimeout(run, idleDelay);
+    }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     initThemeToggle();
     initMobileNavDrawer();
     initCustomShareLink();
-    initAsmaaAllah();
-    initIslamicGuideFaq();
+    scheduleExtendedInit(['asmaa-allah'], initAsmaaAllah, 140);
+    scheduleExtendedInit(['islamic-guide'], initIslamicGuideFaq, 160);
     initSmartNotifications();
     initHourlySalawatReminder();
     initSmartAzkarLiveWatcher();
-    initEnhancedCardGenerator();
-    initEnhancedCategorizedDuas();
+    scheduleExtendedInit(['prayers', 'categorized-duas'], initEnhancedCardGenerator, 180);
+    scheduleExtendedInit(['categorized-duas'], initEnhancedCategorizedDuas, 200);
     initDailySpiritualMessage();
-    initIslamicStories();
-    initIslamicQuiz();
+    scheduleExtendedInit(['islamic-stories'], initIslamicStories, 220);
+    scheduleExtendedInit(['challenges', 'islamic-quiz', 'seven-day-challenge'], initIslamicQuiz, 240);
     initLiveRadioWidgetWithSleepTimer();
     initGlobalCommunityCounter();
-    initSpiritualGarden();
+    scheduleExtendedInit(['spiritual-garden'], initSpiritualGarden, 260);
     initSmartTimelyReminders();
-    initIslamicMediaHub();
+    scheduleExtendedInit(['islamic-media'], initIslamicMediaHub, 120);
     trackSiteTelemetry();
     initAdminDashboard();
     initModernZadDashboard();
-    initSeasonsOfWorship();
+    scheduleExtendedInit(['seasons'], initSeasonsOfWorship, 280);
 });
 
 /* ==========================================================================
@@ -3091,7 +3135,13 @@ function initLiveRadioWidgetWithSleepTimer() {
  };
  fab.onclick=event=>{event.stopPropagation();open();};
  if($('btn-toggle-radio-nav'))$('btn-toggle-radio-nav').onclick=event=>{event.stopPropagation();open();};
- $('btn-close-radio').onclick=()=>{closePanel();fab.focus();};
+ const navRadio=$('btn-toggle-radio-nav');
+ if(navRadio){
+  const syncRadioButton=()=>navRadio.setAttribute('aria-expanded',String(panel.classList.contains('open')));
+  syncRadioButton();
+  new MutationObserver(syncRadioButton).observe(panel,{attributes:true,attributeFilter:['class']});
+ }
+ $('btn-close-radio').onclick=()=>{closePanel();(navRadio && navRadio.getClientRects().length ? navRadio : fab).focus({preventScroll:true});};
  panel.addEventListener('click',event=>event.stopPropagation());
  document.addEventListener('click',()=>{closePanel();});
  panel.addEventListener('keydown',event=>{if(event.key==='Escape')$('btn-close-radio').click();});
@@ -3550,8 +3600,8 @@ function initSmartTimelyReminders() {
         reminderConfig = {
             id: "noon_quran",
             icon: "fa-solid fa-book-quran",
-            title: "طيّب وقتك بذكر الله وتلاوة كتابه 📖",
-            desc: "اجعل لقلبك نصيباً من كتاب الله خلال يومك؛ تلاوة صفحة من المصحف الشريف والصلاة على النبي ﷺ تنير دربك وتبارك وقتك.",
+            title: "وقتٌ مع القرآن",
+            desc: "اقرأ صفحة من القرآن وصلِّ على النبي ﷺ.",
             actionText: "ورد القرآن اليومي 📖",
             actionCallback: () => { (window.zadNavigate || location.assign.bind(location))("services.html#quran-khatma?tab=mushaf"); }
         };
@@ -3916,11 +3966,20 @@ function initIslamicMediaHub() {
     let searchQuery = "";
 
     const categoryLabels = {
+        reels: { label: "ريلز زاد المسلم", icon: "fa-solid fa-clapperboard" },
         podcast: { label: "بودكاست", icon: "fa-solid fa-podcast" },
         reminder: { label: "موعظة وترقيق", icon: "fa-solid fa-heart-pulse" },
         quran: { label: "تأملات وتدبر", icon: "fa-solid fa-book-quran" },
         seerah: { label: "سيرة وقصص", icon: "fa-solid fa-feather-pointed" },
         shorts: { label: "خاطرة قصيرة", icon: "fa-solid fa-bolt" }
+    };
+
+    const isReelItem = item => Boolean(item && (item.category === "reels" || item.isReel === true || item.format === "vertical"));
+    const safeExternalUrl = url => {
+        try {
+            const parsed = new URL(String(url || "").trim());
+            return ["https:", "http:"].includes(parsed.protocol) ? parsed.href : "";
+        } catch (_) { return ""; }
     };
 
     function sendYTCommand(command, args) {
@@ -3998,6 +4057,25 @@ function initIslamicMediaHub() {
                             renderMedia();
                         });
                     }
+                } else if (currentCategory === "reels" && !searchQuery.trim()) {
+                    emptyState.innerHTML = `
+                        <div class="reels-empty-channels-card">
+                            <i class="fa-solid fa-clapperboard text-gold"></i>
+                            <h3>تابع ريلز زاد المسلم اليومية</h3>
+                            <p>مقاطع قصيرة نافعة وتذكيرات إيمانية تُنشر باستمرار على قنواتنا الرسمية — وتُضاف هنا تلقائياً فور نشرها.</p>
+                            <div class="reels-channel-links">
+                                <a class="reels-channel-btn is-youtube" href="https://www.youtube.com/@zadmuslimapp/shorts" target="_blank" rel="noopener noreferrer">
+                                    <i class="fa-brands fa-youtube" aria-hidden="true"></i> <span>يوتيوب Shorts</span>
+                                </a>
+                                <a class="reels-channel-btn is-tiktok" href="https://www.tiktok.com/@zadmuslimapp" target="_blank" rel="noopener noreferrer">
+                                    <i class="fa-brands fa-tiktok" aria-hidden="true"></i> <span>تيك توك</span>
+                                </a>
+                                <a class="reels-channel-btn is-whatsapp" href="https://whatsapp.com/channel/0029Vb8gMo935fLw5GgVJx1O" target="_blank" rel="noopener noreferrer">
+                                    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> <span>قناة واتساب</span>
+                                </a>
+                            </div>
+                        </div>
+                    `;
                 } else {
                     emptyState.innerHTML = `
                         <i class="fa-solid fa-magnifying-glass text-gold"></i>
@@ -4024,16 +4102,19 @@ function initIslamicMediaHub() {
         const itemsToShow = filtered.slice(0, visibleCount);
         if (visibleCountEl) visibleCountEl.textContent = itemsToShow.length;
 
+        const isOfflineNow = (typeof navigator !== "undefined" && navigator.onLine === false);
         grid.innerHTML = itemsToShow.map(item => {
             const catInfo = categoryLabels[item.category] || { label: "مرئي", icon: "fa-solid fa-video" };
             const thumbUrl = `https://img.youtube.com/vi/${item.youtubeId}/hqdefault.jpg`;
             const isSaved = bookmarks.includes(item.id);
             const progress = getMediaProgress(item.id);
+            const isReel = isReelItem(item);
 
             return `
-                <article class="media-card" data-id="${item.id}">
-                    <div class="media-thumbnail-container" data-action="play">
-                        <img src="${thumbUrl}" alt="${item.title}" class="media-thumbnail-img" loading="lazy" onerror="this.src='assets/images/logo.png'">
+                <article class="media-card${isReel ? ' is-reel-card' : ''}" data-id="${item.id}">
+                    <div class="media-thumbnail-container${isOfflineNow ? ' is-thumb-fallback' : ''}${isReel ? ' is-reel-thumb' : ''}" data-action="play">
+                        ${isOfflineNow ? '' : `<img src="${thumbUrl}" alt="${item.title}" class="media-thumbnail-img" loading="lazy" onerror="this.style.display='none';this.parentElement.classList.add('is-thumb-fallback');">`}
+                        <span class="media-fallback-emblem" aria-hidden="true"><i class="${catInfo.icon}"></i></span>
                         <button type="button" class="media-card-bookmark-btn ${isSaved ? 'saved' : ''}" data-id="${item.id}" data-action="bookmark" aria-label="حفظ المقطع" title="${isSaved ? 'محفوظ في قائمتك ⭐' : 'حفظ لمشاهدته لاحقاً 🔖'}">
                             <i class="fa-${isSaved ? 'solid' : 'regular'} fa-bookmark"></i>
                         </button>
@@ -4175,9 +4256,40 @@ function initIslamicMediaHub() {
             if (text) text.textContent = isSaved ? "محفوظ ⭐" : "حفظ";
         }
 
-        // ضبط رابط المشاهدة المباشرة على يوتيوب
+        // ضبط رابط المشاهدة المباشرة على يوتيوب + وضع المشغل الطولي 9:16 للريلز
+        const isReel = isReelItem(item);
+        const videoWrap = document.getElementById("media-video-wrapper");
+        if (modalCard) modalCard.classList.toggle("is-reel-mode", isReel);
+        if (videoWrap) videoWrap.classList.toggle("is-reel-mode", isReel);
+
         if (btnModalYoutube) {
-            btnModalYoutube.href = `https://www.youtube.com/watch?v=${item.youtubeId}`;
+            btnModalYoutube.href = isReel
+                ? `https://www.youtube.com/shorts/${item.youtubeId}`
+                : `https://www.youtube.com/watch?v=${item.youtubeId}`;
+        }
+
+        const reelLinksEl = document.getElementById("media-reel-social-links");
+        if (reelLinksEl) {
+            const ytHref = isReel ? `https://www.youtube.com/shorts/${item.youtubeId}` : "";
+            const ttHref = safeExternalUrl(item.tiktokUrl) || (isReel ? "https://www.tiktok.com/@zadmuslimapp" : "");
+            const fbHref = safeExternalUrl(item.facebookUrl);
+            if (isReel || ttHref || fbHref) {
+                const linksHtml = [];
+                if (ytHref) {
+                    linksHtml.push(`<a class="media-social-pill is-youtube" href="${ytHref}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube" aria-hidden="true"></i> <span>يوتيوب Shorts</span></a>`);
+                }
+                if (ttHref) {
+                    linksHtml.push(`<a class="media-social-pill is-tiktok" href="${ttHref}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-tiktok" aria-hidden="true"></i> <span>تيك توك</span></a>`);
+                }
+                if (fbHref) {
+                    linksHtml.push(`<a class="media-social-pill is-facebook" href="${fbHref}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook" aria-hidden="true"></i> <span>فيسبوك ريلز</span></a>`);
+                }
+                reelLinksEl.innerHTML = linksHtml.join("");
+                reelLinksEl.style.display = linksHtml.length ? "flex" : "none";
+            } else {
+                reelLinksEl.innerHTML = "";
+                reelLinksEl.style.display = "none";
+            }
         }
 
         // ضبط وضع الاستماع الصوتي
@@ -4272,6 +4384,9 @@ function initIslamicMediaHub() {
         if (!modal) return;
         modal.classList.remove("open");
         modal.classList.remove("active");
+        if (modalCard) modalCard.classList.remove("is-reel-mode");
+        const videoWrap = document.getElementById("media-video-wrapper");
+        if (videoWrap) videoWrap.classList.remove("is-reel-mode");
         document.body.style.overflow = "";
         if (iframe) {
             iframe.src = "";
@@ -4497,42 +4612,67 @@ function initIslamicMediaHub() {
     window.openIslamicMediaPlayer = openMediaPlayer;
     window.refreshIslamicMediaGrid = renderMedia;
 
-    // مزامنة فورية سحابية لمكتبة المرئيات من Firebase Realtime Database
-    try {
-        if (typeof firebase !== "undefined" && typeof isFirebaseConfigured === "function" && isFirebaseConfigured()) {
-            if (!firebase.apps.length) {
-                firebase.initializeApp(FIREBASE_CONFIG);
+    // مزامنة فورية سحابية لمكتبة المرئيات من Firebase Realtime Database (فوراً أو فور جاهزية Firebase)
+    let mediaFirebaseBound = false;
+    function bindMediaFirebaseSync() {
+        if (mediaFirebaseBound) return;
+        try {
+            if (typeof firebase !== "undefined" && firebase.database && typeof isFirebaseConfigured === "function" && isFirebaseConfigured()) {
+                mediaFirebaseBound = true;
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(FIREBASE_CONFIG);
+                }
+                const db = firebase.database();
+                db.ref("media_library").on("value", snapshot => {
+                    const val = snapshot.val() || {};
+                    localStorage.setItem("zad_custom_media", JSON.stringify(val));
+                    updateCategoryCounts();
+                    renderMedia();
+                    initDailyFeaturedMediaClip();
+                    if (pendingDirectPlayId && !currentActiveMedia) {
+                        checkUrlForDirectMediaPlay();
+                    }
+                });
+                db.ref("deleted_media_ids").on("value", snapshot => {
+                    const val = snapshot.val() || {};
+                    const list = Array.isArray(val) ? val : Object.keys(val).filter(k => val[k]);
+                    localStorage.setItem("zad_deleted_media_ids", JSON.stringify(list));
+                    updateCategoryCounts();
+                    renderMedia();
+                    initDailyFeaturedMediaClip();
+                });
             }
-            const db = firebase.database();
-            db.ref("media_library").on("value", snapshot => {
-                const val = snapshot.val() || {};
-                localStorage.setItem("zad_custom_media", JSON.stringify(val));
-                updateCategoryCounts();
-                renderMedia();
-                initDailyFeaturedMediaClip();
-            });
-            db.ref("deleted_media_ids").on("value", snapshot => {
-                const val = snapshot.val() || {};
-                const list = Array.isArray(val) ? val : Object.keys(val).filter(k => val[k]);
-                localStorage.setItem("zad_deleted_media_ids", JSON.stringify(list));
-                updateCategoryCounts();
-                renderMedia();
-                initDailyFeaturedMediaClip();
-            });
-        }
-    } catch(e) {}
+        } catch(e) {}
+    }
+    bindMediaFirebaseSync();
+    window.addEventListener("zad:firebase-ready", bindMediaFirebaseSync, { once: true });
 
-    // دعم التشغيل المباشر عبر الرابط أو الإشعار (?play=ID أو #subpart-media?play=ID)
+    // دعم التشغيل المباشر عبر الرابط أو الإشعار (?play=ID أو ?cat=reels)
+    let pendingDirectPlayId = null;
     function checkUrlForDirectMediaPlay() {
         const hash = window.location.hash || "";
         const search = window.location.search || "";
         const combined = hash + "&" + search;
+        const catMatch = combined.match(/[?&#]cat=([a-zA-Z0-9_-]+)/);
+        if (catMatch && catMatch[1]) {
+            const targetCat = catMatch[1];
+            const matchingTab = Array.from(filterTabs).find(t => t.dataset.category === targetCat);
+            if (matchingTab && currentCategory !== targetCat) {
+                filterTabs.forEach(t => t.classList.toggle("active", t === matchingTab));
+                currentCategory = targetCat;
+                visibleCount = PAGE_SIZE;
+                renderMedia();
+            }
+        }
         const match = combined.match(/[?&#](?:play|media)=([a-zA-Z0-9_-]+)/);
         if (match && match[1]) {
             const mediaId = match[1];
             const item = getActiveIslamicMediaList().find(m => m.id === mediaId || m.youtubeId === mediaId);
             if (item) {
-                setTimeout(() => openMediaPlayer(item), 600);
+                pendingDirectPlayId = null;
+                setTimeout(() => openMediaPlayer(item), 350);
+            } else {
+                pendingDirectPlayId = mediaId;
             }
         }
     }
@@ -4564,6 +4704,7 @@ function initDailyFeaturedMediaClip() {
     const item = mediaList[dayOfYear % mediaList.length];
 
     const categoryNames = {
+        reels: "ريلز زاد المسلم",
         podcast: "بودكاست إسلامي",
         reminder: "موعظة خاشعة",
         quran: "تأملات قرآنية",
@@ -4585,9 +4726,19 @@ function initDailyFeaturedMediaClip() {
 
     if (catTag) catTag.textContent = item.badge || categoryNames[item.category] || "موعظة اليوم";
     if (thumbImg) {
-        thumbImg.onerror = () => { thumbImg.onerror = null; thumbImg.src = 'assets/images/logo.png'; };
+        thumbImg.style.display = '';
+        thumbBox?.classList.remove('is-thumb-fallback');
+        thumbImg.onerror = () => {
+            thumbImg.onerror = null;
+            thumbImg.style.display = 'none';
+            thumbBox?.classList.add('is-thumb-fallback');
+        };
         thumbImg.src = `https://img.youtube.com/vi/${item.youtubeId}/hqdefault.jpg`;
         thumbImg.alt = item.title;
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+            thumbImg.style.display = 'none';
+            thumbBox?.classList.add('is-thumb-fallback');
+        }
     }
     if (durationEl) durationEl.innerHTML = `<i class="fa-regular fa-clock"></i> ${item.duration}`;
     if (speakerEl) speakerEl.innerHTML = `<i class="fa-solid fa-microphone-lines text-gold"></i> ${item.speaker}`;

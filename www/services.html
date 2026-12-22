@@ -3,14 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="assets/css/loading-indicator.css?v=2">
-    <script src="assets/js/route-loading.js?v=3"></script>
+    <link rel="preload" href="assets/css/style.css?v=137" as="style">
+    <link rel="preload" href="assets/js/app.js?v=60" as="script">
+    <link rel="preload" href="assets/js/extended-modules.js?v=56" as="script">
+    <script src="assets/js/route-loading.js?v=5"></script>
     <link rel="prefetch" href="index.html" as="document">
-    <script type="speculationrules">{"prefetch":[{"urls":["index.html","settings.html"],"eagerness":"moderate"}]}</script>
-    <script src="assets/js/i18n-dictionary.js?v=23"></script>
-    <script src="assets/js/service-translations.js?v=2"></script>
-    <script src="assets/js/i18n.js?v=20"></script>
+    <script type="speculationrules">{"prefetch":[{"urls":["index.html","settings.html"],"eagerness":"eager"}]}</script>
+    <script>(function(){try{var l=localStorage.getItem("zad_language");if(l==="en"||l==="ur"){document.write('<script src="assets/js/i18n-dictionary.js?v=25"><\/script>');}}catch(e){}})();</script>
+    <script>(function(){try{var l=localStorage.getItem("zad_language");if(l==="en"||l==="ur"){document.write('<script src="assets/js/service-translations.js?v=3"><\/script>');}}catch(e){}})();</script>
+    <script src="assets/js/i18n.js?v=22"></script>
     <link rel="stylesheet" href="assets/css/i18n.css?v=10">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>اكتشف خدمات زاد المسلم | دليلك الشامل لجميع الأقسام الإيمانية</title>
     <meta name="description" content="فهرس وخدمات منصة زاد المسلم: القرآن الكريم، مواقيت الصلاة، الأذكار والأدعية، الأربعون النووية، أسماء الله الحسنى، قصص الأنبياء، والمسابقات الإسلامية • صدقة جارية.">
@@ -47,37 +50,41 @@
             if (meta) {
                 meta.setAttribute('content', theme === 'light' ? '#F7F9F6' : '#081C17');
             }
+            var initialHash = (window.location.hash || '').replace(/^#/, '').split('?')[0];
+            if (initialHash && initialHash !== 'services' && initialHash !== 'services-directory') {
+                document.documentElement.classList.add('zad-direct-service-entry');
+                document.documentElement.setAttribute('data-initial-service', initialHash);
+            }
         } catch(e) {}
     })();
     </script>
     
     <!-- تنسيقات الموقع المتطابقة مع النموذج المرجعي -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"></noscript>
-    <link rel="stylesheet" href="assets/css/style.css?v=136">
+    <link rel="stylesheet" href="assets/css/style.css?v=137">
     
     <!-- نظام المظهر الموحد لمنع الوميض ومزامنة المظهر -->
     <script src="assets/js/theme-controller.js"></script>
   
     <link rel="stylesheet" href="assets/css/user-tools.css?v=7">
-<link rel="stylesheet" href="assets/css/radio-player.css?v=6">
+<link rel="stylesheet" href="assets/css/radio-player.css?v=7">
 <link rel="stylesheet" href="assets/css/offline-audio.css?v=1">
 <link rel="stylesheet" href="assets/css/quran-reading.css?v=4">
-<script src="assets/js/radio-navigation.js?v=6"></script>
+<script src="assets/js/radio-navigation.js?v=7"></script>
 <link rel="stylesheet" href="assets/css/brand-intro.css?v=1">
-<script defer src="assets/js/brand-intro.js?v=1"></script>
-<link rel="stylesheet" href="assets/css/services-personal.css?v=29">
-<script src="assets/js/services-personal.js?v=6"></script>
-<link rel="stylesheet" href="assets/css/ask-zad.css?v=12">
+<script defer src="assets/js/brand-intro.js?v=2"></script>
+<link rel="stylesheet" href="assets/css/services-personal.css?v=35">
+<script src="assets/js/services-personal.js?v=7"></script>
+<link rel="stylesheet" href="assets/css/ask-zad.css?v=13">
     <link rel="stylesheet" href="assets/css/reading-font.css?v=4">
     <script defer src="assets/js/reading-font.js?v=7"></script>
+    <link rel="stylesheet" href="assets/css/mobile-layout.css?v=5">
 </head>
 <body class="services-hub-mode">
     <!-- شريط التنقل العلوي المتطابق -->
     <header class="top">
         <div class="shell container nav">
             <a class="logo" href="index.html#home">
-                <span class="logo-icon"><img src="assets/icon-512.png?v=2" /></span>
+                <span class="logo-icon"><img src="assets/icon-512.png?v=2" alt="" /></span>
                 <span>زاد المسلم</span>
             </a>
             <nav class="links">
@@ -106,6 +113,7 @@
 
 
     <main id="services-directory" class="shell container" style="margin-top: 16px; margin-bottom: 60px;">
+        <div class="services-discovery">
         <!-- رأس الصفحة -->
         <div class="section-head" style="margin-top: 0; margin-bottom: 12px;">
             <div>
@@ -120,12 +128,19 @@
         <!-- حقل البحث السريع في الخدمات -->
         <div class="services-search-wrapper">
             <i class="fa-solid fa-magnifying-glass services-search-icon"></i>
-            <input type="text" id="servicesSearch" class="services-search-input" aria-label="البحث في جميع الخدمات" placeholder="ابحث عن خدمة…" inputmode="search" enterkeyhint="search" autocomplete="off" oninput="filterServices()">
+            <input type="search" id="servicesSearch" class="services-search-input" aria-label="البحث في جميع الخدمات" placeholder="ابحث عن خدمة…" inputmode="search" enterkeyhint="search" autocomplete="off" oninput="filterServices()" onkeydown="if(event.key === 'Escape') clearServicesSearch()">
             <button type="button" id="services-clear-search" aria-label="مسح البحث" hidden onclick="clearServicesSearch()">×</button>
         </div>
 
-        <p id="services-search-results" class="services-results-announcement" role="status" aria-live="polite"></p>
-
+        <!-- اختصارات الوصول السريع بضغطة واحدة -->
+        <div class="services-quick-chips" role="group" aria-label="وصول سريع">
+            <button type="button" class="services-quick-chip" data-quick-target="#quran-khatma?tab=mushaf"><i class="fa-solid fa-book-quran" aria-hidden="true"></i><span>المصحف</span></button>
+            <button type="button" class="services-quick-chip" data-quick-target="#qibla-section"><i class="fa-solid fa-compass" aria-hidden="true"></i><span>القبلة</span></button>
+            <button type="button" class="services-quick-chip" data-quick-target="#azkar?tab=sleep"><i class="fa-solid fa-moon" aria-hidden="true"></i><span>أذكار النوم</span></button>
+            <button type="button" class="services-quick-chip" data-quick-target="#azkar?tab=roqya"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>الرقية</span></button>
+            <button type="button" class="services-quick-chip" data-quick-target="#zakat-calculator-section"><i class="fa-solid fa-calculator" aria-hidden="true"></i><span>الزكاة</span></button>
+            <button type="button" class="services-quick-chip" data-quick-target="index.html#sadaqa"><i class="fa-solid fa-dove" aria-hidden="true"></i><span>دعاء للمتوفى</span></button>
+        </div>
 
         <!-- أزرار تبويب التصنيفات السريعة والواضحة -->
         <div class="category-filter-pills" role="group" aria-label="تصنيف الخدمات">
@@ -144,12 +159,16 @@
                 <button type="button" class="cat-pill-btn" data-category-filter="للمتوفى" aria-pressed="false" onclick="filterCategory('للمتوفى', this)"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i><span>دعاء وصدقة للمتوفى</span></button>
             </div>
         </div>
+        </div>
+
+        <p id="services-search-results" class="services-results-announcement" role="status" aria-live="polite" data-i18n-skip></p>
 
         <div class="services-directory-content">
         <div id="noResultsBox" class="no-results">
             <div style="font-size: 40px; margin-bottom: 10px;">🔍</div>
             <h3 style="margin-bottom: 6px; color: var(--ink);">لا توجد خدمة مطابقة</h3>
             <p>جرّب البحث بكلمة أخرى مثل: صلاة، قرآن، أذكار، قصص، تسبيح.</p>
+            <button type="button" class="btn outline" onclick="clearServicesSearch()">عرض جميع الخدمات</button>
         </div>
 
         <section class="category-block" data-category="القرآن الكريم">
@@ -163,6 +182,7 @@
                         <div class="service-info">
                             <h3>المصحف</h3>
                             <p>اقرأ واستمع واحفظ موضعك.</p>
+                            <span class="service-live-badge" id="services-mushaf-badge" hidden></span>
                         </div>
                     </div>
                     <span class="service-action-link">فتح المصحف الشريف ←</span>
@@ -200,6 +220,7 @@
                         <div class="service-info">
                             <h3>مواقيت الصلاة</h3>
                             <p>أوقات الأذان والعد التنازلي للصلاة القادمة.</p>
+                            <span class="service-live-badge" id="services-prayer-badge" hidden></span>
                         </div>
                     </div>
                     <span class="service-action-link">فتح مواقيت الصلاة ←</span>
@@ -348,6 +369,7 @@
                         <div class="service-info">
                             <h3>التقويم الهجري ومواسم الطاعات</h3>
                             <p>تابع التاريخ الهجري والعد التنازلي للمواسم المباركة.</p>
+                            <span class="service-live-badge" id="services-seasons-badge" hidden></span>
                         </div>
                     </div>
                     <span class="service-action-link">عرض التقويم والمواسم ←</span>
@@ -395,6 +417,7 @@
                         <div class="service-info">
                             <h3>المسابقة الإسلامية</h3>
                             <p>٥ أسئلة يومية في القرآن والسنة والسيرة.</p>
+                            <span class="service-live-badge" id="services-quiz-badge" hidden></span>
                         </div>
                     </div>
                     <span class="service-action-link">ابدأ الجولة ←</span>
@@ -405,6 +428,7 @@
                         <div class="service-info">
                             <h3>تحدي 7 أيام</h3>
                             <p>خطوة إيمانية بسيطة كل يوم.</p>
+                            <span class="service-live-badge" id="services-challenge-badge" hidden></span>
                         </div>
                     </div>
                     <span class="service-action-link">ادخل التحدي ←</span>
@@ -474,11 +498,15 @@
     <div id="serviceFocusHeader" class="service-focus-header">
         <div class="shell container service-focus-bar">
             <button type="button" class="btn-focus-back" id="btnServiceFocusBack" aria-label="رجوع" title="رجوع" onclick="returnFromService()">
-                <i class="fa-solid fa-arrow-right"></i>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                <span class="focus-back-label">الخدمات</span>
             </button>
             <div class="service-focus-meta">
                 <h2 class="service-focus-title" id="serviceFocusTitle">الخدمة</h2>
             </div>
+            <button type="button" class="btn-focus-fav" id="btnServiceFocusFav" aria-label="تثبيت في المفضلة" title="تثبيت في المفضلة" aria-pressed="false" hidden>
+                <i class="fa-regular fa-star" aria-hidden="true"></i>
+            </button>
         </div>
     </div>
 
@@ -1911,11 +1939,14 @@
              ========================================== -->
         <section id="islamic-media" class="service-view-section islamic-media-section">
             <div class="container">
-                <div class="section-header">
-                    <span class="section-tag"><i class="fa-solid fa-video"></i> مقتطفات</span>
-                    <p class="section-desc">
-                        حلقات بودكاست نافعة، مواعظ خاشعة، تأملات قرآنية، وقصص ملهمة تثري عقلك وتطمئن قلبك بنية الصدقة الجارية.
-                    </p>
+                <div class="section-header media-hub-header">
+                    <div class="media-hub-header-row">
+                        <span class="media-hub-icon" aria-hidden="true"><i class="fa-solid fa-clapperboard"></i></span>
+                        <div class="media-hub-copy">
+                            <h2 class="media-hub-title">مقتطفات إيمانية</h2>
+                            <p class="section-desc">بودكاست، مواعظ، وتأملات مختارة لقلبك.</p>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- شريط الفلاتر والبحث الحي -->
@@ -1924,6 +1955,10 @@
                         <button type="button" class="media-filter-btn active" data-category="all">
                             <i class="fa-solid fa-layer-group"></i> <span>الكل</span>
                             <span class="media-filter-count" id="count-cat-all">0</span>
+                        </button>
+                        <button type="button" class="media-filter-btn" data-category="reels">
+                            <i class="fa-solid fa-clapperboard text-gold"></i> <span>ريلز زاد المسلم</span>
+                            <span class="media-filter-count" id="count-cat-reels">0</span>
                         </button>
                         <button type="button" class="media-filter-btn" data-category="saved">
                             <i class="fa-solid fa-bookmark text-gold"></i> <span>محفوظاتي</span>
@@ -3721,7 +3756,7 @@
         <!-- ==========================================
         ويدجت إذاعة القرآن الكريم المباشرة (24/7 Live Radio)
         ========================================== -->
-        <script src="assets/js/radio-widget.js?v=4"></script>
+        <script src="assets/js/radio-widget.js?v=6"></script>
         <!-- نافذة مشغل الالمقتطفاتوالبودكاست (Islamic Media Video Modal) -->
         <div class="modal-overlay" id="media-player-modal" role="dialog" aria-modal="true">
             <div class="modal-card modal-card-media-player">
@@ -3812,6 +3847,9 @@
                     <!-- الوصف مخفي للحفاظ على بساطة الـ popup ومتاح برمجياً -->
                     <p class="media-player-desc" id="media-player-desc" style="display: none;"></p>
 
+                    <!-- روابط المنصات السريعة للريلز (يوتيوب Shorts • تيك توك • فيسبوك) -->
+                    <div class="media-reel-social-links" id="media-reel-social-links" style="display: none;"></div>
+
                     <!-- أزرار الإجراءات السريعة والمباشرة -->
                     <div class="media-player-modal-actions">
                         <button type="button" class="btn-compact-action btn-wa-share" id="btn-share-media-whatsapp">
@@ -3849,9 +3887,10 @@
 <!-- شريط التنقل السفلي للهواتف المتطابق -->
         <nav class="mobilebar" aria-label="التنقل السفلي">
             <a href="index.html#home"><i class="fa-solid fa-house" aria-hidden="true"></i><span>الرئيسية</span></a>
-            <a href="services.html#daily-wird"><i class="fa-solid fa-leaf" aria-hidden="true"></i><span>يومي</span></a>
+            <a href="#daily-wird"><i class="fa-solid fa-leaf" aria-hidden="true"></i><span>يومي</span></a>
             <a href="#islamic-media"><i class="fa-solid fa-circle-play" aria-hidden="true"></i><span>مقتطفات</span></a>
             <a href="services.html" class="active"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>الخدمات</span></a>
+            <button type="button" id="btn-ask-zad-mobile" class="ask-zad-nav-button" aria-haspopup="dialog" aria-controls="ask-zad-modal"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i><span>اسأل زاد</span></button>
         </nav>
 
       
@@ -3860,6 +3899,8 @@
 
             let servicesCategory = 'all';
             let servicesScroll = 0;
+            let servicesPositionRevision = 0;
+            let activeServiceRoute = null;
             const normalizeServiceSearch = value => value.trim().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[\u064B-\u065F\u0670ـ]/g,'').toLowerCase();
             const serviceSearchAliases = {
                 '#nearby-mosques-section':'جامع جوامع مسجد مساجد قريب قريبة خريطة خرائط',
@@ -3926,12 +3967,18 @@
                 totalLabel.hidden = false;
                 dir.querySelectorAll('.category-block').forEach(block => {
                     let count = 0;
+                    let lastVisibleShell = null;
                     block.querySelectorAll('.service-card').forEach(card => {
                         const match = (servicesCategory === 'all' || block.dataset.category === servicesCategory) && matchesServiceSearch(card, words);
                         card.style.display = match ? 'flex' : 'none';
-                        if (card.parentElement.classList.contains('service-card-shell')) card.parentElement.hidden=!match;
+                        if (card.parentElement.classList.contains('service-card-shell')) {
+                            card.parentElement.hidden = !match;
+                            card.parentElement.classList.remove('is-last-visible-odd');
+                            if (match) lastVisibleShell = card.parentElement;
+                        }
                         if (match) count++;
                     });
+                    if (lastVisibleShell && count % 2) lastVisibleShell.classList.add('is-last-visible-odd');
                     block.style.display = count ? 'block' : 'none'; total += count;
                     const heading = block.querySelector('.category-title-wrap');
                     if (heading) {
@@ -3960,8 +4007,13 @@
                 const extra=document.getElementById('services-extra-categories');
                 setMoreCategories(!!extra.querySelector('.cat-pill-btn.active') || !extra.hidden);
                 document.getElementById('noResultsBox').style.display = total ? 'none' : 'block';
-                document.getElementById('services-clear-search').hidden=!query;
-                document.getElementById('services-search-results').textContent=query?'نتائج البحث: '+total+' خدمة':(servicesCategory!=='all'?'الخدمات المتاحة: '+total:'');
+                document.getElementById('services-clear-search').hidden=!document.getElementById('servicesSearch').value;
+                const resultLabels = {
+                    ar: (query ? 'نتائج البحث: ' : 'الخدمات المتاحة: ') + total.toLocaleString(language),
+                    en: (query ? 'Search results: ' : 'Available services: ') + total.toLocaleString(language),
+                    ur: (query ? 'تلاش کے نتائج: ' : 'دستیاب خدمات: ') + total.toLocaleString(language)
+                };
+                document.getElementById('services-search-results').textContent = query || servicesCategory !== 'all' ? (resultLabels[language] || resultLabels.ar) : '';
             }
             function filterServices() { servicesCategory = 'all'; renderServices(); }
             function filterCategory(category) { servicesCategory = category; document.getElementById('servicesSearch').value = ''; renderServices(); }
@@ -3970,29 +4022,30 @@
                 servicesScroll = window.scrollY;
                 try { sessionStorage.setItem('zad_services_directory',JSON.stringify({query:document.getElementById('servicesSearch').value,category:servicesCategory,scroll:servicesScroll})); } catch {}
             }
-            function restoreServicesPosition() {
-                try { const saved=JSON.parse(sessionStorage.getItem('zad_services_directory') || 'null');if(saved){
-                    document.getElementById('servicesSearch').value=typeof saved.query==='string'?saved.query:'';
-                    servicesCategory = ['all',...Array.from(document.querySelectorAll('.category-block'),b=>b.dataset.category)].includes(saved.category)?saved.category:'all';
-                    servicesScroll=Number.isFinite(saved.scroll)?Math.max(0,saved.scroll):0;
-                }} catch {}
-                renderServices();
-                requestAnimationFrame(()=>window.scrollTo({top:servicesScroll,behavior:'instant'}));
+            let directoryReady = false;
+            function restoreServicesPosition(reuseDirectory = false) {
+                const revision = ++servicesPositionRevision;
+                if (!reuseDirectory) {
+                    directoryReady = true;
+                    try { const saved=JSON.parse(sessionStorage.getItem('zad_services_directory') || 'null');if(saved){
+                        document.getElementById('servicesSearch').value=typeof saved.query==='string'?saved.query:'';
+                        servicesCategory = ['all',...Array.from(document.querySelectorAll('.category-block'),b=>b.dataset.category)].includes(saved.category)?saved.category:'all';
+                        servicesScroll=Number.isFinite(saved.scroll)?Math.max(0,saved.scroll):0;
+                    }} catch {}
+                    renderServices();
+                }
+                requestAnimationFrame(() => {
+                    if (revision === servicesPositionRevision && document.body.classList.contains('services-hub-mode')) {
+                        window.scrollTo({top:servicesScroll,behavior:'instant'});
+                    }
+                });
             }
             window.addEventListener('pagehide',saveServicesPosition);
             window.addEventListener('zad:language-change',renderServices);
         </script>
 
 
-        <!-- مكتبات وسكريبتات زاد المسلم التفاعلية الشاملة -->
-        <!-- سكريبت مكتبة Swiper -->
-        <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-
-        <!-- مكتبات Firebase للتزامن الفوري للأدعية بين جميع الزوار -->
-        <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-        <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
-
-        <!-- ملف البيانات وإعدادات السحابة والمنطق البرمجي وقارئ القرآن والمكتبة الإسلامية -->
+        <!-- ملف البيانات وإعدادات السحابة والمنطق البرمجي وقارئ القرآن والمكتبة الإسلامية (Firebase يُحمّل لا تزامنياً دون تعطيل الصفحة) -->
         <script src="assets/js/data.js"></script>
         <script src="assets/js/azkar-data.js?v=10"></script>
         <script src="assets/js/asmaa-allah-data.js?v=1"></script>
@@ -4002,32 +4055,33 @@
         <script src="assets/js/quiz-data.js?v=3"></script>
         <script src="assets/js/islamic-stories-data.js?v=3"></script>
         <script src="assets/js/media-data.js?v=2"></script>
-        <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="assets/js/firebase-config.js"></script>
     <script src="assets/js/hisn-data.js?v=2"></script>
     <script src="assets/js/hisn-situations.js?v=3"></script>
-        <script src="assets/js/native-adhan-service.js?v=25"></script>
-        <script src="assets/js/onesignal-service.js?v=4"></script>
-        <script src="assets/js/location-service.js?v=2"></script>
+        <script src="assets/js/native-adhan-service.js?v=27"></script>
+        <script src="assets/js/onesignal-service.js?v=6"></script>
+        <script src="assets/js/location-service.js?v=3"></script>
     <script src="assets/js/prayer-cities.js?v=3"></script>
-    <script src="assets/js/app.js?v=56"></script>
-        <script src="assets/js/quran.js?v=31"></script>
+    <script src="assets/js/adhan-4.4.3/adhan.umd.min.js"></script>
+    <script src="assets/js/offline-prayers.js?v=1"></script>
+    <script src="assets/js/app.js?v=60"></script>
+        <script src="assets/js/quran.js?v=33"></script>
         <script src="assets/js/offline-audio-catalog.js?v=2"></script>
     <script src="assets/js/offline-audio.js?v=4"></script>
     <script src="assets/js/radio-stream-urls.js"></script>
     <script src="assets/js/radio-player.js?v=7"></script>
-    <script src="assets/js/extended-modules.js?v=52"></script>
+    <script src="assets/js/extended-modules.js?v=56"></script>
         <script src="assets/js/smart-khatma.js?v=4"></script>
-        <script src="assets/js/share-card-generator.js?v=7"></script>
-        <script src="assets/js/mood-compass.js?v=2"></script>
-        <script src="assets/js/smart-tasbih.js?v=3"></script>
-        <script src="assets/js/zakat-calculator.js?v=1"></script>
-        <script src="assets/js/nearby-mosques.js?v=13"></script>
-        <script src="assets/js/wall-of-duas.js?v=2"></script>
-        <script src="assets/js/prayer-guide.js?v=1"></script>
-        <script src="assets/js/app-developer.js?v=6"></script>
-    <script src="assets/js/ask-zad-knowledge.js?v=4"></script>
-        <script src="assets/js/ask-zad.js?v=13"></script>
+        <script defer src="assets/js/share-card-generator.js?v=7"></script>
+        <script defer src="assets/js/mood-compass.js?v=2"></script>
+        <script defer src="assets/js/smart-tasbih.js?v=3"></script>
+        <script defer src="assets/js/zakat-calculator.js?v=1"></script>
+        <script defer src="assets/js/nearby-mosques.js?v=13"></script>
+        <script defer src="assets/js/wall-of-duas.js?v=2"></script>
+        <script defer src="assets/js/prayer-guide.js?v=1"></script>
+        <script defer src="assets/js/app-developer.js?v=6"></script>
+    <script defer src="assets/js/ask-zad-knowledge.js?v=4"></script>
+        <script defer src="assets/js/ask-zad.js?v=14"></script>
 
         <!-- لوحة إجراءات الآية التفاعلية المتقدمة (Ayah Action Sheet) -->
         <div class="ayah-action-sheet-overlay" id="ayah-action-sheet" onclick="if(event.target===this)closeAyahActionSheet()">
@@ -4343,8 +4397,15 @@
                 renderServices();
             }
 
-            async function refreshServiceTitles() {
+            const serviceTitleFetchedAtKey = 'zad_service_titles_ts_v1';
+            async function refreshServiceTitles(force = false) {
                 if (serviceTitleRequest) return serviceTitleRequest;
+                if (!force) {
+                    try {
+                        const lastTs = Number(localStorage.getItem(serviceTitleFetchedAtKey) || '0');
+                        if (lastTs && Date.now() - lastTs < 30 * 60 * 1000) return;
+                    } catch {}
+                }
                 const native = window.Capacitor?.isNativePlatform?.();
                 const url = native ? 'https://zadmuslim-zeta.vercel.app/service-titles.json' : 'service-titles.json';
                 serviceTitleRequest = (async () => {
@@ -4353,6 +4414,7 @@
                     try {
                         const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
                         if (!response.ok) return;
+                        try { localStorage.setItem(serviceTitleFetchedAtKey, String(Date.now())); } catch {}
                         const titles = parseServiceTitles(await response.json());
                         if (JSON.stringify(titles) === JSON.stringify(remoteServiceTitles)) return;
                         remoteServiceTitles = titles;
@@ -4371,7 +4433,7 @@
                 remoteServiceTitles = parseServiceTitles(JSON.parse(localStorage.getItem(serviceTitleCacheKey) || '{}'));
             } catch {}
             if (Object.keys(remoteServiceTitles).length) renderRemoteServiceTitles();
-            void refreshServiceTitles();
+            setTimeout(() => { void refreshServiceTitles(); }, 1200);
             window.addEventListener('zad:language-change', () => {
                 if (Object.keys(remoteServiceTitles).length) renderRemoteServiceTitles();
             });
@@ -4403,26 +4465,59 @@
                 });
             });
 
-            function openServiceView(serviceId, pushHistory = true) {
+            function openServiceView(serviceId, pushHistory = true, replaceRoute = false) {
                 if (!serviceId) return;
+                const route = '#' + serviceId.replace(/^#/, '');
                 const cleanId = serviceId.replace(/^#/, '').split('?')[0];
                 const targetSection = findServiceSection(cleanId);
                 if (!targetSection) return;
+                if (activeServiceRoute === route && targetSection.classList.contains('active-service-view')) return;
+                activeServiceRoute = route;
+                servicesPositionRevision++;
 
                 const fromDirectory = !document.body.classList.contains('single-service-mode');
                 if (pushHistory && fromDirectory) saveServicesPosition();
                 document.body.classList.remove('services-hub-mode');
                 document.body.classList.add('single-service-mode');
+                document.documentElement.classList.remove('zad-direct-service-entry');
+                document.documentElement.removeAttribute('data-initial-service');
 
-                document.querySelectorAll('.service-view-section').forEach(sec => {
+                document.querySelectorAll('.service-view-section.active-service-view').forEach(sec => {
                     sec.classList.remove('active-service-view');
                 });
                 targetSection.classList.add('active-service-view');
-                document.dispatchEvent(new Event('zad:service-view-change'));
+                document.dispatchEvent(new CustomEvent('zad:service-view-change', { detail: { sectionId: targetSection.id } }));
                 if (cleanId === 'islamic-media') targetSection.style.animation = 'none';
 
                 const focusHeader = document.getElementById('serviceFocusHeader');
                 if (focusHeader) focusHeader.style.display = 'block';
+
+                const syncFocusFav = () => {
+                    const favBtn = document.getElementById('btnServiceFocusFav');
+                    if (!favBtn) return;
+                    const normalizedHref = '#' + (serviceId || '').replace(/^#/, '');
+                    const matchingCard = document.querySelector(`.service-card[href="${normalizedHref}"]`)
+                        || document.querySelector(`.service-card[href="#${cleanId}"]`);
+                    const starBtn = matchingCard?.parentElement?.querySelector('.service-favorite');
+                    if (!starBtn) {
+                        favBtn.hidden = true;
+                        favBtn.onclick = null;
+                        return;
+                    }
+                    const updateIcon = () => {
+                        const pinned = starBtn.getAttribute('aria-pressed') === 'true';
+                        favBtn.hidden = false;
+                        favBtn.setAttribute('aria-pressed', String(pinned));
+                        favBtn.classList.toggle('is-pinned', pinned);
+                        favBtn.innerHTML = `<i class="${pinned ? 'fa-solid' : 'fa-regular'} fa-star" aria-hidden="true"></i>`;
+                    };
+                    updateIcon();
+                    favBtn.onclick = () => {
+                        starBtn.click();
+                        updateIcon();
+                    };
+                };
+                syncFocusFav();
 
                 const params = new URLSearchParams(serviceId.split('?')[1] || '');
                 const challengeMode = cleanId === 'seven-day-challenge' ? 'weekly' : cleanId === 'islamic-quiz' ? 'quiz' : params.get('mode');
@@ -4448,8 +4543,8 @@
                 if (pushHistory) {
                     const targetHash = '#' + serviceId.replace(/^#/, '');
                     if (window.location.hash !== targetHash) {
-                        const state = { ...history.state, serviceId: cleanId, fromServicesDirectory: fromDirectory || history.state?.fromServicesDirectory === true };
-                        if (fromDirectory) history.pushState(state, '', targetHash);
+                        const state = { ...history.state, serviceId: cleanId, fromServicesDirectory: !replaceRoute && (fromDirectory || history.state?.fromServicesDirectory === true) };
+                        if (fromDirectory && !replaceRoute) history.pushState(state, '', targetHash);
                         else history.replaceState(state, '', targetHash);
                     }
                 }
@@ -4503,6 +4598,8 @@
                     } else {
                         link.classList.toggle('active', href === 'services.html' || href === '#services');
                     }
+                    if (link.classList.contains('active')) link.setAttribute('aria-current', 'page');
+                    else link.removeAttribute('aria-current');
                 });
 
                 document.querySelectorAll('header.top .links a').forEach(link => {
@@ -4543,10 +4640,13 @@
             }
 
             function closeServiceFocusView(pushHistory = true) {
+                activeServiceRoute = null;
+                document.documentElement.classList.remove('zad-direct-service-entry');
+                document.documentElement.removeAttribute('data-initial-service');
                 document.body.classList.remove('single-service-mode');
                 document.body.classList.add('services-hub-mode');
 
-                document.querySelectorAll('.service-view-section').forEach(sec => {
+                document.querySelectorAll('.service-view-section.active-service-view').forEach(sec => {
                     sec.classList.remove('active-service-view');
                 });
 
@@ -4562,10 +4662,10 @@
                 }
 
                 document.title = 'دليل الخدمات والأقسام • زاد المسلم';
-                document.dispatchEvent(new Event('zad:service-view-change'));
+                document.dispatchEvent(new CustomEvent('zad:service-view-change', { detail: { sectionId: '' } }));
                 document.dispatchEvent(new Event('zad:services-return'));
                 updateMobileBarActiveState(null);
-                restoreServicesPosition();
+                restoreServicesPosition(directoryReady);
             }
 
             // التعامل مع أزرار الرجوع في المتصفح والهاتف (Android Back / iOS swipe)
@@ -4596,7 +4696,13 @@
                     if (targetSection && targetSection.classList.contains('service-view-section')) {
                         rememberServiceEntryPage();
                         openServiceView(window.location.hash, false);
+                    } else {
+                        document.documentElement.classList.remove('zad-direct-service-entry');
+                        document.documentElement.removeAttribute('data-initial-service');
                     }
+                } else {
+                    document.documentElement.classList.remove('zad-direct-service-entry');
+                    document.documentElement.removeAttribute('data-initial-service');
                 }
                 updateMobileBarActiveState(window.location.hash);
                 const targetAzkar = sessionStorage.getItem('target_azkar_tab');
@@ -4615,7 +4721,17 @@
                 initServiceFocus();
             }
 
-            // ربط بطاقات الخدمات للدخول في وضع التركيز
+            // ربط بطاقات الخدمات واختصارات الوصول السريع للدخول في وضع التركيز
+            document.querySelectorAll('.services-quick-chip[data-quick-target]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.dataset.quickTarget || '';
+                    if (target.startsWith('#')) {
+                        openServiceView(target, true);
+                    } else if (target) {
+                        window.location.href = target;
+                    }
+                });
+            });
             document.querySelectorAll('.service-card, .service-directory-shortcut').forEach(card => {
                 card.addEventListener('click', function (e) {
                     const href = this.getAttribute('href');
@@ -4643,9 +4759,11 @@
                     if (href === 'services.html') {
                         e.preventDefault();
                         if (document.body.classList.contains('single-service-mode')) {
-                            closeServiceFocusView(true);
+                            // Tab changes are synchronous; reserve history.back() for Back itself.
+                            history.replaceState({ ...history.state, serviceId: null, fromServicesDirectory: false, fromAppPage: false }, '', location.pathname + location.search);
+                            closeServiceFocusView(false);
                         } else {
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                            window.scrollTo({ top: 0, behavior: 'instant' });
                         }
                     } else if (href.startsWith('#') || href.startsWith('services.html#')) {
                         const hashPart = href.includes('#') ? href.slice(href.indexOf('#') + 1) : '';
@@ -4653,13 +4771,13 @@
                         const targetSection = findServiceSection(cleanId);
                         if (targetSection && targetSection.classList.contains('service-view-section')) {
                             e.preventDefault();
-                            openServiceView(hashPart, true);
+                            openServiceView(hashPart, true, true);
                         }
                     }
                 });
             });
         </script>
 
-    <script src="assets/js/user-tools.js?v=16"></script>
+    <script src="assets/js/user-tools.js?v=17"></script>
 </body>
 </html>

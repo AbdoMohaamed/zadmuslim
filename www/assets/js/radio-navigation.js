@@ -23,7 +23,7 @@ if(parentHost){
  document.addEventListener('click',event=>{
   const link=event.target.closest?.('a[href]');if(!link||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||link.hasAttribute('download')||(link.target&&link.target!=='_self'))return;
   const url=target(link.href);if(!url)return;
-  if(url.pathname===location.pathname&&url.search===location.search&&url.hash)return;
+  if(url.pathname===location.pathname&&url.search===location.search)return;
   event.preventDefault();parentHost.navigate(url.href);
  },true);
  return;
@@ -59,7 +59,7 @@ function render(href){
  window.ZadRouteLoading?.show();
  document.body.classList.add('zad-radio-host');frame.src=url.href;document.getElementById('radio-panel')?.classList.remove('open');
 }
-function navigate(href){const url=target(href);if(!url)return;if(!frame)history.replaceState({...history.state,zadRadioRoute:location.href},'',location.href);const fromAppPage = url.pathname.endsWith('/services.html') && Boolean(url.hash) &&
+function navigate(href){const url=target(href);if(!url||url.href===location.href)return;if(!frame)history.replaceState({...history.state,zadRadioRoute:location.href},'',location.href);const fromAppPage = url.pathname.endsWith('/services.html') && Boolean(url.hash) &&
   !location.pathname.endsWith('/services.html');
  history.pushState({zadRadioRoute:url.href,fromAppPage},'',url.href);render(url.href);}
 function returnToServiceEntry(){
@@ -74,7 +74,7 @@ document.addEventListener('click',event=>{
  // Only active native playback survives unloading; the web fallback needs this host.
  if(player?.survivesNavigation)return;
  const link=event.target.closest?.('a[href]');if(!link||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||link.hasAttribute('download')||(link.target&&link.target!=='_self'))return;
- const url=target(link.href);if(!url||url.pathname===location.pathname&&url.search===location.search&&url.hash)return;
+ const url=target(link.href);if(!url||url.pathname===location.pathname&&url.search===location.search)return;
  event.preventDefault();navigate(url.href);
 },true);
 window.addEventListener('popstate',()=>{if(frame||history.state?.zadRadioRoute)render(location.href);});

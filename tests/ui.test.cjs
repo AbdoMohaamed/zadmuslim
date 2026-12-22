@@ -247,7 +247,15 @@ test('home shortcuts resolve to real sections and notifications deep link opens 
             const target=new URL(link.href);
             assert.ok(['/index.html','/services.html'].includes(target.pathname));
             const html=fs.readFileSync(path.join(root,target.pathname),'utf8');
-            assert.ok(html.includes('id="'+target.hash.slice(1).split('?')[0]+'"'),id+' destination exists');
+            if (id === 'sadaqa') {
+                assert.equal(target.hash,'#sadaqa');
+                assert.equal(d.getElementById('sadaqa'),null);
+                dom.window.location.hash=target.hash;
+                dom.window.dispatchEvent(new dom.window.Event('hashchange'));
+                assert.ok(d.querySelector('#overlay.show #deceased'));
+            } else {
+                assert.ok(html.includes('id="'+target.hash.slice(1).split('?')[0]+'"'),id+' destination exists');
+            }
             assert.equal(link.onclick,null,'normal links support native browser navigation');
         }
         assert.equal(d.querySelector('a[href*="app.html"]'),null);
@@ -446,9 +454,11 @@ test('home section toggles in settings persist and control visibility on index.h
         const w=dom.window,d=w.document;
         assert.deepEqual(errors,[]);
         const cards=d.querySelectorAll('.settings-home-section-card');
-        assert.equal(cards.length,7,'remaining home sections must be controllable');
+        assert.equal(cards.length,5,'remaining home sections must be controllable');
+        assert.equal(d.querySelector('[data-section-id="sadaqa_challenge"]'),null);
         
         assert.equal(d.querySelector('[data-section-id="smart_dhikr"]'),null);
+        assert.equal(d.querySelector('[data-section-id="smart_khatma"]'),null);
         const clipCard=d.querySelector('[data-section-id="daily_clip"]');
         clipCard.click();
         assert.equal(clipCard.getAttribute('aria-checked'),'false');
@@ -654,6 +664,61 @@ test('services search resets category and zakat has its own category',async()=>{
  assert.equal(d.querySelector('[data-category="المعرفة الإسلامية"]').style.display,'block');
  assert.equal(d.querySelector('a[href="#zakat-calculator-section"]').closest('.category-block').dataset.category,'الزكاة');
  assert.equal(d.querySelector('.services-search-hint'),null);assert.deepEqual(errors,[]);w.close();
+});
+
+for (const platform of ['android','ios']) test(`${platform} nav initializes only opened sections and rapid tab changes stay on the final tab`,async()=>{
+ const {dom,errors}=await load('services.html',{setup(w){w.Capacitor={isNativePlatform:()=>true,getPlatform:()=>platform,Plugins:{}};}});
+ const w=dom.window,d=w.document;
+ try {
+  assert.equal(w.ZadRouteLoading.onDemandServices(),true);
+  await new Promise(resolve=>setTimeout(resolve,350));
+  assert.equal(d.querySelectorAll('#azkar-cards-container .azkar-card').length,0,'hidden azkar must not render during navigation');
+  let changes=0;d.addEventListener('zad:service-view-change',()=>changes++);
+  const daily=d.querySelector('.mobilebar a[href="#daily-wird"]');
+  const media=d.querySelector('.mobilebar a[href="#islamic-media"]');
+  const directory=d.querySelector('.mobilebar a[href="services.html"]');
+  const initialLength=w.history.length;
+  daily.click();assert.equal(d.getElementById('daily-wird').classList.contains('active-service-view'),true);
+  const afterOpen=changes;daily.click();
+  w.dispatchEvent(new w.PopStateEvent('popstate'));w.dispatchEvent(new w.HashChangeEvent('hashchange'));
+  assert.equal(changes,afterOpen,'same route and duplicate browser events must not reinitialize the service');
+  media.click();directory.click();daily.click();
+  await new Promise(resolve=>setTimeout(resolve,40));
+  assert.equal(w.location.hash,'#daily-wird');
+  assert.equal(d.querySelectorAll('.active-service-view').length,1);
+  assert.equal(d.querySelector('.mobilebar a.active'),daily);
+  assert.equal(daily.getAttribute('aria-current'),'page');
+  assert.equal(w.history.length,initialLength,'tab taps must not pile up history entries');
+  w.openServiceView('#azkar');
+  assert.ok(d.querySelectorAll('#azkar-cards-container .azkar-card').length>0,'deferred service must initialize on opening');
+  assert.deepEqual(errors,[]);
+ }finally{w.close();}
+});
+
+test('services search lays out visible cards and recovers from empty results',async()=>{
+ const {dom,errors}=await load('services.html');const w=dom.window,d=w.document;
+ try {
+  const search=d.getElementById('servicesSearch');
+  search.value='مصحف';w.filterServices();
+  const visible=[...d.querySelectorAll('.service-card-shell')].filter(shell=>!shell.hidden);
+  assert.equal(visible.length,1);
+  assert.ok(visible[0].classList.contains('is-last-visible-odd'));
+  assert.match(d.getElementById('services-search-results').textContent,/[1١]/);
+  search.value='خدمة غير موجودة إطلاقاً';w.filterServices();
+  assert.equal(d.getElementById('noResultsBox').style.display,'block');
+  assert.equal(d.querySelectorAll('.is-last-visible-odd').length,0);
+  d.querySelector('#noResultsBox button').click();
+  assert.equal(search.value,'');
+  assert.equal(d.activeElement,search);
+  assert.equal(d.getElementById('noResultsBox').style.display,'none');
+  assert.equal(d.querySelectorAll('.service-card-shell[hidden]').length,0);
+  search.value='   ';w.filterServices();
+  assert.equal(d.getElementById('services-clear-search').hidden,false);
+  search.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+  assert.equal(search.value,'');
+  assert.equal(d.getElementById('services-clear-search').hidden,true);
+  assert.deepEqual(errors,[]);
+ }finally{w.close();}
 });
 test('services open correct Quran tabs and radio, and restore directory position',async()=>{
  const {dom,errors}=await load('services.html');const w=dom.window,d=w.document;let scroll;
@@ -1023,4 +1088,61 @@ test('Hisn al-Muslim opens sleep adhkar and the daily card returns to morning', 
   assert.equal(d.querySelector('.azkar-tab-btn.active').dataset.mode,'morning');
   assert.deepEqual(errors,[]);
  } finally {w.close();}
+});
+
+test('floating radio widget drags smoothly, clamps to viewport, persists position and suppresses trailing click', async () => {
+ const {dom,errors} = await load('index.html');
+ const w = dom.window, d = w.document;
+ try {
+  const widget = d.getElementById('live-radio-widget');
+  const fab = d.getElementById('radio-fab-btn');
+  const panel = d.getElementById('radio-panel');
+  assert.ok(w.ZadRadioWidgetDrag, 'drag controller exposed');
+  const Ev = typeof w.PointerEvent === 'function' ? w.PointerEvent : w.MouseEvent;
+  const downType = typeof w.PointerEvent === 'function' ? 'pointerdown' : 'mousedown';
+  const moveType = typeof w.PointerEvent === 'function' ? 'pointermove' : 'mousemove';
+  const upType = typeof w.PointerEvent === 'function' ? 'pointerup' : 'mouseup';
+  fab.getBoundingClientRect = () => ({left: 12, top: 500, right: 60, bottom: 548, width: 48, height: 48});
+  fab.dispatchEvent(new Ev(downType, {button: 0, clientX: 30, clientY: 520, bubbles: true}));
+  w.dispatchEvent(new Ev(moveType, {clientX: 220, clientY: 180, bubbles: true}));
+  assert.equal(widget.classList.contains('is-dragging'), true);
+  assert.equal(widget.classList.contains('is-positioned'), true);
+  w.dispatchEvent(new Ev(upType, {clientX: 220, clientY: 180, bubbles: true}));
+  assert.equal(widget.classList.contains('is-dragging'), false);
+  const saved = JSON.parse(w.localStorage.getItem('zad_radio_fab_pos'));
+  assert.ok(saved && saved.x >= 8 && saved.y >= 12);
+  fab.click();
+  assert.equal(panel.classList.contains('open'), false, 'trailing click after drag should not toggle panel');
+  const clamped = w.ZadRadioWidgetDrag.applyPosition(99999, 99999, {persist: true});
+  assert.ok(clamped.x < w.innerWidth && clamped.y < w.innerHeight);
+  assert.deepEqual(errors, []);
+ } finally { w.close(); }
+});
+
+test('native Android settings hide web-only clutter and keep admin push diagnostics inside help details', async () => {
+ const {dom,errors} = await load('settings.html', {setup(w) {
+  w.Capacitor = {isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {
+   AdhanNative: {
+    checkAlarmPermissions: async () => ({notificationsGranted: true, exactAlarmsGranted: true, batteryOptimizationsIgnored: true, fullScreenIntentGranted: true}),
+    getPrayerScheduleStatus: async () => ({count: 10, next: Date.now() + 60000, until: Date.now() + 86400000, automaticRenewal: true})
+   },
+   LocalNotifications: {checkPermissions: async () => ({display: 'granted'}), getPending: async () => ({notifications: []}), createChannel: async () => {}, addListener: () => {}}
+  }};
+ }});
+ const w = dom.window, d = w.document;
+ try {
+  await new Promise(r => setTimeout(r, 40));
+  assert.equal(d.querySelector('.settings-notif-state-box').hidden, true);
+  assert.equal(d.getElementById('zad-test-notification').hidden, true);
+  assert.equal(d.getElementById('btn-request-notification-perm').hidden, true);
+  assert.equal(d.querySelector('[data-tip-os="ios"]').hidden, true);
+  assert.equal(d.querySelector('[data-tip-os="android"]').hidden, false);
+  w.eval("OneSignalService.renderStatus('الجهاز مسجّل', 'test-uuid-123')");
+  const helpDetails = d.querySelector('#zad-help-section > details');
+  assert.equal(helpDetails.contains(d.getElementById('zad-admin-push-status')), true);
+  d.getElementById('hero-city-link').click();
+  assert.equal(d.querySelector('#settings-prayer-timing-section > details').open, true);
+  assert.match(d.querySelector('.settings-footer-copy').textContent, /3\.6\.31/);
+  assert.deepEqual(errors, []);
+ } finally { w.close(); }
 });

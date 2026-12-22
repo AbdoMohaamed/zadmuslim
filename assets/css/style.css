@@ -1739,10 +1739,13 @@ html[data-theme="dark"] .mobilebar a,
 }
 
 html[data-theme="dark"] .mobilebar a:hover,
+[data-theme="dark"] .mobilebar a:hover {
+  color: #e6f2ec !important;
+}
+
 html[data-theme="dark"] .mobilebar a.active,
-[data-theme="dark"] .mobilebar a:hover,
 [data-theme="dark"] .mobilebar a.active {
-  color: #73D3AB !important;
+  color: #ffe89a !important;
 }
 
 /* ==========================================================================
@@ -1888,9 +1891,9 @@ html[data-theme="dark"] .media-filter-btn.active,
 [data-theme="dark"] .media-filter-btn.active,
 html[data-theme="dark"] .quran-tab-btn.active,
 [data-theme="dark"] .quran-tab-btn.active {
-  background: #1D4033 !important;
-  border-color: #73D3AB !important;
-  color: #73D3AB !important;
+  background: linear-gradient(135deg, rgba(245, 198, 68, 0.24), rgba(184, 134, 11, 0.14)) !important;
+  border-color: #f5c644 !important;
+  color: #ffe89a !important;
 }
 
 /* بطاقات ونوافذ المقارنة المنبثقة */
@@ -2066,9 +2069,6 @@ html[data-theme="light"] .prayer-city-select, [data-theme="light"] .prayer-city-
   .tasks {
     grid-template-columns: 1fr 1fr;
   }
-  @view-transition {
-    navigation: auto;
-  }
   .mobilebar {
     display: flex;
     position: fixed;
@@ -2084,7 +2084,6 @@ html[data-theme="light"] .prayer-city-select, [data-theme="light"] .prayer-city-
     font-size: 11px;
     font-weight: 800;
     box-shadow: 0 -4px 18px var(--shadow-color);
-    view-transition-name: zad-mobilebar;
   }
   .mobilebar a {
     position: relative;
@@ -3215,6 +3214,58 @@ html[data-theme="light"] .nav-links a.active {
   flex-direction: column;
   gap: 0.8rem;
   pointer-events: none;
+  max-width: calc(100vw - 24px);
+}
+
+@media (max-width: 768px) {
+  .toast-container {
+    top: calc(76px + env(safe-area-inset-top, 0px)) !important;
+    bottom: auto !important;
+  }
+  body:has(.offline-status-banner:not([style*="display: none"]):not([style*="display:none"])) .toast-container {
+    top: calc(128px + env(safe-area-inset-top, 0px)) !important;
+  }
+  .toast {
+    padding: 0.68rem 1.2rem !important;
+    font-size: 0.86rem !important;
+    max-width: 100%;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28) !important;
+  }
+}
+
+/* Sleek branded offline poster fallback for Media Hub cards & Daily Clip */
+.media-fallback-emblem {
+  display: none;
+}
+
+.media-thumbnail-container.is-thumb-fallback,
+#daily-clip-thumb-box.is-thumb-fallback {
+  background: radial-gradient(circle at 50% 42%, rgba(245, 198, 68, 0.16) 0%, #103227 52%, #071b15 100%) !important;
+  border-bottom: 1px solid rgba(245, 198, 68, 0.2);
+}
+
+.media-thumbnail-container.is-thumb-fallback .media-fallback-emblem {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  font-size: 4.5rem;
+  color: rgba(245, 198, 68, 0.1);
+  pointer-events: none;
+}
+
+html[data-theme="light"] .media-thumbnail-container.is-thumb-fallback,
+body.light-theme .media-thumbnail-container.is-thumb-fallback,
+html[data-theme="light"] #daily-clip-thumb-box.is-thumb-fallback,
+body.light-theme #daily-clip-thumb-box.is-thumb-fallback {
+  background: radial-gradient(circle at 50% 42%, rgba(214, 156, 28, 0.18) 0%, #e7f3ec 56%, #d5e8de 100%) !important;
+  border-bottom: 1px solid #c5ddd0;
+}
+
+html[data-theme="light"] .media-thumbnail-container.is-thumb-fallback .media-fallback-emblem,
+body.light-theme .media-thumbnail-container.is-thumb-fallback .media-fallback-emblem {
+  color: rgba(7, 63, 53, 0.12);
 }
 
 .toast {
@@ -5326,8 +5377,11 @@ html[data-theme="light"] .nav-links a.active {
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  cursor: grab;
   position: relative;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   transition: all var(--transition-fast);
 }
 
@@ -5385,12 +5439,14 @@ html[data-theme="light"] .nav-links a.active {
   border-radius: 50%;
   border: 2px solid rgba(212, 175, 55, 0.5);
   opacity: 0;
-  animation: pulseRadio 2s infinite;
+  animation: none;
   pointer-events: none;
 }
 
 .radio-fab-btn.is-playing .radio-pulse {
   border-color: #34d399;
+  animation: pulseRadio 2s infinite;
+  will-change: transform, opacity;
 }
 
 .radio-fab-btn.is-loading {
@@ -9873,8 +9929,8 @@ input:checked + .slider-round:before {
     padding-bottom: 0.5rem;
     gap: 0.6rem;
     scrollbar-width: none;
-    justify-content: center !important;
-    margin-bottom: 1.2rem;
+    justify-content: flex-start !important;
+    margin-bottom: 1rem;
   }
   #asmaa-filter-bar::-webkit-scrollbar {
     display: none;
@@ -9884,12 +9940,9 @@ input:checked + .slider-round:before {
     display: grid !important;
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)) !important;
     gap: 0.75rem !important;
-    max-height: 480px !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    padding: 0.6rem 0.4rem 1rem !important;
-    scrollbar-width: thin;
-    scrollbar-color: var(--gold-500) rgba(255, 255, 255, 0.08);
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0.4rem 0.2rem 1rem !important;
   }
 
   .asmaa-grid::-webkit-scrollbar {
@@ -17998,15 +18051,15 @@ html.android-device .settings-header-bar {
 }
 
 [data-theme="dark"] .service-card {
-    background: #163329 !important;
-    border: 1px solid #315346 !important;
+    background: #112e26 !important;
+    border: 1px solid #27483d !important;
     color: #F3F8F4 !important;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22) !important;
 }
 
 [data-theme="dark"] .service-card:hover {
-    border-color: #73D3AB !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
+    border-color: #f5c644 !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36) !important;
 }
 
 [data-theme="dark"] .service-info h3 {
@@ -18018,18 +18071,18 @@ html.android-device .settings-header-bar {
 }
 
 [data-theme="dark"] .service-icon-box {
-    background: #1D4033 !important;
-    color: #73D3AB !important;
-    border: 1px solid #315346 !important;
+    background: linear-gradient(145deg, rgba(245, 198, 68, 0.16), rgba(16, 185, 129, 0.08)) !important;
+    color: #f5c644 !important;
+    border: 1px solid rgba(245, 198, 68, 0.28) !important;
 }
 
 [data-theme="dark"] .service-action-link {
-    color: #73D3AB !important;
+    color: #f5c644 !important;
     font-weight: 800 !important;
 }
 
 [data-theme="dark"] .service-card:hover .service-action-link {
-    color: #9BE5C3 !important;
+    color: #ffea9e !important;
 }
 
 [data-theme="dark"] .category-title {
@@ -18037,18 +18090,18 @@ html.android-device .settings-header-bar {
 }
 
 [data-theme="dark"] .category-badge {
-    background: rgba(115, 211, 171, 0.14) !important;
-    border: 1px solid rgba(115, 211, 171, 0.32) !important;
-    color: #73D3AB !important;
+    background: rgba(245, 198, 68, 0.14) !important;
+    border: 1px solid rgba(245, 198, 68, 0.34) !important;
+    color: #ffe285 !important;
 }
 
 [data-theme="dark"] .category-title-wrap {
-    border-bottom: 1px solid #315346 !important;
+    border-bottom: 1px solid #27483d !important;
 }
 
 [data-theme="dark"] .services-search-input {
     background: #163329 !important;
-    border: 1px solid #315346 !important;
+    border: 1px solid #2c4d40 !important;
     color: #F3F8F4 !important;
 }
 
@@ -18057,12 +18110,12 @@ html.android-device .settings-header-bar {
 }
 
 [data-theme="dark"] .services-search-input:focus {
-    border-color: #73D3AB !important;
-    box-shadow: 0 0 0 3px rgba(115, 211, 171, 0.22) !important;
+    border-color: #f5c644 !important;
+    box-shadow: 0 0 0 3px rgba(245, 198, 68, 0.22) !important;
 }
 
 [data-theme="dark"] .services-search-icon {
-    color: #73D3AB !important;
+    color: #f5c644 !important;
 }
 
 [data-theme="dark"] .mobilebar {
@@ -18075,14 +18128,21 @@ html.android-device .settings-header-bar {
     color: #A7BFB0 !important;
 }
 
-[data-theme="dark"] .mobilebar a.active,
 [data-theme="dark"] .mobilebar a:hover {
-    color: #73D3AB !important;
+    color: #e6f2ec !important;
+}
+
+[data-theme="dark"] .mobilebar a.active {
+    color: #ffe89a !important;
+}
+
+[data-theme="dark"] .mobilebar a:hover span {
+    color: #e6f2ec !important;
 }
 
 [data-theme="dark"] .mobilebar a.active span,
-[data-theme="dark"] .mobilebar a:hover span {
-    color: #73D3AB !important;
+[data-theme="dark"] .mobilebar a.active i {
+    color: #ffe89a !important;
 }
 
 /* 3. الوضع الفاتح (Light Mode Equivalents) */
@@ -18311,19 +18371,19 @@ html.android-device .settings-header-bar {
 
     /* ضبط موضع زر الراديو العائم وحجمه المتناسق لمنع حجب المحتوى */
     .live-radio-widget {
-        bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
-        left: 12px !important;
+        bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+        left: 8px !important;
         z-index: 1500 !important;
     }
 
     .radio-fab-btn {
-        width: 42px !important;
-        height: 42px !important;
+        width: 38px !important;
+        height: 38px !important;
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
     }
 
     .radio-fab-btn i {
-        font-size: 16px !important;
+        font-size: 15px !important;
     }
 
     /* شريط التنقل السفلي للهواتف المدمج والمتناسق مع الحافة السفلية الآمنة */
@@ -18331,6 +18391,13 @@ html.android-device .settings-header-bar {
         padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
         height: calc(52px + env(safe-area-inset-bottom, 0px)) !important;
         box-sizing: border-box !important;
+    }
+
+    .mobilebar a,
+    .mobilebar button {
+        -webkit-touch-callout: none;
+        user-select: none;
+        -webkit-user-select: none;
     }
 
     .mobilebar a {
@@ -19467,7 +19534,9 @@ body.light-theme textarea {
 
     html[data-theme="light"] #media-search-input,
     body.light-theme #media-search-input {
-        border-color: #193B34 !important;
+        background-color: #ffffff !important;
+        border-color: #cfe0d6 !important;
+        color: #0d2f27 !important;
     }
 
         html[data-theme="light"] select option,
@@ -27234,7 +27303,7 @@ body.light-theme textarea {
             width: 85%;
             height: 85%;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(254, 214, 104, 0.32) 0%, rgba(217, 180, 90, 0.1) 60%, transparent 80%);
+            background: radial-gradient(circle, rgba(254, 214, 104, 0.34) 0%, rgba(217, 180, 90, 0.1) 60%, transparent 80%);
             filter: blur(14px);
             animation: haloPulse 3.8s infinite ease-in-out;
             pointer-events: none;
@@ -27245,6 +27314,24 @@ body.light-theme textarea {
             height: 100%;
             filter: drop-shadow(0 4px 14px rgba(251, 191, 36, 0.45));
             animation: moonFloat 5s ease-in-out infinite;
+        }
+
+        @media (max-width: 900px) {
+            .hero-moon-glow {
+                filter: none;
+                opacity: 0.7;
+                animation: none;
+            }
+            .hero-crescent-svg {
+                filter: none;
+                animation: none;
+            }
+            .azkar-sticky-bar,
+            .azkar-scroll-pill,
+            .live-dot,
+            .streak-fire {
+                animation: none !important;
+            }
         }
 
         @keyframes moonFloat {
@@ -30815,9 +30902,8 @@ body.light-theme .prayer-times-v2 .prayer-action-buttons .btn:hover {
 .footer-community {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: space-between;
     gap: 16px 24px;
-    max-width: 620px;
     margin: 0 auto 14px;
     padding: 14px 12px;
     border-block: 1px solid var(--border-color);
@@ -34218,36 +34304,45 @@ html.light-theme #daily-featured-media-card .daily-clip-desc {
 
 /* 5. Clean Semantic Site Footer (Dark & Light Modes) */
 .site-footer .site-footer-inner {
-    max-width: 1000px;
+    max-width: 1200px;
     margin: auto;
-    padding: 24px 20px 28px;
+    padding: 28px 18px 32px;
+}
+
+@media (max-width: 768px) {
+    .site-footer .site-footer-inner {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
 }
 
 .site-footer-brand {
-    display: flex;
+    display: inline-flex;
     justify-content: center;
     align-items: center;
     gap: 10px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 
 .site-footer-logo {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     font-size: 22px;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(232, 198, 103, 0.28);
 }
 
 .site-footer-brand-name {
     font-size: 1.25rem;
     font-weight: 900;
     color: #f3f8f4;
+    letter-spacing: -0.01em;
 }
 
 .site-footer-tagline {
-    font-size: 0.84rem;
+    font-size: 0.83rem;
     color: #a5bfb3;
-    margin: 0 auto 16px;
-    max-width: 560px;
+    margin: 0 auto 18px;
+    max-width: 520px;
     line-height: 1.7;
 }
 
@@ -34255,7 +34350,7 @@ html.light-theme #daily-featured-media-card .daily-clip-desc {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 10px 18px;
+    gap: 8px;
     margin-bottom: 20px;
 }
 
@@ -34263,41 +34358,66 @@ html.light-theme #daily-featured-media-card .daily-clip-desc {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.84rem;
+    min-height: 36px;
+    padding: 6px 13px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    font-size: 0.81rem;
     font-weight: 700;
     color: #e4efe9;
     text-decoration: none;
     cursor: pointer;
-    transition: color 0.18s ease;
+    transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
 }
 
 .site-footer-link:hover {
-    color: #f2d478;
+    color: #f6d97e;
+    border-color: rgba(232, 198, 103, 0.42);
+    background: rgba(232, 198, 103, 0.08);
+}
+
+.site-footer-link:active {
+    transform: scale(0.96);
 }
 
 .site-footer-link.is-current {
-    color: #e8c667;
+    color: #f6d97e;
+    border-color: rgba(232, 198, 103, 0.36);
+    background: rgba(232, 198, 103, 0.1);
 }
 
 .site-footer-link.is-muted {
-    color: #a5bfb3;
+    color: #b2cabf;
     font-weight: 600;
 }
 
 .site-footer-dedication {
-    background: linear-gradient(155deg, rgba(16, 52, 38, 0.55), rgba(8, 28, 20, 0.72));
-    border: 1px solid rgba(212, 175, 55, 0.24);
-    border-radius: 18px;
-    padding: 18px 20px;
-    margin-bottom: 22px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(155deg, rgba(16, 52, 38, 0.62), rgba(8, 28, 20, 0.82));
+    border: 1px solid rgba(212, 175, 55, 0.26);
+    border-radius: 20px;
+    padding: 20px 20px 18px;
+    margin: 0 auto 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.site-footer-dedication::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline: 20%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(232, 198, 103, 0.6), transparent);
 }
 
 .site-footer-dedication .footer-quote {
-    font-size: 0.92rem;
+    font-size: 0.94rem;
     font-weight: 800;
-    color: #e8c667;
-    margin-bottom: 8px;
-    line-height: 1.75;
+    color: #f0cf6b;
+    margin-bottom: 10px;
+    line-height: 1.8;
 }
 
 .site-footer-dedication .footer-text {
@@ -34312,21 +34432,54 @@ html.light-theme #daily-featured-media-card .daily-clip-desc {
 }
 
 .site-footer-author-row {
-    margin-top: 8px !important;
+    margin-top: 10px !important;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
     font-size: 0.78rem !important;
     color: #9eb9ad !important;
 }
 
 .site-footer-dedication .footer-author {
-    color: #e8c667;
-    font-weight: 700;
+    color: #f0cf6b;
+    font-weight: 800;
     text-decoration: none;
 }
 
+.site-footer .footer-community {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    padding: 16px 16px;
+    margin: 0 auto 16px;
+}
+
+.site-footer .footer-channel-link {
+    min-height: 40px;
+    padding: 0 13px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.045);
+    border-color: rgba(255, 255, 255, 0.1);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.site-footer .footer-channel-link .fa-youtube { color: #ff4d4d; }
+.site-footer .footer-channel-link .fa-whatsapp { color: #25d366; }
+.site-footer .footer-channel-link .fa-tiktok { color: #f3f8f4; }
+
+.site-footer .footer-social-shares .btn {
+    min-height: 40px;
+    min-width: 40px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.045);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
 .site-footer-copy {
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     color: #8ca89b;
     margin-top: 10px;
+    opacity: 0.9;
 }
 
 /* Light Mode — Site Footer */
@@ -34345,26 +34498,69 @@ html.light-theme .site-footer-tagline {
 html[data-theme="light"] .site-footer-link,
 body.light-theme .site-footer-link,
 html.light-theme .site-footer-link {
+    background: #ffffff;
+    border-color: #d7e6de;
     color: #1a4035;
+}
+
+html[data-theme="light"] .site-footer-link:hover,
+body.light-theme .site-footer-link:hover,
+html.light-theme .site-footer-link:hover {
+    background: #f4faf7;
+    border-color: rgba(176, 119, 8, 0.45);
+    color: #0b634b;
 }
 
 html[data-theme="light"] .site-footer-link.is-current,
 body.light-theme .site-footer-link.is-current,
 html.light-theme .site-footer-link.is-current {
+    background: #edf7f2;
+    border-color: #b7d7c8;
     color: #0d6e55;
 }
 
 html[data-theme="light"] .site-footer-link.is-muted,
 body.light-theme .site-footer-link.is-muted,
 html.light-theme .site-footer-link.is-muted {
-    color: #546e64;
+    color: #4f6a60;
 }
 
 html[data-theme="light"] .site-footer-dedication,
 body.light-theme .site-footer-dedication,
 html.light-theme .site-footer-dedication {
-    background: linear-gradient(155deg, #f6faf7, #eef5f0);
+    background: linear-gradient(155deg, #ffffff, #f3f9f5);
     border-color: #cfe0d6;
+    box-shadow: 0 4px 16px rgba(7, 63, 53, 0.05);
+}
+
+html[data-theme="light"] .site-footer-author-row,
+body.light-theme .site-footer-author-row,
+html.light-theme .site-footer-author-row {
+    border-top-color: #dfece5;
+}
+
+html[data-theme="light"] .site-footer .footer-community,
+body.light-theme .site-footer .footer-community,
+html.light-theme .site-footer .footer-community {
+    background: #ffffff;
+    border-color: #dceae2;
+}
+
+html[data-theme="light"] .site-footer .footer-channel-link,
+body.light-theme .site-footer .footer-channel-link,
+html.light-theme .site-footer .footer-channel-link,
+html[data-theme="light"] .site-footer .footer-social-shares .btn,
+body.light-theme .site-footer .footer-social-shares .btn,
+html.light-theme .site-footer .footer-social-shares .btn {
+    background: #f6fbf8;
+    border-color: #d7e6de;
+    color: #14362c;
+}
+
+html[data-theme="light"] .site-footer .footer-channel-link .fa-tiktok,
+body.light-theme .site-footer .footer-channel-link .fa-tiktok,
+html.light-theme .site-footer .footer-channel-link .fa-tiktok {
+    color: #14362c;
 }
 
 html[data-theme="light"] .site-footer-dedication .footer-quote,
@@ -34414,13 +34610,21 @@ html.light-theme .site-footer-copy {
         padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
         gap: 6px;
         border-radius: 0 !important;
-        background: rgba(9, 28, 22, 0.96) !important;
+        background: #0a211a !important;
         border: 0 !important;
-        border-top: 1px solid rgba(212, 175, 55, 0.24) !important;
-        box-shadow: 0 -6px 22px rgba(0, 0, 0, 0.38) !important;
-        backdrop-filter: blur(18px) !important;
-        -webkit-backdrop-filter: blur(18px) !important;
+        border-top: 1px solid rgba(245, 198, 68, 0.24) !important;
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.34) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        contain: layout style paint;
         box-sizing: border-box !important;
+    }
+
+    .mobilebar a,
+    .mobilebar button {
+        -webkit-touch-callout: none;
+        user-select: none;
+        -webkit-user-select: none;
     }
 
     .mobilebar a {
@@ -34435,7 +34639,9 @@ html.light-theme .site-footer-copy {
         font-weight: 700 !important;
         background: transparent !important;
         box-shadow: none !important;
-        transition: color 0.2s ease, background 0.24s ease, box-shadow 0.24s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        transition: color 0.1s ease-out, background-color 0.1s ease-out, transform 0.1s ease-out !important;
     }
 
     .mobilebar a::before {
@@ -34447,7 +34653,7 @@ html.light-theme .site-footer-copy {
         font-size: 17px !important;
         line-height: 1.15 !important;
         color: inherit !important;
-        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        transition: transform 0.12s ease-out !important;
     }
 
     .mobilebar a span {
@@ -34460,18 +34666,27 @@ html.light-theme .site-footer-copy {
     }
 
     .mobilebar a:hover {
-        color: #d7e8e0 !important;
+        color: #e6f2ec !important;
     }
 
-    .mobilebar a.active {
-        background: linear-gradient(135deg, rgba(212, 175, 55, 0.28), rgba(16, 185, 129, 0.18)) !important;
-        box-shadow: inset 0 0 0 1px rgba(226, 190, 83, 0.5), 0 4px 14px rgba(0, 0, 0, 0.22) !important;
-        color: #fff4c9 !important;
+    .mobilebar a.active,
+    html[data-theme="dark"] .mobilebar a.active,
+    [data-theme="dark"] .mobilebar a.active {
+        background: linear-gradient(135deg, rgba(245, 198, 68, 0.24), rgba(16, 62, 48, 0.42)) !important;
+        box-shadow: inset 0 0 0 1px rgba(245, 198, 68, 0.52), 0 3px 10px rgba(0, 0, 0, 0.2) !important;
+        color: #ffe89a !important;
         font-weight: 800 !important;
     }
 
+    html[data-theme="dark"] .mobilebar a.active span,
+    [data-theme="dark"] .mobilebar a.active span,
+    html[data-theme="dark"] .mobilebar a.active i,
+    [data-theme="dark"] .mobilebar a.active i {
+        color: #ffe89a !important;
+    }
+
     .mobilebar a.active i {
-        transform: translateY(-1px) scale(1.06);
+        transform: translateY(-1px) scale(1.05);
     }
 
     .mobilebar a:active {
@@ -34483,10 +34698,10 @@ html.light-theme .site-footer-copy {
     [data-theme="light"] .mobilebar,
     body.light-theme .mobilebar,
     html.light-theme .mobilebar {
-        background: rgba(255, 255, 255, 0.96) !important;
+        background: #ffffff !important;
         border: 0 !important;
         border-top: 1px solid #d5e4db !important;
-        box-shadow: 0 -4px 18px rgba(10, 48, 37, 0.1) !important;
+        box-shadow: 0 -4px 14px rgba(10, 48, 37, 0.08) !important;
     }
 
     html[data-theme="light"] .mobilebar a,
@@ -34525,39 +34740,60 @@ html.light-theme .site-footer-copy {
     }
 }
 
+html,
+body {
+    overscroll-behavior-y: none;
+}
+
 @media (max-width: 520px) {
     body {
-        padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+        padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
     }
 }
 
 /* ==========================================================================
-   App-Wide Native-Like View Transitions & Smooth Section Navigation
+   App-Wide View Transitions (Desktop only — disabled on Mobile/Android WebView
+   so bottom-nav tab switches never stall on GPU snapshot capture)
    ========================================================================== */
-@view-transition {
-    navigation: auto;
+@media (min-width: 901px) {
+    @view-transition {
+        navigation: auto;
+    }
+
+    header.top {
+        view-transition-name: zad-topbar;
+    }
+
+    .mobilebar {
+        view-transition-name: zad-mobilebar;
+    }
+
+    ::view-transition-old(root) {
+        animation: zad-page-out 0.14s cubic-bezier(0.4, 0, 1, 1) both;
+    }
+
+    ::view-transition-new(root) {
+        animation: zad-page-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    ::view-transition-group(zad-topbar),
+    ::view-transition-group(zad-mobilebar) {
+        animation-duration: 0.14s;
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
 }
 
-header.top {
-    view-transition-name: zad-topbar;
+@media (max-width: 900px) {
+    @view-transition {
+        navigation: none;
+    }
 }
 
-.mobilebar {
-    view-transition-name: zad-mobilebar;
-}
-
-::view-transition-old(root) {
-    animation: zad-page-out 0.14s cubic-bezier(0.4, 0, 1, 1) both;
-}
-
-::view-transition-new(root) {
-    animation: zad-page-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-::view-transition-group(zad-topbar),
-::view-transition-group(zad-mobilebar) {
-    animation-duration: 0.14s;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+html.android-device header.top,
+html.android-device .mobilebar,
+.android-device header.top,
+.android-device .mobilebar {
+    view-transition-name: none !important;
 }
 
 @keyframes zad-page-out {
@@ -34576,28 +34812,26 @@ header.top {
     }
 }
 
-/* Smooth internal push/return transitions inside services.html */
+/* Instant crisp section switch inside services.html (no heavy slide delay on Android) */
 body.single-service-mode .active-service-view {
-    animation: zad-section-enter 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: zad-section-enter 0.12s ease-out both;
 }
 
 body.services-hub-mode #services-hub {
-    animation: zad-hub-fade 0.16s ease-out both;
+    animation: zad-hub-fade 0.1s ease-out both;
 }
 
 @keyframes zad-section-enter {
     from {
-        opacity: 0;
-        transform: translateY(8px);
+        opacity: 0.65;
     }
     to {
         opacity: 1;
-        transform: translateY(0);
     }
 }
 
 @keyframes zad-hub-fade {
-    from { opacity: 0.4; }
+    from { opacity: 0.72; }
     to { opacity: 1; }
 }
 
@@ -34611,5 +34845,1398 @@ body.services-hub-mode #services-hub {
     body.single-service-mode .active-service-view,
     body.services-hub-mode #services-hub {
         animation: none !important;
+    }
+}
+
+/* Draggable Floating Radio Widget */
+.live-radio-widget.is-positioned {
+    left: var(--radio-left) !important;
+    top: var(--radio-top) !important;
+    right: auto !important;
+    bottom: auto !important;
+}
+
+.live-radio-widget.is-dragging .radio-fab-btn {
+    cursor: grabbing !important;
+    transform: scale(1.1) !important;
+    transition: none !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(212, 175, 55, 0.55) !important;
+}
+
+.live-radio-widget.is-positioned .radio-panel {
+    position: fixed !important;
+    left: var(--radio-panel-left) !important;
+    top: var(--radio-panel-top) !important;
+    right: auto !important;
+    bottom: auto !important;
+}
+
+/* ==========================================================================
+   Sleek Offline Banner & Mobile 60fps GPU / Tactile Polish
+   ========================================================================== */
+.offline-status-banner {
+    position: relative !important;
+    top: auto !important;
+    z-index: 10 !important;
+    background: rgba(13, 42, 33, 0.96) !important;
+    color: #f3d27a !important;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.28) !important;
+    padding: 0.38rem 0.9rem !important;
+    font-size: 0.76rem !important;
+    font-weight: 700 !important;
+    line-height: 1.45 !important;
+    gap: 0.45rem !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22) !important;
+}
+
+.offline-status-banner i {
+    color: #f0c446;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+}
+
+html[data-theme="light"] .offline-status-banner,
+body.light-theme .offline-status-banner {
+    background: #f5efe0 !important;
+    color: #6b4e16 !important;
+    border-bottom: 1px solid rgba(176, 119, 8, 0.28) !important;
+    box-shadow: 0 2px 8px rgba(7, 63, 53, 0.08) !important;
+}
+
+/* Native-feel instant tactile touch feedback */
+a, button, .btn, .service-card, .home-card, .prayer-chip, .settings-nav-chip, .mobilebar a {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+@media (max-width: 900px) {
+    /* Composite fixed chrome on GPU to prevent repaint jank during scroll */
+    header.top,
+    .mobilebar {
+        transform: translateZ(0);
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+    }
+
+    /* Skip layout/paint for off-screen cards on heavy pages (services.html & home) */
+    .home-card,
+    .home-feature-card,
+    .category-block,
+    .service-card,
+    .azkar-card,
+    .dua-card,
+    .islamic-media-card,
+    .story-card,
+    .hadith-card {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 220px;
+    }
+
+    /* Replace expensive per-card backdrop-filter blur on scrolling cards inside main */
+    main .card,
+    main .home-card,
+    main .home-hero-card,
+    main .home-feature-card,
+    main .service-card,
+    main .azkar-card,
+    main .dua-card,
+    main .story-card,
+    main .islamic-media-card,
+    main .prayer-card,
+    main .daily-verse-card,
+    main .quiz-card {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    /* Crisp native tactile press feedback */
+    .btn:active,
+    .service-card:active,
+    .mobilebar a:active,
+    .settings-nav-chip:active,
+    .prayer-chip:active,
+    .home-smart-chip:active {
+        transform: scale(0.97) !important;
+        transition: transform 0.08s ease-out !important;
+    }
+}
+
+/* ==========================================================================
+   Home Screen Smart Priority Upgrade (City Pill, Qibla Button & Smart Daily Strip)
+   ========================================================================== */
+.home-prayer-header-start {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.home-prayer-city-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #ffe285;
+    background: rgba(245, 198, 68, 0.12);
+    border: 1px solid rgba(245, 198, 68, 0.28);
+}
+
+.home-prayer-city-pill i {
+    font-size: 0.72rem;
+    color: #f5c644;
+}
+
+.home-prayer-footer-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.home-prayer-footer-actions .home-prayer-action-btn {
+    margin-top: 0 !important;
+}
+
+.home-prayer-qibla-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    text-decoration: none;
+    color: #ffe285;
+    background: rgba(245, 198, 68, 0.14);
+    border: 1px solid rgba(245, 198, 68, 0.36);
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.home-prayer-qibla-btn:hover {
+    background: rgba(245, 198, 68, 0.24);
+    border-color: #f5c644;
+}
+
+.home-smart-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0 18px;
+}
+
+.home-smart-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 11px 10px;
+    border-radius: 16px;
+    text-decoration: none;
+    background: linear-gradient(145deg, #123128 0%, #0c231c 100%);
+    border: 1px solid rgba(245, 198, 68, 0.24);
+    color: #f3f8f4;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+}
+
+.home-smart-chip:hover {
+    border-color: #f5c644;
+}
+
+.home-smart-chip-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(245, 198, 68, 0.14);
+    border: 1px solid rgba(245, 198, 68, 0.28);
+    color: #f5c644;
+    font-size: 0.92rem;
+}
+
+.home-smart-chip-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+}
+
+.home-smart-chip-copy strong {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #f5faf7;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.home-smart-chip-copy small {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #ffe285;
+    line-height: 1.1;
+}
+
+@media (max-width: 520px) {
+    .home-hero-greeting-card {
+        padding-top: 14px !important;
+        padding-bottom: 14px !important;
+    }
+    .home-smart-strip {
+        gap: 8px;
+        margin: 12px 0 14px;
+    }
+    .home-smart-chip {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 10px 6px;
+        gap: 6px;
+    }
+    .home-smart-chip-copy {
+        align-items: center;
+    }
+    .home-smart-chip-copy strong {
+        font-size: 0.78rem;
+    }
+}
+
+/* Light Mode — Smart Strip, City Pill & Qibla Button */
+html[data-theme="light"] .home-prayer-city-pill,
+body.light-theme .home-prayer-city-pill {
+    color: #073f35;
+    background: #edf6f1;
+    border-color: #c5ddd0;
+}
+
+html[data-theme="light"] .home-prayer-city-pill i,
+body.light-theme .home-prayer-city-pill i {
+    color: #c68a12;
+}
+
+html[data-theme="light"] .home-prayer-qibla-btn,
+body.light-theme .home-prayer-qibla-btn {
+    color: #073f35;
+    background: #edf6f1;
+    border-color: #c3d9ce;
+}
+
+html[data-theme="light"] .home-prayer-qibla-btn:hover,
+body.light-theme .home-prayer-qibla-btn:hover {
+    background: #073f35;
+    border-color: #073f35;
+    color: #ffffff;
+}
+
+html[data-theme="light"] .home-smart-chip,
+body.light-theme .home-smart-chip {
+    background: #ffffff;
+    border: 1.5px solid #d5e4dc;
+    color: #13332c;
+    box-shadow: 0 3px 12px rgba(7, 63, 53, 0.05);
+}
+
+html[data-theme="light"] .home-smart-chip:hover,
+body.light-theme .home-smart-chip:hover {
+    border-color: #0b5e49;
+}
+
+html[data-theme="light"] .home-smart-chip-icon,
+body.light-theme .home-smart-chip-icon {
+    background: #edf6f1;
+    border-color: #cce0d5;
+    color: #073f35;
+}
+
+html[data-theme="light"] .home-smart-chip-copy strong,
+body.light-theme .home-smart-chip-copy strong {
+    color: #13332c;
+}
+
+html[data-theme="light"] .home-smart-chip-copy small,
+body.light-theme .home-smart-chip-copy small {
+    color: #a66f06;
+}
+
+/* ==========================================================================
+   Polished Royal Greeting Card (#home .home-hero-greeting-card) — Dark & Light
+   ========================================================================== */
+#home .home-hero-greeting-card {
+    padding: 16px 18px 14px !important;
+    border-radius: 22px !important;
+    background: linear-gradient(145deg, rgba(19, 52, 42, 0.96) 0%, rgba(11, 34, 27, 0.96) 100%) !important;
+    border: 1px solid rgba(245, 198, 68, 0.28) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 245, 200, 0.08) !important;
+}
+
+#home .home-hero-greeting-card .greeting-card-main {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    margin-bottom: 12px !important;
+}
+
+#home .home-hero-greeting-card .home-hero-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 4px !important;
+    min-width: 0;
+}
+
+#home .home-hero-greeting-card .brand-name {
+    font-size: clamp(1.4rem, 4.4vw, 1.72rem) !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+}
+
+#home .home-hero-greeting-card .brand-tagline {
+    font-size: 0.86rem !important;
+    color: #c2d6cb !important;
+    margin: 0 !important;
+    line-height: 1.4 !important;
+}
+
+#home .home-hero-greeting-card .home-hero-visual {
+    width: 52px !important;
+    height: 52px !important;
+    flex: 0 0 52px !important;
+    border-radius: 16px !important;
+    background: linear-gradient(145deg, rgba(245, 198, 68, 0.16), rgba(245, 198, 68, 0.05)) !important;
+    border: 1px solid rgba(245, 198, 68, 0.28) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+#home .home-hero-greeting-card .hero-crescent-svg {
+    width: 34px !important;
+    height: 34px !important;
+}
+
+#home .home-hero-greeting-card .greeting-card-date {
+    margin-top: 0 !important;
+    padding-top: 11px !important;
+    border-top: 1px solid rgba(245, 198, 68, 0.16) !important;
+}
+
+#home .home-hero-greeting-card .home-date-wrapper {
+    width: 100%;
+    justify-content: flex-start !important;
+}
+
+#home .home-hero-greeting-card .home-date-pill {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    width: 100%;
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+}
+
+#home .home-hero-greeting-card .date-chip-divider {
+    display: none !important;
+}
+
+#home .home-hero-greeting-card .date-chip {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    min-height: 30px !important;
+    padding: 4px 11px !important;
+    border-radius: 999px !important;
+    background: rgba(245, 198, 68, 0.09) !important;
+    border: 1px solid rgba(245, 198, 68, 0.22) !important;
+    color: #ecf5f0 !important;
+    font-size: 0.77rem !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+}
+
+#home .home-hero-greeting-card .date-chip i {
+    color: #f5c644 !important;
+    font-size: 0.76rem !important;
+}
+
+/* Light Mode — Royal Greeting Card */
+html[data-theme="light"] #home .home-hero-greeting-card,
+body.light-theme #home .home-hero-greeting-card {
+    background: linear-gradient(145deg, #ffffff 0%, #f5faf7 100%) !important;
+    border: 1.5px solid #d5e4dc !important;
+    box-shadow: 0 6px 20px rgba(7, 63, 53, 0.06) !important;
+}
+
+html[data-theme="light"] #home .home-hero-greeting-card .brand-name,
+html[data-theme="light"] #home .home-hero-greeting-card .brand-name .text-gold-gradient,
+body.light-theme #home .home-hero-greeting-card .brand-name,
+body.light-theme #home .home-hero-greeting-card .brand-name .text-gold-gradient {
+    background: none !important;
+    -webkit-text-fill-color: #073f35 !important;
+    color: #073f35 !important;
+}
+
+html[data-theme="light"] #home .home-hero-greeting-card .brand-tagline,
+body.light-theme #home .home-hero-greeting-card .brand-tagline {
+    color: #4a665d !important;
+}
+
+html[data-theme="light"] #home .home-hero-greeting-card .home-hero-visual,
+body.light-theme #home .home-hero-greeting-card .home-hero-visual {
+    background: linear-gradient(145deg, #fff6d6, #edf6f1) !important;
+    border-color: #e2cfa0 !important;
+}
+
+html[data-theme="light"] #home .home-hero-greeting-card .greeting-card-date,
+body.light-theme #home .home-hero-greeting-card .greeting-card-date {
+    border-top-color: #e2eee7 !important;
+}
+
+html[data-theme="light"] #home .home-hero-greeting-card .date-chip,
+body.light-theme #home .home-hero-greeting-card .date-chip {
+    background: #edf6f1 !important;
+    border: 1px solid #cce0d5 !important;
+    color: #13332c !important;
+}
+
+html[data-theme="light"] #home .home-hero-greeting-card .date-chip i,
+body.light-theme #home .home-hero-greeting-card .date-chip i {
+    color: #c68a12 !important;
+}
+
+/* ==========================================================================
+   Zad Reels (Vertical 9:16 Player, Social Pills & Channel Empty State)
+   ========================================================================== */
+.modal-card-media-player.is-reel-mode {
+    max-width: 440px !important;
+}
+
+.media-player-video-wrapper.is-reel-mode {
+    padding-bottom: 0 !important;
+    height: auto !important;
+    aspect-ratio: 9 / 16;
+    max-height: 62vh;
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
+    background: #061410;
+}
+
+.media-player-video-wrapper.is-reel-mode iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.media-reel-social-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 4px;
+}
+
+.media-social-pill,
+.reels-channel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-decoration: none;
+    border: 1px solid rgba(245, 198, 68, 0.34);
+    background: rgba(245, 198, 68, 0.12);
+    color: #ffe285;
+    transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.media-social-pill:hover,
+.reels-channel-btn:hover {
+    transform: translateY(-1px);
+    border-color: #f5c644;
+    background: rgba(245, 198, 68, 0.22);
+}
+
+.reels-empty-channels-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 4px;
+}
+
+.reels-channel-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+html[data-theme="light"] .media-social-pill,
+body.light-theme .media-social-pill,
+html[data-theme="light"] .reels-channel-btn,
+body.light-theme .reels-channel-btn {
+    background: #edf6f1;
+    border-color: #c3d9ce;
+    color: #073f35;
+}
+
+html[data-theme="light"] .media-social-pill:hover,
+body.light-theme .media-social-pill:hover,
+html[data-theme="light"] .reels-channel-btn:hover,
+body.light-theme .reels-channel-btn:hover {
+    background: #073f35;
+    border-color: #073f35;
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   Unified Polish & Color System — Islamic Media (#islamic-media) & Player
+   Dark: Royal Emerald + Luminous Gold | Light: Pearl White + Royal Emerald
+   ========================================================================== */
+
+#islamic-media.islamic-media-section {
+    padding-top: 0.4rem;
+    padding-bottom: 3rem;
+    background: radial-gradient(circle at 50% 0%, rgba(16, 130, 96, 0.11) 0%, transparent 62%);
+}
+
+#islamic-media .section-header.media-hub-header {
+    padding: 0.2rem 0 0.75rem !important;
+    margin-bottom: 0.25rem !important;
+    text-align: start !important;
+}
+
+#islamic-media .media-hub-header-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0.95rem;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(15, 48, 38, 0.92) 0%, rgba(8, 30, 24, 0.95) 100%);
+    border: 1px solid rgba(245, 198, 68, 0.22);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+
+#islamic-media .media-hub-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(245, 198, 68, 0.22), rgba(212, 160, 23, 0.1));
+    border: 1px solid rgba(245, 198, 68, 0.36);
+    color: #f5c644;
+    font-size: 1.05rem;
+}
+
+#islamic-media .media-hub-copy {
+    min-width: 0;
+    flex: 1;
+}
+
+#islamic-media .media-hub-title {
+    margin: 0 0 0.12rem;
+    font-size: 1.08rem;
+    font-weight: 800;
+    line-height: 1.3;
+    color: #f5faf7;
+}
+
+#islamic-media .media-hub-copy .section-desc {
+    margin: 0 !important;
+    max-width: none;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: #b4ccc0;
+}
+
+#islamic-media .media-controls-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-bottom: 1.05rem;
+}
+
+/* Filter Tabs — Dark Mode */
+#islamic-media .media-filter-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 4px 2px 8px;
+}
+
+html[data-theme="dark"] #islamic-media .media-filter-btn,
+#islamic-media .media-filter-btn {
+    background: #0e2c23 !important;
+    border: 1px solid rgba(245, 198, 68, 0.18) !important;
+    color: #d4e6dd !important;
+    padding: 0.5rem 0.95rem !important;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+html[data-theme="dark"] #islamic-media .media-filter-btn[data-category="reels"],
+#islamic-media .media-filter-btn[data-category="reels"] {
+    border-color: rgba(245, 198, 68, 0.34) !important;
+}
+
+html[data-theme="dark"] #islamic-media .media-filter-btn:hover,
+#islamic-media .media-filter-btn:hover {
+    background: #143a2e !important;
+    border-color: rgba(245, 198, 68, 0.45) !important;
+    color: #fff6d6 !important;
+    transform: translateY(-1px);
+}
+
+html[data-theme="dark"] #islamic-media .media-filter-btn.active,
+#islamic-media .media-filter-btn.active {
+    background: linear-gradient(135deg, rgba(245, 198, 68, 0.28) 0%, rgba(184, 134, 11, 0.18) 100%) !important;
+    border-color: #f5c644 !important;
+    color: #fff8de !important;
+    box-shadow: 0 4px 16px rgba(245, 198, 68, 0.22), inset 0 1px 0 rgba(255, 245, 200, 0.2) !important;
+}
+
+#islamic-media .media-filter-count {
+    background: rgba(4, 19, 15, 0.62);
+    border: 1px solid rgba(245, 198, 68, 0.24);
+    color: #f5c644;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 0.08rem 0.46rem;
+    border-radius: 999px;
+    min-width: 1.35rem;
+}
+
+#islamic-media .media-filter-btn.active .media-filter-count {
+    background: #f5c644 !important;
+    color: #06241c !important;
+    border-color: #ffe48f !important;
+}
+
+/* Search & Stats Bar — Dark Mode */
+#islamic-media .media-search-row {
+    gap: 0.7rem;
+    max-width: 920px;
+}
+
+#islamic-media .media-search-input {
+    background: #0c261f !important;
+    border: 1px solid rgba(245, 198, 68, 0.26) !important;
+    color: #f3f8f4 !important;
+    border-radius: 14px !important;
+    padding-block: 0.72rem !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.24), 0 4px 14px rgba(0, 0, 0, 0.18) !important;
+}
+
+#islamic-media .media-search-input::placeholder {
+    color: #8eb0a1 !important;
+}
+
+#islamic-media .media-search-input:focus {
+    border-color: #f5c644 !important;
+    box-shadow: 0 0 0 3px rgba(245, 198, 68, 0.16) !important;
+}
+
+#islamic-media .media-search-icon {
+    color: #f5c644;
+}
+
+#islamic-media .media-search-clear {
+    color: #9ab9aa;
+}
+
+#islamic-media .media-stats-pill {
+    background: #0e2c23 !important;
+    border: 1px solid rgba(245, 198, 68, 0.22) !important;
+    color: #c5dad0 !important;
+    font-size: 0.82rem;
+    padding: 0.48rem 0.95rem;
+    border-radius: 999px;
+}
+
+#islamic-media .media-stats-pill strong {
+    color: #f5c644 !important;
+}
+
+/* Media Cards — Dark Mode */
+html[data-theme="dark"] #islamic-media .media-card,
+[data-theme="dark"] #islamic-media .media-card,
+#islamic-media .media-card {
+    background: linear-gradient(160deg, #0f3026 0%, #071d17 100%) !important;
+    border: 1px solid rgba(245, 198, 68, 0.22) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34) !important;
+    color: #f3f8f4 !important;
+}
+
+html[data-theme="dark"] #islamic-media .media-card:hover,
+[data-theme="dark"] #islamic-media .media-card:hover,
+#islamic-media .media-card:hover {
+    border-color: rgba(245, 198, 68, 0.5) !important;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.44), 0 0 18px rgba(245, 198, 68, 0.14) !important;
+}
+
+#islamic-media .media-thumbnail-container {
+    background: #061a14;
+    border-bottom: 1px solid rgba(245, 198, 68, 0.12);
+}
+
+#islamic-media .media-thumbnail-container::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(4, 18, 14, 0.24) 0%, rgba(4, 18, 14, 0.04) 45%, rgba(4, 18, 14, 0.62) 100%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+#islamic-media .media-play-overlay {
+    background: rgba(4, 18, 14, 0.18);
+    z-index: 2;
+}
+
+#islamic-media .media-play-btn {
+    width: 54px;
+    height: 54px;
+    background: linear-gradient(135deg, #f8d465 0%, #d49f1a 100%);
+    color: #06241c;
+    box-shadow: 0 0 0 6px rgba(245, 198, 68, 0.22), 0 8px 22px rgba(0, 0, 0, 0.42);
+}
+
+#islamic-media .media-badge-tag {
+    z-index: 3;
+    background: rgba(6, 28, 22, 0.88) !important;
+    border: 1px solid rgba(245, 198, 68, 0.45) !important;
+    color: #ffe285 !important;
+    font-size: 0.72rem;
+    padding: 0.24rem 0.68rem;
+}
+
+#islamic-media .media-duration-pill {
+    z-index: 3;
+    background: rgba(5, 20, 16, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #f3f8f4;
+    font-variant-numeric: tabular-nums;
+}
+
+#islamic-media .media-card-bookmark-btn {
+    z-index: 4;
+    background: rgba(6, 28, 22, 0.84);
+    border: 1px solid rgba(245, 198, 68, 0.28);
+    color: #f3f8f4;
+}
+
+#islamic-media .media-card-bookmark-btn.saved {
+    background: rgba(245, 198, 68, 0.24);
+    border-color: #f5c644;
+    color: #f5c644;
+}
+
+#islamic-media .media-card-content {
+    padding: 1.05rem 1.1rem 1.1rem !important;
+    gap: 0.65rem !important;
+}
+
+#islamic-media .media-header-meta {
+    gap: 0.45rem;
+    margin-bottom: 0.4rem;
+}
+
+#islamic-media .media-speaker-tag {
+    color: #f2ca58;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+#islamic-media .speaker-avatar-icon {
+    background: rgba(245, 198, 68, 0.14);
+    border-color: rgba(245, 198, 68, 0.34);
+    color: #f5c644;
+}
+
+#islamic-media .media-views-pill {
+    background: rgba(245, 198, 68, 0.12);
+    border: 1px solid rgba(245, 198, 68, 0.28);
+    color: #ffe285;
+    font-size: 0.72rem;
+    padding: 0.18rem 0.56rem;
+}
+
+#islamic-media .media-card-title {
+    color: #f5faf7;
+    font-size: 1.01rem !important;
+    line-height: 1.48;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+#islamic-media .media-card-desc {
+    color: #b5ccc0;
+    font-size: 0.83rem !important;
+    line-height: 1.62;
+}
+
+#islamic-media .media-card-footer {
+    padding-top: 0.8rem;
+    border-top: 1px solid rgba(245, 198, 68, 0.14);
+    gap: 0.6rem;
+}
+
+#islamic-media .btn-watch-media {
+    flex: 1;
+    justify-content: center;
+    background: linear-gradient(135deg, #f5c644 0%, #d49e1c 100%);
+    border: 1px solid #f7d56e;
+    color: #06241c;
+    padding: 0.56rem 1rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    box-shadow: 0 4px 14px rgba(245, 198, 68, 0.22);
+}
+
+#islamic-media .btn-watch-media:hover {
+    background: linear-gradient(135deg, #ffe07d 0%, #e5b32e 100%);
+    color: #06241c;
+    transform: translateY(-1px);
+}
+
+#islamic-media .btn-share-media-card {
+    background: rgba(37, 211, 102, 0.11);
+    border: 1px solid rgba(37, 211, 102, 0.3);
+    color: #79ecaa;
+    padding: 0.56rem 0.9rem;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+#islamic-media .btn-share-media-card:hover {
+    background: #25d366;
+    border-color: #25d366;
+    color: #06241c;
+}
+
+#islamic-media .btn-load-more-media {
+    background: linear-gradient(135deg, #10352a 0%, #09231b 100%);
+    border: 1px solid rgba(245, 198, 68, 0.42);
+    color: #ffe285;
+    padding: 0.72rem 1.8rem;
+    font-size: 0.92rem;
+}
+
+#islamic-media .load-more-badge {
+    background: #f5c644;
+    border-color: #ffe285;
+    color: #06241c;
+}
+
+#islamic-media .media-empty-state {
+    background: linear-gradient(160deg, #0f3026 0%, #071d17 100%);
+    border: 1.5px dashed rgba(245, 198, 68, 0.34);
+    border-radius: 20px;
+}
+
+#islamic-media .media-empty-state h3 {
+    color: #f5faf7;
+}
+
+#islamic-media .media-empty-state p {
+    color: #b5ccc0;
+}
+
+/* Media Player Modal — Dark Mode (Zero Legacy Navy) */
+#media-player-modal .modal-card-media-player {
+    background: linear-gradient(180deg, #0f2f25 0%, #071c16 100%) !important;
+    border: 1px solid rgba(245, 198, 68, 0.38) !important;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72), 0 0 24px rgba(245, 198, 68, 0.14) !important;
+}
+
+#media-player-modal .media-player-header-bar,
+#media-player-modal .media-player-details {
+    background: #09221b !important;
+    border-color: rgba(245, 198, 68, 0.16) !important;
+}
+
+#media-player-modal .media-resume-banner {
+    background: #10352a !important;
+    border-bottom: 1px solid rgba(245, 198, 68, 0.25) !important;
+}
+
+#media-player-modal .media-audio-player-wrapper {
+    background: radial-gradient(circle at center, #133b2e 0%, #071c16 100%) !important;
+    border-color: rgba(245, 198, 68, 0.2) !important;
+}
+
+/* ==========================================================================
+   Light Mode — Crisp Royal Emerald + Warm Gold + High Contrast Everywhere
+   ========================================================================== */
+html[data-theme="light"] #islamic-media.islamic-media-section,
+body.light-theme #islamic-media.islamic-media-section {
+    background: linear-gradient(180deg, #f5f9f6 0%, #f8fbf9 100%) !important;
+}
+
+html[data-theme="light"] #islamic-media .media-hub-header-row,
+body.light-theme #islamic-media .media-hub-header-row {
+    background: linear-gradient(135deg, #ffffff 0%, #f1f8f4 100%) !important;
+    border-color: #d0e2d8 !important;
+    box-shadow: 0 6px 18px rgba(7, 63, 53, 0.06) !important;
+}
+
+html[data-theme="light"] #islamic-media .media-hub-icon,
+body.light-theme #islamic-media .media-hub-icon {
+    background: linear-gradient(135deg, #073f35 0%, #0f6856 100%) !important;
+    border-color: #073f35 !important;
+    color: #ffe285 !important;
+}
+
+html[data-theme="light"] #islamic-media .media-hub-title,
+body.light-theme #islamic-media .media-hub-title {
+    color: #0b2d25 !important;
+}
+
+html[data-theme="light"] #islamic-media .media-hub-copy .section-desc,
+body.light-theme #islamic-media .media-hub-copy .section-desc {
+    color: #4a685e !important;
+}
+
+html[data-theme="light"] #islamic-media .media-filter-btn,
+body.light-theme #islamic-media .media-filter-btn {
+    background: #ffffff !important;
+    border: 1px solid #d0e2d8 !important;
+    color: #294c42 !important;
+    box-shadow: 0 2px 8px rgba(7, 63, 53, 0.05) !important;
+}
+
+html[data-theme="light"] #islamic-media .media-filter-btn:hover,
+body.light-theme #islamic-media .media-filter-btn:hover {
+    background: #eef6f1 !important;
+    border-color: #0e6654 !important;
+    color: #073f35 !important;
+}
+
+html[data-theme="light"] #islamic-media .media-filter-count,
+body.light-theme #islamic-media .media-filter-count {
+    background: #e9f4ee !important;
+    border: 1px solid #c3dcd0 !important;
+    color: #073f35 !important;
+}
+
+html[data-theme="light"] #islamic-media .media-filter-btn.active,
+body.light-theme #islamic-media .media-filter-btn.active {
+    background: linear-gradient(135deg, #073f35 0%, #0f6856 100%) !important;
+    border-color: #073f35 !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 16px rgba(7, 63, 53, 0.22) !important;
+}
+
+html[data-theme="light"] #islamic-media .media-filter-btn.active i,
+body.light-theme #islamic-media .media-filter-btn.active i {
+    color: #ffe285 !important;
+}
+
+html[data-theme="light"] #islamic-media .media-filter-btn.active .media-filter-count,
+body.light-theme #islamic-media .media-filter-btn.active .media-filter-count {
+    background: #ffffff !important;
+    border-color: #ffffff !important;
+    color: #073f35 !important;
+}
+
+html[data-theme="light"] #islamic-media .media-search-input,
+body.light-theme #islamic-media .media-search-input {
+    background: #ffffff !important;
+    border: 1.5px solid #cfe0d6 !important;
+    color: #0d2f27 !important;
+    box-shadow: 0 3px 12px rgba(7, 63, 53, 0.05) !important;
+}
+
+html[data-theme="light"] #islamic-media .media-search-input::placeholder,
+body.light-theme #islamic-media .media-search-input::placeholder {
+    color: #638076 !important;
+}
+
+html[data-theme="light"] #islamic-media .media-search-input:focus,
+body.light-theme #islamic-media .media-search-input:focus {
+    border-color: #073f35 !important;
+    box-shadow: 0 0 0 3px rgba(7, 63, 53, 0.12) !important;
+}
+
+html[data-theme="light"] #islamic-media .media-search-icon,
+body.light-theme #islamic-media .media-search-icon {
+    color: #b8860b !important;
+}
+
+html[data-theme="light"] #islamic-media .media-search-clear,
+body.light-theme #islamic-media .media-search-clear {
+    color: #537167 !important;
+}
+
+html[data-theme="light"] #islamic-media .media-stats-pill,
+body.light-theme #islamic-media .media-stats-pill {
+    background: #ebf5ef !important;
+    border: 1px solid #cce0d5 !important;
+    color: #36594f !important;
+}
+
+html[data-theme="light"] #islamic-media .media-stats-pill strong,
+body.light-theme #islamic-media .media-stats-pill strong {
+    color: #073f35 !important;
+}
+
+html[data-theme="light"] #islamic-media .media-card,
+body.light-theme #islamic-media .media-card {
+    background: #ffffff !important;
+    border: 1px solid #d4e4dc !important;
+    box-shadow: 0 8px 24px rgba(7, 63, 53, 0.07) !important;
+    color: #0d2f27 !important;
+}
+
+html[data-theme="light"] #islamic-media .media-card:hover,
+body.light-theme #islamic-media .media-card:hover {
+    border-color: #0f6856 !important;
+    box-shadow: 0 12px 30px rgba(7, 63, 53, 0.12) !important;
+}
+
+html[data-theme="light"] #islamic-media .media-badge-tag,
+body.light-theme #islamic-media .media-badge-tag {
+    background: rgba(7, 63, 53, 0.9) !important;
+    border: 1px solid rgba(245, 198, 68, 0.55) !important;
+    color: #ffe285 !important;
+}
+
+html[data-theme="light"] #islamic-media .media-speaker-tag,
+body.light-theme #islamic-media .media-speaker-tag {
+    color: #0b4f41 !important;
+}
+
+html[data-theme="light"] #islamic-media .speaker-avatar-icon,
+body.light-theme #islamic-media .speaker-avatar-icon {
+    background: #eaf5ef !important;
+    border-color: #c5dfd2 !important;
+    color: #0e6654 !important;
+}
+
+html[data-theme="light"] #islamic-media .media-views-pill,
+body.light-theme #islamic-media .media-views-pill {
+    background: #fdf6e3 !important;
+    border: 1px solid #ebd494 !important;
+    color: #8a6106 !important;
+}
+
+html[data-theme="light"] #islamic-media .media-views-pill i,
+body.light-theme #islamic-media .media-views-pill i {
+    color: #c98a09 !important;
+}
+
+html[data-theme="light"] #islamic-media .media-card-title,
+body.light-theme #islamic-media .media-card-title {
+    color: #0c2c24 !important;
+}
+
+html[data-theme="light"] #islamic-media .media-card-title:hover,
+body.light-theme #islamic-media .media-card-title:hover {
+    color: #0e6654 !important;
+}
+
+html[data-theme="light"] #islamic-media .media-card-desc,
+body.light-theme #islamic-media .media-card-desc {
+    color: #4c6b61 !important;
+}
+
+html[data-theme="light"] #islamic-media .media-card-footer,
+body.light-theme #islamic-media .media-card-footer {
+    border-top: 1px solid #e2ede7 !important;
+}
+
+html[data-theme="light"] #islamic-media .btn-watch-media,
+body.light-theme #islamic-media .btn-watch-media {
+    background: linear-gradient(135deg, #073f35 0%, #0f6856 100%) !important;
+    border-color: #073f35 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(7, 63, 53, 0.18) !important;
+}
+
+html[data-theme="light"] #islamic-media .btn-watch-media:hover,
+body.light-theme #islamic-media .btn-watch-media:hover {
+    background: linear-gradient(135deg, #0b5245 0%, #137a65 100%) !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="light"] #islamic-media .btn-share-media-card,
+body.light-theme #islamic-media .btn-share-media-card {
+    background: #eef9f2 !important;
+    border: 1px solid #bce3ca !important;
+    color: #137a43 !important;
+}
+
+html[data-theme="light"] #islamic-media .btn-share-media-card:hover,
+body.light-theme #islamic-media .btn-share-media-card:hover {
+    background: #169c53 !important;
+    border-color: #169c53 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="light"] #islamic-media .btn-load-more-media,
+body.light-theme #islamic-media .btn-load-more-media {
+    background: #ffffff !important;
+    border: 1.5px solid #0e6654 !important;
+    color: #073f35 !important;
+    box-shadow: 0 4px 14px rgba(7, 63, 53, 0.08) !important;
+}
+
+html[data-theme="light"] #islamic-media .btn-load-more-media:hover,
+body.light-theme #islamic-media .btn-load-more-media:hover {
+    background: linear-gradient(135deg, #073f35 0%, #0f6856 100%) !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="light"] #islamic-media .load-more-badge,
+body.light-theme #islamic-media .load-more-badge {
+    background: #073f35 !important;
+    border-color: #073f35 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="light"] #islamic-media .btn-load-more-media:hover .load-more-badge,
+body.light-theme #islamic-media .btn-load-more-media:hover .load-more-badge {
+    background: #ffffff !important;
+    color: #073f35 !important;
+}
+
+html[data-theme="light"] #islamic-media .media-empty-state,
+body.light-theme #islamic-media .media-empty-state {
+    background: #ffffff !important;
+    border: 1.5px dashed #bfd6ca !important;
+}
+
+html[data-theme="light"] #islamic-media .media-empty-state h3,
+body.light-theme #islamic-media .media-empty-state h3 {
+    color: #0c2c24 !important;
+}
+
+html[data-theme="light"] #islamic-media .media-empty-state p,
+body.light-theme #islamic-media .media-empty-state p {
+    color: #4c6b61 !important;
+}
+
+/* Media Player Modal — Light Mode High-Contrast Fixes */
+html[data-theme="light"] #media-player-modal .modal-card-media-player,
+body.light-theme #media-player-modal .modal-card-media-player {
+    background: #ffffff !important;
+    border: 1px solid #cfe0d6 !important;
+    box-shadow: 0 22px 54px rgba(7, 63, 53, 0.18) !important;
+}
+
+html[data-theme="light"] #media-player-modal .media-player-header-bar,
+body.light-theme #media-player-modal .media-player-header-bar,
+html[data-theme="light"] #media-player-modal .media-player-details,
+body.light-theme #media-player-modal .media-player-details {
+    background: #f5faf7 !important;
+    border-color: #dce9e2 !important;
+}
+
+html[data-theme="light"] #media-player-modal .media-player-badge,
+body.light-theme #media-player-modal .media-player-badge {
+    background: #e7f3ec !important;
+    border-color: #bfd8cc !important;
+    color: #073f35 !important;
+}
+
+html[data-theme="light"] #media-player-modal .media-player-duration,
+body.light-theme #media-player-modal .media-player-duration {
+    color: #4c6b61 !important;
+}
+
+html[data-theme="light"] #media-player-modal .media-player-title,
+body.light-theme #media-player-modal .media-player-title {
+    color: #0c2c24 !important;
+}
+
+html[data-theme="light"] #media-player-modal .media-player-speaker-line,
+body.light-theme #media-player-modal .media-player-speaker-line {
+    color: #9a6b0d !important;
+}
+
+html[data-theme="light"] #media-player-modal .media-player-modal-actions,
+body.light-theme #media-player-modal .media-player-modal-actions {
+    border-top-color: #dce9e2 !important;
+}
+
+html[data-theme="light"] #media-player-modal .btn-wa-share,
+body.light-theme #media-player-modal .btn-wa-share {
+    background: #eaf8ef !important;
+    border-color: #b8e2c7 !important;
+    color: #117840 !important;
+}
+
+html[data-theme="light"] #media-player-modal .btn-copy,
+body.light-theme #media-player-modal .btn-copy {
+    background: #edf5f0 !important;
+    border-color: #cde0d6 !important;
+    color: #0d332a !important;
+}
+
+html[data-theme="light"] #media-player-modal .btn-bookmark,
+body.light-theme #media-player-modal .btn-bookmark {
+    background: #fdf6e3 !important;
+    border-color: #e8cf8a !important;
+    color: #8a6106 !important;
+}
+
+html[data-theme="light"] #media-player-modal .btn-bookmark.saved,
+body.light-theme #media-player-modal .btn-bookmark.saved {
+    background: #073f35 !important;
+    border-color: #073f35 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="light"] #media-player-modal .media-resume-banner,
+body.light-theme #media-player-modal .media-resume-banner {
+    background: #edf6f1 !important;
+    border-bottom-color: #cfe0d6 !important;
+}
+
+html[data-theme="light"] #media-player-modal .media-resume-text,
+body.light-theme #media-player-modal .media-resume-text {
+    color: #0d332a !important;
+}
+
+html[data-theme="light"] #media-player-modal .media-resume-text strong,
+body.light-theme #media-player-modal .media-resume-text strong {
+    color: #073f35 !important;
+}
+
+html[data-theme="light"] #media-player-modal .btn-resume-restart,
+body.light-theme #media-player-modal .btn-resume-restart {
+    border-color: #bfd6ca !important;
+    color: #36594f !important;
+}
+
+html[data-theme="light"] #media-player-modal .media-audio-player-wrapper,
+body.light-theme #media-player-modal .media-audio-player-wrapper {
+    background: radial-gradient(circle at center, #eef7f2 0%, #e1efe8 100%) !important;
+    border-bottom-color: #cfe0d6 !important;
+}
+
+html[data-theme="light"] #media-player-modal .media-audio-controls-bar,
+body.light-theme #media-player-modal .media-audio-controls-bar,
+html[data-theme="light"] #media-player-modal .media-audio-speed-bar,
+body.light-theme #media-player-modal .media-audio-speed-bar {
+    background: rgba(255, 255, 255, 0.85) !important;
+    border-color: #cce0d5 !important;
+}
+
+html[data-theme="light"] #media-player-modal .btn-audio-speed,
+body.light-theme #media-player-modal .btn-audio-speed,
+html[data-theme="light"] #media-player-modal .btn-audio-seek,
+body.light-theme #media-player-modal .btn-audio-seek {
+    background: #ffffff !important;
+    border-color: #c5dcd0 !important;
+    color: #073f35 !important;
+}
+
+html[data-theme="light"] #media-player-modal .btn-audio-speed.active,
+body.light-theme #media-player-modal .btn-audio-speed.active {
+    background: #073f35 !important;
+    border-color: #073f35 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="light"] #media-player-modal .audio-time-label,
+body.light-theme #media-player-modal .audio-time-label,
+html[data-theme="light"] #media-player-modal .speed-label,
+body.light-theme #media-player-modal .speed-label {
+    color: #36594f !important;
+}
+
+html[data-theme="light"] #media-player-modal .btn-popup-youtube,
+body.light-theme #media-player-modal .btn-popup-youtube {
+    background: #fef2f2 !important;
+    border-color: #fecaca !important;
+    color: #dc2626 !important;
+}
+
+html[data-theme="light"] #media-player-modal .btn-popup-youtube:hover,
+body.light-theme #media-player-modal .btn-popup-youtube:hover {
+    background: #dc2626 !important;
+    border-color: #dc2626 !important;
+    color: #ffffff !important;
+}
+
+/* ==========================================================================
+   Instant Touch Response & Mobile GPU Compositing Fast-Path
+   ========================================================================== */
+#home {
+    scroll-margin-top: 140px;
+}
+
+.mobilebar a,
+.mobilebar button,
+.service-card,
+.home-quick-card,
+.home-prayer-action-btn,
+.home-prayer-qibla-btn,
+.home-more-services-btn,
+.media-filter-btn,
+.cat-pill-btn,
+.btn,
+button,
+a[href] {
+    touch-action: manipulation;
+}
+
+.service-card,
+#islamic-media .media-card,
+#home .home-hero-card,
+#home .home-prayer-hero-card {
+    contain: layout style;
+}
+
+@media (max-width: 900px) {
+    /* إزالة backdrop-filter الثقيل على الموبايل لمنع سقوط الإطارات أثناء التنقل والتمرير */
+    .mobilebar,
+    header.top,
+    .media-filter-btn,
+    .media-stats-pill,
+    .service-card,
+    #home .home-hero-greeting-card,
+    #home .home-daily-verse-card,
+    #home .home-prayer-hero-card {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    html[data-theme="dark"] .mobilebar,
+    .mobilebar {
+        background: rgba(6, 28, 22, 0.98) !important;
+    }
+
+    html[data-theme="light"] .mobilebar,
+    body.light-theme .mobilebar {
+        background: rgba(255, 255, 255, 0.98) !important;
     }
 }

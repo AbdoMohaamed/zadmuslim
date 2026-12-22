@@ -1,6 +1,10 @@
 /* Reviewed interface labels. Religious texts and personal content stay in their original language. */
 (function(root){
  'use strict';
+ let built=false;
+ function buildDictionary(){
+ if(built)return root.ZadTranslations;
+ built=true;
  const rows=`
 اكتب ذكرك|Write your own dhikr|اپنا ذکر لکھیں
 نص الذكر|Dhikr text|ذکر کا متن
@@ -629,6 +633,12 @@
 🌿 تذكير صيام الإثنين والخميس|🌿 Monday & Thursday fasting reminder|🌿 پیر اور جمعرات کے روزوں کی یاد دہانی
 تُحفظ اختياراتك تلقائيًا.|Your choices are saved automatically.|آپ کے انتخاب خود محفوظ ہوتے ہیں۔
 حدد مدينتك|Choose your city|اپنا شہر منتخب کریں
+مواقيت الصلاة والمدينة|Prayer times & city|نماز کے اوقات اور شہر
+تغيير المدينة وطريقة الحساب|Change city and calculation method|شہر اور حساب کا طریقہ تبدیل کریں
+معرّف الجهاز للتشخيص|Device diagnostic ID|تشخیص کے لیے آلے کی شناخت
+فعّل التشغيل التلقائي (Auto-start) واستثنِ التطبيق من قيود توفير البطارية.|Enable auto-start and exempt this app from battery restrictions.|خودکار آغاز فعال کریں اور ایپ کو بیٹری کی پابندیوں سے مستثنیٰ کریں۔
+ضع التطبيق في قائمة التطبيقات التي لا تنام أبداً (Never sleeping apps).|Add this app to Never sleeping apps.|ایپ کو Never sleeping apps کی فہرست میں شامل کریں۔
+تأكد من أن مستوى صوت المنبّه في الهاتف ليس مكتوماً تماماً.|Check that your phone’s alarm volume is not muted.|یقینی بنائیں کہ فون کے الارم کی آواز خاموش نہیں۔
 حدد مدينتك وطريقة حساب مواقيت الصلاة المناسبة لك:|Choose your city and prayer time calculation method:|اپنا شہر اور نماز کے اوقات کے حساب کا طریقہ منتخب کریں:
 اختار الخط والحجم والتشكيل مرة واحدة؛ تتطبّق على الأذكار والأدعية والأحاديث وشروحها في كل الأقسام. إعدادات المصحف مستقلة.|Set font, size and diacritics once for adhkar, duas, hadiths and explanations throughout the app. Mushaf settings are separate.|خط، سائز اور اعراب ایک بار منتخب کریں؛ یہ تمام حصوں کے اذکار، دعاؤں، احادیث اور وضاحتوں پر لاگو ہوں گے۔ مصحف کی ترتیبات الگ ہیں۔
 تخصيص ما يظهر في الصفحة الرئيسية|Customize your home screen|ہوم اسکرین کے حصے منتخب کریں
@@ -780,7 +790,7 @@
 محمد صديق المنشاوي|Muhammad Siddiq Al-Minshawi|محمد صدیق المنشاوی
 `;
  const extra=`
-طيّب وقتك بذكر الله وتلاوة كتابه 📖|Fill your day with dhikr and Quran 📖|اپنا وقت ذکر اور تلاوت سے روشن کریں 📖
+وقتٌ مع القرآن|Time for the Quran|قرآن کے ساتھ کچھ وقت
 ورد القرآن اليومي 📖|Daily Quran reading 📖|روزانہ قرآن کی تلاوت 📖
 تخصيص الإعدادات والتنزيلات|Settings & downloads|ترتیبات اور ڈاؤن لوڈز
 العودة للإشعارات|Back to notifications|اطلاعات پر واپس
@@ -1425,6 +1435,7 @@
 اجعل من كل تسبيحة بذرة خير، ومن كل ذكر غرسة تنمو في حديقتك التفاعلية. وداوم على ذكر الله وتلاوة آياته، لتزهر حديقتك يومًا بعد يوم، وتكون شاهدًا على رحلتك مع الطاعات والأعمال الصالحة.|Let each tasbeeh plant a seed in your interactive garden. Keep remembering Allah and reading Quran so your garden grows alongside your daily worship.|ہر تسبیح سے اپنے باغ میں نیکی کا بیج بوئیں۔ ذکر اور تلاوت جاری رکھیں تاکہ آپ کی عبادت کے ساتھ باغ بھی روز بڑھتا رہے۔
 اجعل لكل يوم نصيبًا من الطاعة، وراقب تقدمك في الصلاة وتلاوة القرآن والأذكار والأعمال الصالحة. فالقليل الدائم خيرٌ من الكثير المنقطع، وكل يوم فرصة جديدة لتزكية النفس والتقرب إلى الله.|Make time each day for worship and track your prayers, Quran reading, adhkar and good deeds. Small, consistent steps help you grow closer to Allah.|روز عبادت کے لیے وقت نکالیں اور نماز، تلاوت، اذکار اور نیک اعمال کی پیش رفت دیکھیں۔ چھوٹے مگر مستقل اعمال اللہ سے قرب بڑھاتے ہیں۔
 تعرّف على تاريخ اليوم الهجري والميلادي ومواعيد أعظم المناسبات الإسلامية وأيام الصيام المستحبة مع عد تنازلي حيّ لكل موسم مبارك.|See today’s Hijri and Gregorian dates, Islamic occasions and recommended fasting days, with a live countdown.|آج کی ہجری اور عیسوی تاریخ، اسلامی مناسبتیں اور مستحب روزوں کے دن الٹی گنتی کے ساتھ دیکھیں۔
+بودكاست، مواعظ، وتأملات مختارة لقلبك.|Curated podcasts, reminders, and reflections for your heart.|آپ کے دل کے لیے منتخب پوڈکاسٹ، نصیحتیں اور تدبرات۔
 حلقات بودكاست نافعة، مواعظ خاشعة، تأملات قرآنية، وقصص ملهمة تثري عقلك وتطمئن قلبك بنية الصدقة الجارية.|Beneficial podcasts, reminders, Quran reflections and inspiring stories to enrich your mind and comfort your heart.|مفید پوڈکاسٹ، نصیحتیں، قرآنی تدبر اور سبق آموز قصے جو علم بڑھائیں اور دل کو سکون دیں۔
 سير مباركة وأحداث تاريخية خالدة تزيد الإيمان وترسخ قيم الصبر واليقين والتضحية في قلوب المؤمنين.|Biographies and lasting historical lessons about faith, patience, certainty and sacrifice.|ایمان، صبر، یقین اور قربانی سکھانے والی سیرتیں اور تاریخی واقعات۔
 مسابقة يومية سريعة وممتعة في القرآن الكريم والسنة النبوية والسيرة العطرة لنيل العلم والأجر والمشاركة.|A quick daily quiz about Quran, Sunnah and the Prophet’s life to learn and share.|قرآن، سنت اور سیرت پر روزانہ مختصر سوالات، سیکھنے اور شیئر کرنے کے لیے۔
@@ -1812,7 +1823,7 @@
 صلاة الضحى • صدقة عن كل مفصل ☀️|Duha prayer • Charity for every joint ☀️|نماز چاشت • ہر جوڑ کا صدقہ ☀️
 يصبح على كل سلامى من أحدكم صدقة، وتجزئ عن ذلك ركعتان يركعهما من الضحى صلاة الأوابين لجلب البركة والسكينة.|Charity is due for every joint each day. Two rakahs of Duha fulfill this, bringing a moment of worship and peace.|ہر دن ہر جوڑ کی طرف سے صدقہ لازم ہوتا ہے۔ چاشت کی دو رکعتیں اس کے لیے کافی ہیں اور عبادت و سکون کا موقع ہیں۔
 دليل الصلاة والسنن 🕌|Prayer and Sunnah guide 🕌|نماز اور سنتوں کی رہنمائی 🕌
-طيّب وقتك بذكر الله وتلاوة كتابه 📖|Brighten your day with dhikr and Quran recitation 📖|اللہ کے ذکر اور تلاوت سے اپنا دن روشن کریں 📖
+وقتٌ مع القرآن|Time for the Quran|قرآن کے ساتھ کچھ وقت
 ورد القرآن اليومي 📖|Daily Quran reading 📖|روزانہ تلاوت قرآن 📖
 حصّن نفسك وأهلك • أذكار المساء 🌇|Seek protection for your family • Evening adhkar 🌇|اپنے اور اہل خانہ کے لیے حفاظت طلب کریں • شام کے اذکار 🌇
 أمسينا وأمسى الملك لله؛ حان وقت أذكار المساء لطمأنينة القلب والوقاية من كل سوء والتحصين الشامل حتى تصبح.|'⁧أمسينا وأمسى الملك لله⁩' — It is time for evening adhkar: reassurance for the heart and protection through the night.|'أمسينا وأمسى الملك لله' — شام کے اذکار کا وقت ہے، دل کے سکون اور صبح تک حفاظت کے لیے۔
@@ -1941,7 +1952,7 @@
 جزاك الله خيراً، تم إرسال البلاغ إلى لوحة تحكم الإدارة بنجاح وستتم مراجعته وتصويبه فوراً ✨|Thank you. Your report was sent successfully and will be reviewed for correction ✨|شکریہ۔ آپ کی شکایت کامیابی سے بھیج دی گئی ہے اور اصلاح کے لیے اس کا جائزہ لیا جائے گا ✨
 بلاغ محتوى — زاد المسلم|Content report — Zad Al Muslim|مواد کی شکایت — زاد المسلم
 تم تحويل البلاغ إلى تطبيق البريد الإلكتروني.|The report was passed to your email app.|شکایت آپ کی ای میل ایپ کو منتقل کر دی گئی۔
-اجعل لقلبك نصيباً من كتاب الله خلال يومك؛ تلاوة صفحة من المصحف الشريف والصلاة على النبي ﷺ تنير دربك وتبارك وقتك.|Make time for the Quran today. Read a page and send blessings upon the Prophet ﷺ to brighten your day.|آج قرآن کے لیے وقت نکالیں۔ ایک صفحہ پڑھیں اور نبی ﷺ پر درود بھیجیں تاکہ دن میں نور اور برکت ہو۔
+اقرأ صفحة من القرآن وصلِّ على النبي ﷺ.|Read a page of the Quran and send blessings upon the Prophet ﷺ.|قرآن کا ایک صفحہ پڑھیں اور نبی ﷺ پر درود بھیجیں۔
 سيرة 🌹|Seerah 🌹|سیرت 🌹
 الشيخ بدر المشاري|Sheikh Badr Al-Mishari|شیخ بدر المشاری
 مواقف تبكيك من وفاء النبي ﷺ وحبه لأمته|Moving moments of the Prophet's ﷺ loyalty and love for his ummah|نبی ﷺ کی وفا اور امت سے محبت کے رقت انگیز واقعات
@@ -2740,6 +2751,287 @@
   "الله أكبر، الله أكبر.. حيّ على الصلاة، حيّ على الفلاح 🕋": {
     "en": "Allah is the Greatest, Allah is the Greatest. Come to prayer, come to success. 🕋",
     "ur": "اللہ سب سے بڑا ہے، اللہ سب سے بڑا ہے۔ نماز کی طرف آؤ، کامیابی کی طرف آؤ۔ 🕋"
+  },
+  "القبلة": {
+    "en": "Qibla",
+    "ur": "قبلہ"
+  },
+  "اقرأ المصحف": {
+    "en": "Read Quran",
+    "ur": "قرآن پڑھیں"
+  },
+  "أكمل المصحف": {
+    "en": "Continue Quran",
+    "ur": "تلاوت جاری رکھیں"
+  },
+  "وردك اليوم": {
+    "en": "Daily Wird",
+    "ur": "روزانہ ورد"
+  },
+  "اختصاراتك اليومية الذكية": {
+    "en": "Your smart daily shortcuts",
+    "ur": "آپ کے روزانہ اسمارٹ شارٹ کٹس"
+  },
+  "موقعي": {
+    "en": "My Location",
+    "ur": "میرا مقام"
+  },
+  "ريلز زاد المسلم": {
+    "en": "Zad Reels",
+    "ur": "زاد ریلز"
+  },
+  "تابع ريلز زاد المسلم اليومية": {
+    "en": "Follow Zad Al Muslim Daily Reels",
+    "ur": "زاد المسلم کی روزانہ ریلز فالو کریں"
+  },
+  "مقاطع قصيرة نافعة وتذكيرات إيمانية تُنشر باستمرار على قنواتنا الرسمية — وتُضاف هنا تلقائياً فور نشرها.": {
+    "en": "Beneficial short reminders published regularly on our official channels — synced here automatically.",
+    "ur": "ہمارے آفیشل چینلز پر شائع ہونے والی مفید مختصر ایمانی ویڈیوز — جو یہاں خودکار شامل ہوتی ہیں۔"
+  },
+  "يوتيوب Shorts": {
+    "en": "YouTube Shorts",
+    "ur": "یوٹیوب شارٹس"
+  },
+  "فيسبوك ريلز": {
+    "en": "Facebook Reels",
+    "ur": "فیس بک ریلز"
+  },
+  "ستوري / ريلز · 9:16": {
+    "en": "Story / Reels · 9:16",
+    "ur": "اسٹوری / ریلز · 9:16"
+  },
+  "تحديد موقعي": {
+    "en": "Locate me",
+    "ur": "میرا مقام"
+  },
+  "جاري التحديد…": {
+    "en": "Locating…",
+    "ur": "تلاش جاری…"
+  },
+  "الأذان والتنبيهات": {
+    "en": "Adhan & alerts",
+    "ur": "اذان اور تنبیہات"
+  },
+  "تخصيص الرئيسية": {
+    "en": "Home layout",
+    "ur": "مرکزی صفحہ"
+  },
+  "البيانات والدعم": {
+    "en": "Data & support",
+    "ur": "ڈیٹا اور مدد"
+  },
+  "الأذان والصلوات الخمس": {
+    "en": "Adhan & five prayers",
+    "ur": "اذان اور پانچ نمازیں"
+  },
+  "تشغيل الأذان عند دخول وقت الصلوات المحددة": {
+    "en": "Play adhan when selected prayer times begin",
+    "ur": "منتخب نمازوں کے وقت اذان چلائیں"
+  },
+  "الصوت:": {
+    "en": "Volume:",
+    "ur": "آواز:"
+  },
+  "تنبيه قبل الصلاة": {
+    "en": "Pre-prayer reminder",
+    "ur": "نماز سے پہلے یاد دہانی"
+  },
+  "تذكير صوتي للاستعداد قبل الأذان": {
+    "en": "Spoken reminder to prepare before adhan",
+    "ur": "اذان سے پہلے تیاری کی صوتی یاد دہانی"
+  },
+  "قبل 5 دقائق": {
+    "en": "5 min before",
+    "ur": "5 منٹ پہلے"
+  },
+  "قبل 10 دقائق": {
+    "en": "10 min before",
+    "ur": "10 منٹ پہلے"
+  },
+  "قبل 15 دقيقة": {
+    "en": "15 min before",
+    "ur": "15 منٹ پہلے"
+  },
+  "قبل 20 دقيقة": {
+    "en": "20 min before",
+    "ur": "20 منٹ پہلے"
+  },
+  "صورة الصلاة مع الأذان": {
+    "en": "Prayer image with adhan",
+    "ur": "اذان کے ساتھ نماز کی تصویر"
+  },
+  "إظهار خلفية الصلاة على شاشة الأذان والإشعارات": {
+    "en": "Show prayer artwork on the adhan screen and alerts",
+    "ur": "اذان اسکرین اور اطلاعات پر نماز کی تصویر دکھائیں"
+  },
+  "معاينة الشاشة": {
+    "en": "Preview screen",
+    "ur": "پیش نظارہ"
+  },
+  "الأذكار والسنن": {
+    "en": "Adhkar & Sunnah",
+    "ur": "اذکار اور سنتیں"
+  },
+  "أذكار النوم": {
+    "en": "Bedtime adhkar",
+    "ur": "سونے کے اذکار"
+  },
+  "تذكير دوري بالصلاة على النبي ﷺ": {
+    "en": "Periodic salawat reminder",
+    "ur": "درود شریف کی باقاعدہ یاد دہانی"
+  },
+  "بالصوت": {
+    "en": "With audio",
+    "ur": "آواز کے ساتھ"
+  },
+  "صوت التسبيح وإكمال الورد": {
+    "en": "Tasbih and daily wird tap feedback",
+    "ur": "تسبیح اور ورد مکمل کرنے کی آواز"
+  },
+  "طريقة الحساب:": {
+    "en": "Calculation method:",
+    "ur": "حساب کا طریقہ:"
+  },
+  "تعديل التاريخ الهجري:": {
+    "en": "Hijri date adjustment:",
+    "ur": "ہجری تاریخ کی ترمیم:"
+  },
+  "تلقائي (أم القرى)": {
+    "en": "Automatic (Umm al-Qura)",
+    "ur": "خودکار (ام القریٰ)"
+  },
+  "تحديث الأذان تلقائياً أثناء السفر": {
+    "en": "Auto-update adhan while traveling",
+    "ur": "سفر کے دوران اذان خودکار تازہ کریں"
+  },
+  "يحدّث مواقيت الصلاة عند تغيير موقعك والتطبيق مغلق.": {
+    "en": "Updates prayer times when your location changes in the background.",
+    "ur": "ایپ بند ہونے پر مقام بدلنے سے نماز کے اوقات خودکار تازہ ہوتے ہیں۔"
+  },
+  "يُطبّق على الأذكار والأدعية والأحاديث في كل الأقسام (إعدادات المصحف مستقلة).": {
+    "en": "Applies to adhkar, duas and hadith across sections (Mushaf settings are separate).",
+    "ur": "اذکار، دعاؤں اور احادیث پر لاگو ہوتا ہے (مصحف کی ترتیبات الگ ہیں)۔"
+  },
+  "أقسام الصفحة الرئيسية": {
+    "en": "Home page sections",
+    "ur": "مرکزی صفحے کے حصے"
+  },
+  "اختر الأقسام التي تظهر في الصفحة الرئيسية.": {
+    "en": "Choose which sections appear on the home screen.",
+    "ur": "منتخب کریں کہ مرکزی صفحے پر کون سے حصے نظر آئیں۔"
+  },
+  "أضف أو أزل الأدوات من شريط الوصول السريع بالرئيسية.": {
+    "en": "Add or remove tools from the home quick-access bar.",
+    "ur": "مرکزی صفحے کی فوری رسائی پٹی سے ٹولز شامل یا حذف کریں۔"
+  },
+  "النسخ الاحتياطي والبيانات": {
+    "en": "Backup & data",
+    "ur": "بیک اپ اور ڈیٹا"
+  },
+  "احفظ ختماتك وملاحظاتك وأذكارك في ملف لنقلها لأي جهاز آخر.": {
+    "en": "Save your khatmas, notes and adhkar to a file to transfer to another device.",
+    "ur": "اپنے ختم، نوٹس اور اذکار کسی دوسرے آلے پر منتقل کرنے کے لیے فائل میں محفوظ کریں۔"
+  },
+  "حفظ نسخة": {
+    "en": "Save backup",
+    "ur": "بیک اپ محفوظ کریں"
+  },
+  "استرجاع نسخة": {
+    "en": "Restore backup",
+    "ur": "بیک اپ بحال کریں"
+  },
+  "استعادة الإعدادات الافتراضية": {
+    "en": "Restore default settings",
+    "ur": "پہلے سے طے شدہ ترتیبات بحال کریں"
+  },
+  "التأكد من عمل الأذان": {
+    "en": "Verify adhan delivery",
+    "ur": "اذان کی تصدیق"
+  },
+  "حالة الأذونات والجدولة": {
+    "en": "Permissions & schedule status",
+    "ur": "اجازتوں اور شیڈول کی حالت"
+  },
+  "طلب الإذن": {
+    "en": "Request permission",
+    "ur": "اجازت طلب کریں"
+  },
+  "تجربة تنبيه": {
+    "en": "Test alert",
+    "ur": "اطلاع آزمائیں"
+  },
+  "تصويب أو اقتراح": {
+    "en": "Report or suggest",
+    "ur": "تصیح یا تجویز"
+  },
+  "شاركنا أي خطأ لغوي أو اقتراح لتحسين التطبيق.": {
+    "en": "Share any correction or suggestion to help improve the app.",
+    "ur": "ایپ کو بہتر بنانے کے لیے کوئی تصحیح یا تجویز بھیجیں۔"
+  },
+  "الموضع (اختياري):": {
+    "en": "Location (optional):",
+    "ur": "مقام (اختیاری):"
+  },
+  "التفاصيل:": {
+    "en": "Details:",
+    "ur": "تفصیلات:"
+  },
+  "إرسال": {
+    "en": "Send",
+    "ur": "بھیجیں"
+  },
+  "يتبع مستوى صوت المنبّه في الهاتف.": {
+    "en": "Follows your phone's alarm volume.",
+    "ur": "فون کے الارم کی آواز پر منحصر ہے۔"
+  },
+  "يتبع مستوى صوت الإشعارات في الهاتف.": {
+    "en": "Follows your phone's notification volume.",
+    "ur": "فون کی اطلاعات کی آواز پر منحصر ہے۔"
+  },
+  "مستوى الصوت للمعاينة داخل المتصفح.": {
+    "en": "Volume for browser preview.",
+    "ur": "براؤزر میں سننے کے لیے آواز کی سطح۔"
+  },
+  "لاختبار الأذان، اضغط «اختبار الأذان بعد دقيقة» واقفل الشاشة.": {
+    "en": "To test adhan, tap \"Test adhan in 1 minute\" and lock your screen.",
+    "ur": "اذان جانچنے کے لیے \"1 منٹ بعد اذان آزمائیں\" دبائیں اور اسکرین لاک کر دیں۔"
+  },
+  "اختبار الخلفية متاح داخل تطبيق الهاتف.": {
+    "en": "Background test is available in the mobile app.",
+    "ur": "بیک گراؤنڈ آزمائش موبائل ایپ میں دستیاب ہے۔"
+  },
+  "وصول سريع": {
+    "en": "Quick access",
+    "ur": "فوری رسائی"
+  },
+  "الرقية": {
+    "en": "Ruqyah",
+    "ur": "رقیہ شرعیہ"
+  },
+  "دعاء للمتوفى": {
+    "en": "Dua for deceased",
+    "ur": "مرحوم کے لیے دعا"
+  },
+  "تثبيت في المفضلة": {
+    "en": "Pin to favorites",
+    "ur": "پسندیدہ میں پن کریں"
+  },
+  "أتممت جولة اليوم ✓": {
+    "en": "Completed today ✓",
+    "ur": "آج مکمل ✓"
+  },
+  "أتممت التحدي ✓": {
+    "en": "Challenge complete ✓",
+    "ur": "چیلنج مکمل ✓"
   }
 });
+ return dictionary;
+ }
+ root.ZadEnsureTranslations=buildDictionary;
+ let initialLang='ar';
+ try{
+  const stored=root.localStorage?.getItem('zad_language');
+  initialLang=stored || (root.navigator?.language||'ar').split('-')[0];
+ }catch{}
+ if(initialLang!=='ar')buildDictionary();
 })(window);

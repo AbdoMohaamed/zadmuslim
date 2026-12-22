@@ -119,4 +119,175 @@
         </div>
     </div>`;
  document.body.append(template.content);
+
+ const STORAGE_KEY='zad_radio_fab_pos';
+ const widget=document.getElementById('live-radio-widget');
+ const fab=document.getElementById('radio-fab-btn');
+ const panel=document.getElementById('radio-panel');
+ if(!widget||!fab||!panel)return;
+
+ const getViewport=()=>({
+  vw:Math.max(window.innerWidth||0,document.documentElement?.clientWidth||0)||360,
+  vh:Math.max(window.innerHeight||0,document.documentElement?.clientHeight||0)||640
+ });
+
+ const clampPosition=(left,top)=>{
+  const {vw,vh}=getViewport();
+  const rect=fab.getBoundingClientRect();
+  const fabW=rect.width||fab.offsetWidth||48;
+  const fabH=rect.height||fab.offsetHeight||48;
+  const margin=8;
+  const topMin=12;
+  const bottomSafe=vw<=900?64:12;
+  const maxLeft=Math.max(margin,vw-fabW-margin);
+  const maxTop=Math.max(topMin,vh-fabH-bottomSafe);
+  return {
+   x:Math.round(Math.min(Math.max(margin,left),maxLeft)),
+   y:Math.round(Math.min(Math.max(topMin,top),maxTop)),
+   vw,vh
+  };
+ };
+
+ const positionPanel=()=>{
+  if(!widget.classList.contains('is-positioned')||!panel.classList.contains('open'))return;
+  const {vw,vh}=getViewport();
+  const fabRect=fab.getBoundingClientRect();
+  const pRect=panel.getBoundingClientRect();
+  const panelW=pRect.width||Math.min(335,vw-24);
+  const panelH=pRect.height||Math.min(460,vh-96);
+  const pad=12;
+  let pLeft=fabRect.left;
+  if(pLeft+panelW>vw-pad)pLeft=fabRect.right-panelW;
+  pLeft=Math.min(Math.max(pad,pLeft),Math.max(pad,vw-panelW-pad));
+  let pTop=fabRect.top-panelH-12;
+  if(pTop<pad)pTop=fabRect.bottom+12;
+  pTop=Math.min(Math.max(pad,pTop),Math.max(pad,vh-panelH-pad));
+  widget.style.setProperty('--radio-panel-left',Math.round(pLeft)+'px');
+  widget.style.setProperty('--radio-panel-top',Math.round(pTop)+'px');
+ };
+
+ const applyPosition=(left,top,{persist=false}={})=>{
+  const pos=clampPosition(left,top);
+  widget.classList.add('is-positioned');
+  widget.style.setProperty('--radio-left',pos.x+'px');
+  widget.style.setProperty('--radio-top',pos.y+'px');
+  if(persist){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(pos));}catch{}}
+  positionPanel();
+  return pos;
+ };
+
+ const restorePosition=()=>{
+  try{
+   const raw=localStorage.getItem(STORAGE_KEY);
+   if(!raw)return;
+   const saved=JSON.parse(raw);
+   if(!saved||typeof saved.x!=='number'||typeof saved.y!=='number')return;
+   const {vw,vh}=getViewport();
+   const x=saved.vw&&saved.vw!==vw?(saved.x/saved.vw)*vw:saved.x;
+   const y=saved.vh&&saved.vh!==vh?(saved.y/saved.vh)*vh:saved.y;
+   applyPosition(x,y,{persist:false});
+  }catch{}
+ };
+
+ const resetPosition=()=>{
+  widget.classList.remove('is-positioned','is-dragging');
+  widget.style.removeProperty('--radio-left');
+  widget.style.removeProperty('--radio-top');
+  widget.style.removeProperty('--radio-panel-left');
+  widget.style.removeProperty('--radio-panel-top');
+  try{localStorage.removeItem(STORAGE_KEY);}catch{}
+ };
+
+ let activePointer=null,startX=0,startY=0,origLeft=0,origTop=0,dragging=false,lastPos=null,suppressClickUntil=0;
+
+ const beginDrag=(clientX,clientY,pointerId)=>{
+  const rect=fab.getBoundingClientRect();
+  activePointer=pointerId;
+  startX=clientX;
+  startY=clientY;
+  origLeft=rect.left;
+  origTop=rect.top;
+  dragging=false;
+  lastPos=null;
+ };
+
+ const moveDrag=(clientX,clientY,event)=>{
+  if(activePointer===null)return;
+  const dx=clientX-startX;
+  const dy=clientY-startY;
+  if(!dragging&&Math.hypot(dx,dy)<8)return;
+  if(!dragging){
+   dragging=true;
+   widget.classList.add('is-dragging');
+   if(panel.classList.contains('open')){
+    panel.classList.remove('open');
+    fab.setAttribute('aria-expanded','false');
+   }
+  }
+  if(event?.cancelable)event.preventDefault();
+  lastPos=applyPosition(origLeft+dx,origTop+dy,{persist:false});
+ };
+
+ const endDrag=()=>{
+  if(activePointer===null)return;
+  activePointer=null;
+  widget.classList.remove('is-dragging');
+  if(dragging&&lastPos){
+   applyPosition(lastPos.x,lastPos.y,{persist:true});
+   suppressClickUntil=Date.now()+350;
+  }
+  dragging=false;
+  lastPos=null;
+ };
+
+ fab.addEventListener('click',event=>{
+  if(Date.now()<suppressClickUntil){
+   event.stopImmediatePropagation();
+   event.preventDefault();
+  }
+ },true);
+
+ if(typeof window.PointerEvent==='function'){
+  fab.addEventListener('pointerdown',event=>{
+   if(event.button!==undefined&&event.button!==0)return;
+   beginDrag(event.clientX,event.clientY,event.pointerId??1);
+   try{fab.setPointerCapture?.(event.pointerId);}catch{}
+  });
+  window.addEventListener('pointermove',event=>{
+   if(activePointer!==null&&(event.pointerId===undefined||event.pointerId===activePointer)){
+    moveDrag(event.clientX,event.clientY,event);
+   }
+  },{passive:false});
+  window.addEventListener('pointerup',event=>{
+   if(activePointer!==null&&(event.pointerId===undefined||event.pointerId===activePointer))endDrag();
+  });
+  window.addEventListener('pointercancel',endDrag);
+ } else {
+  fab.addEventListener('touchstart',event=>{
+   const touch=event.touches?.[0];
+   if(touch)beginDrag(touch.clientX,touch.clientY,'touch');
+  },{passive:true});
+  window.addEventListener('touchmove',event=>{
+   const touch=event.touches?.[0];
+   if(activePointer==='touch'&&touch)moveDrag(touch.clientX,touch.clientY,event);
+  },{passive:false});
+  window.addEventListener('touchend',()=>{if(activePointer==='touch')endDrag();});
+  window.addEventListener('touchcancel',()=>{if(activePointer==='touch')endDrag();});
+  fab.addEventListener('mousedown',event=>{
+   if(event.button===0)beginDrag(event.clientX,event.clientY,'mouse');
+  });
+  window.addEventListener('mousemove',event=>{if(activePointer==='mouse')moveDrag(event.clientX,event.clientY,event);});
+  window.addEventListener('mouseup',()=>{if(activePointer==='mouse')endDrag();});
+ }
+
+ if(typeof MutationObserver==='function'){
+  new MutationObserver(()=>positionPanel()).observe(panel,{attributes:true,attributeFilter:['class']});
+ }
+ window.addEventListener('resize',()=>{
+  if(widget.classList.contains('is-positioned'))restorePosition();
+  positionPanel();
+ });
+
+ restorePosition();
+ window.ZadRadioWidgetDrag={applyPosition,resetPosition,positionPanel,STORAGE_KEY};
 })();

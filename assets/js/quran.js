@@ -214,7 +214,31 @@ function getSurahForPage(page) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    initGoldenQuran();
+    const isServicesPage = !!document.getElementById('services-directory');
+    const activeHash = (location.hash || '').replace(/^#/, '').split('?')[0];
+    if (!isServicesPage || activeHash === 'quran-khatma') {
+        initGoldenQuran();
+        return;
+    }
+    let quranInitialized = false;
+    const runQuranInit = () => {
+        if (quranInitialized) return;
+        quranInitialized = true;
+        document.removeEventListener('zad:service-view-change', onQuranViewChange);
+        initGoldenQuran();
+    };
+    const onQuranViewChange = () => {
+        const activeElId = document.querySelector('.service-view-section.active-service-view')?.id || '';
+        const current = activeElId || (location.hash || '').replace(/^#/, '').split('?')[0];
+        if (current === 'quran-khatma') runQuranInit();
+    };
+    document.addEventListener('zad:service-view-change', onQuranViewChange);
+    if (window.ZadRouteLoading?.onDemandServices?.()) return;
+    if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(runQuranInit, { timeout: 1400 });
+    } else {
+        setTimeout(runQuranInit, 220);
+    }
 });
 
 function initGoldenQuran() {

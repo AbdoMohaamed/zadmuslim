@@ -182,7 +182,7 @@ public class AdhanNativePlugin extends Plugin {
         boolean prayerImages = call.getBoolean("prayerImages", true);
         editor.putBoolean("show_prayer_images", prayerImages);
         if (hijriDate != null && !hijriDate.isEmpty()) {
-            editor.putString("widget_hijri_date", hijriDate);
+            editor.putString("widget_hijri_date", PrayerWidgetProvider.sanitizeHijriDate(hijriDate));
         }
         if (gregorianDate != null && !gregorianDate.isEmpty()) {
             editor.putString("widget_gregorian_date", gregorianDate);
@@ -351,17 +351,26 @@ public class AdhanNativePlugin extends Plugin {
         String widgetCity = call.getString("cityName", null);
         String gregorianDate = call.getString("gregorianDate", null);
         Context context = getContext();
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        SharedPreferences.Editor editor = prefs.edit();
+        boolean hasChanges = false;
         if (timingsObj != null) {
-            SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-            SharedPreferences.Editor editor = prefs.edit()
-                    .putString("last_timings_json", timingsObj.toString());
-            if (hijriDate != null && !hijriDate.isEmpty()) {
-                editor.putString("widget_hijri_date", hijriDate);
-            }
-            if (gregorianDate != null && !gregorianDate.isEmpty()) {
-                editor.putString("widget_gregorian_date", gregorianDate);
-            }
-            if (widgetCity != null && !widgetCity.trim().isEmpty()) editor.putString("widget_city", widgetCity.trim());
+            editor.putString("last_timings_json", timingsObj.toString());
+            hasChanges = true;
+        }
+        if (hijriDate != null && !hijriDate.isEmpty()) {
+            editor.putString("widget_hijri_date", PrayerWidgetProvider.sanitizeHijriDate(hijriDate));
+            hasChanges = true;
+        }
+        if (gregorianDate != null && !gregorianDate.isEmpty()) {
+            editor.putString("widget_gregorian_date", gregorianDate);
+            hasChanges = true;
+        }
+        if (widgetCity != null && !widgetCity.trim().isEmpty()) {
+            editor.putString("widget_city", widgetCity.trim());
+            hasChanges = true;
+        }
+        if (hasChanges) {
             editor.apply();
         }
         PrayerWidgetProvider.updateAllWidgets(context);

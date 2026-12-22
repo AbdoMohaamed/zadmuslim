@@ -7,8 +7,7 @@ const source = 'let prayerTimerInterval=null;let prayerTimings=null;' + app.slic
 const local = { Fajr:'04:40', Dhuhr:'11:40', Asr:'14:45', Maghrib:'17:10', Isha:'18:30' };
 const updated = { ...local, Fajr:'04:41' };
 const flush = () => new Promise(resolve => setImmediate(resolve));
-function calendar(timings) {
- const now = new Date();
+function calendar(timings, now = new Date()) {
  const date = [now.getDate(), now.getMonth() + 1, now.getFullYear()].map(n => String(n).padStart(2, '0')).join('-');
  const data = [];
  data[now.getDate() - 1] = { date:{gregorian:{date}}, timings };
@@ -31,6 +30,114 @@ function setup(nativeResult = { timings:local, renewed:false }, clock = Date) {
  vm.runInNewContext(source,c);
  return {c,data,renders,requests,timers,get fallback(){return fallback;}};
 }
+function iosOffline() {
+ const h=setup({});
+ h.c.window.Capacitor.getPlatform=()=> 'ios';
+ h.c.window.adhan=require('../assets/js/adhan-4.4.3/adhan.umd.min.js');
+ vm.runInNewContext(fs.readFileSync('assets/js/offline-prayers.js','utf8'),h.c);
+ h.c.navigator.onLine=false;
+ h.c.CITY_CONFIGS.Cairo.timeZone='Africa/Cairo';
+ return h;
+}
+test('iOS without a cached month computes 14 days and schedules from the correct city zone',async()=>{
+ const h=iosOffline(), w=h.c.window, calls=[];
+ w.NativeAdhanService={schedulePrayers:t=>calls.push(t)};
+ await h.c.fetchPrayerTimes('Cairo');
+ assert.equal(h.fallback,0);
+ assert.equal(w.zadLocalPrayerDays.length,13);
+ assert.equal(calls.length,1);
+ assert.match(w.zadPrayerInstants.Fajr,/T\d\d:\d\d:00\+0[23]:00$/);
+ assert.equal(w.zadTomorrowPrayer,w.zadLocalPrayerDays[0]);
+ h.c.navigator.onLine=true;
+ await h.c.fetchPrayerTimes('Cairo');
+ h.requests[0].resolve({ok:true,json:async()=>calendar(updated,h.c.prayerCalendarDate(new Date(),'Africa/Cairo'))});
+ await flush();
+ assert.equal(w.zadLocalPrayerDays,null);
+ assert.equal(w.prayerTimings.Fajr,updated.Fajr);
+});
+test('all bundled cities have usable offline parameters in winter and summer',async()=>{
+ const h=iosOffline(),w=h.c.window;
+ vm.runInNewContext(fs.readFileSync('assets/js/prayer-cities.js','utf8'),h.c);
+ h.c.CITY_CONFIGS=w.ZadPrayerCities;
+ const calculate=w.calculateOfflinePrayers;
+ const checked=[];
+ w.calculateOfflinePrayers=(config,today)=>{
+  for(const month of [0,6]) {
+   const days=calculate(config,new Date(2026,month,15,12));
+   if(days?.future.length===13) checked.push(config.timeZone);
+  }
+  return calculate(config,today);
+ };
+ for (const city of Object.keys(w.ZadPrayerCities)) {
+  const before=checked.length;
+  h.data.set('selected_prayer_city',city);
+  await h.c.fetchPrayerTimes(city);
+  assert.equal(checked.length-before,2,city);
+  assert.equal(w.zadPrayerVerified,true,city);
+ }
+});
+test('offline GPS travel uses the arrival zone and method without replacing the precise fix',async()=>{
+ const h=iosOffline(), w=h.c.window;
+ vm.runInNewContext(fs.readFileSync('assets/js/prayer-cities.js','utf8'),h.c);
+ h.c.CITY_CONFIGS=w.ZadPrayerCities;
+ h.data.set('selected_prayer_city','gps');
+ w.ZadLocation={saved:()=>JSON.parse(h.data.get('gps_prayer_coords'))};
+ const calculate=w.calculateOfflinePrayers;
+ let used;
+ w.calculateOfflinePrayers=(config,today)=>{used=config;return calculate(config,today);};
+ for(const [lat,lng,zone,method] of [[30.04,31.23,'Africa/Cairo',5],[25.20,55.27,'Asia/Dubai',16]]) {
+  h.data.set('gps_prayer_coords',JSON.stringify({lat,lng}));
+  await h.c.fetchPrayerTimes('gps');
+  assert.equal(w.zadPrayerCalendarZone,zone);
+  assert.equal(used.methodId,method);
+  if (method === 16) {
+   assert.equal(used.offset.Dhuhr,3);
+   assert.equal(used.offset.Maghrib,3);
+  }
+  assert.equal(used.latitude,lat);
+  assert.equal(used.longitude,lng);
+  assert.equal(w.zadPrayerVerified,true);
+ }
+});
+test('iOS retains GPS parameters only for matching settings and location',async()=>{
+ const h=iosOffline(),w=h.c.window;
+ const gps=JSON.stringify({lat:30,lng:31});
+ h.data.set('selected_prayer_city','gps');
+ h.data.set('gps_prayer_coords',gps);
+ w.ZadLocation={saved:()=>JSON.parse(h.data.get('gps_prayer_coords'))};
+ h.data.set('zad_local_prayer_calculation',JSON.stringify({
+   context:JSON.stringify(['gps','','0',gps]),latitude:30,longitude:31,
+   timeZone:'Africa/Cairo',params:{Fajr:19.5,Isha:17.5},methodId:5
+ }));
+ await h.c.fetchPrayerTimes('gps');
+ assert.equal(w.zadPrayerVerified,true);
+ h.data.set('gps_prayer_coords',JSON.stringify({lat:25,lng:55}));
+ await h.c.fetchPrayerTimes('gps');
+ assert.equal(w.zadPrayerVerified,false);
+ assert.equal(h.fallback,1);
+});
+test('local calculation observes DST and the Asr school',()=>{
+ const calc=iosOffline().c.window.calculateOfflinePrayers;
+ const config={latitude:40.7,longitude:-74,timeZone:'America/New_York',params:{Fajr:15,Isha:15}};
+ const day=new Date(2026,2,7,12);
+ const result=calc(config,day);
+ assert.match(result.instants.Dhuhr,/2026-03-07T.*-05:00$/);
+ assert.match(result.future[0].Dhuhr,/2026-03-08T.*-04:00$/);
+ assert.ok(calc({...config,school:1},day).timings.Asr>result.timings.Asr);
+});
+test('full storage cannot hide valid network timings and pruning leaves settings intact',async()=>{
+ const h=setup({});
+ for(let i=0;i<20;i++) h.data.set('zad_alarm_calendar_v3:'+i,JSON.stringify({fetchedAt:i}));
+ Object.assign(h.c.localStorage,{length:h.data.size,key:i=>Array.from(h.data.keys())[i],
+   removeItem:k=>h.data.delete(k),setItem(){throw Error('quota');}});
+ await h.c.fetchPrayerTimes('Cairo');
+ h.requests[0].resolve({ok:true,json:async()=>calendar(updated)});
+ await flush();
+ assert.equal(h.renders.at(-1).Fajr,updated.Fajr);
+ assert.equal(h.data.get('selected_prayer_city'),'Cairo');
+ assert.equal(h.data.has('zad_alarm_calendar_v3:0'),false);
+ assert.equal(h.data.has('zad_alarm_calendar_v3:19'),true);
+});
 test('a downloaded calendar supplies the next date without internet or a daily cache', async () => {
  let now = new Date(2026, 10, 10, 12);
  class Clock extends Date {
@@ -125,12 +232,16 @@ test('GPS resolves its zone from the calendar before choosing the city day', asy
  await h.c.fetchPrayerTimes('gps');
  assert.equal(new URL(h.requests[0].url).searchParams.has('timezonestring'), false);
  const meta = {timezone:'America/New_York'};
- h.requests[0].resolve({ok:true,json:async()=>({code:200,data:[{meta}]})});
- await flush();
- assert.equal(new URL(h.requests[1].url).searchParams.get('month'), '11');
+ // A device west of UTC may already have requested November.
+ if (new URL(h.requests[0].url).searchParams.get('month') === '12') {
+  h.requests[0].resolve({ok:true,json:async()=>({code:200,data:[{meta}]})});
+  await flush();
+  assert.equal(h.requests.length,2);
+ }
+ assert.equal(new URL(h.requests.at(-1).url).searchParams.get('month'), '11');
  const data = [{meta}];
  data[29] = {meta,date:{gregorian:{date:'30-11-2026'}},timings:local};
- h.requests[1].resolve({ok:true,json:async()=>({code:200,data})});
+ h.requests.at(-1).resolve({ok:true,json:async()=>({code:200,data})});
  await flush();
  assert.equal(h.c.window.zadPrayerCalendarZone, 'America/New_York');
  assert.equal(h.renders.at(-1).Fajr, local.Fajr);

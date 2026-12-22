@@ -6,6 +6,32 @@ const source = fs.readFileSync('assets/js/extended-modules.js', 'utf8');
 const helpers = source.slice(source.indexOf('function getHomePrayerTimings()'), source.indexOf('/* ==========================================================================', source.indexOf('function initSmartTimelyReminders()')));
 const strip = fs.readFileSync('assets/js/home-prayer-display.js', 'utf8');
 const timings = { Fajr: '05:00', Sunrise: '06:30', Dhuhr: '12:00', Asr: '15:00', Maghrib: '18:00', Isha: '20:00' };
+
+test('home city waits for its catalogue and follows city and language changes', async () => {
+ const dom=new JSDOM('<span id="home-prayer-city" hidden><span id="home-prayer-city-name"></span></span>',{url:'https://home.test',runScripts:'outside-only'});
+ const w=dom.window,d=w.document;
+ try {
+  w.localStorage.setItem('zad_language','ar');
+  w.localStorage.setItem('selected_prayer_city','Cairo');
+  w.eval(strip);
+  assert.equal(d.getElementById('home-prayer-city').hidden,true);
+  for(const name of ['prayer-cities','i18n-dictionary','i18n'])w.eval(fs.readFileSync('assets/js/'+name+'.js','utf8'));
+  d.dispatchEvent(new w.Event('DOMContentLoaded'));
+  assert.equal(d.getElementById('home-prayer-city-name').textContent,'القاهرة (مصر)');
+  w.ZadI18n.set('en');
+  await new Promise(r=>setTimeout(r,0));
+  assert.equal(d.getElementById('home-prayer-city-name').textContent,'Cairo (Egypt)');
+  w.localStorage.setItem('selected_prayer_city','Riyadh');
+  d.dispatchEvent(new w.Event('zad:prayer-updated'));
+  assert.equal(d.getElementById('home-prayer-city-name').textContent,'Riyadh (Saudi Arabia)');
+  w.ZadI18n.set('ar');
+  await new Promise(r=>setTimeout(r,0));
+  assert.equal(d.getElementById('home-prayer-city-name').textContent,'الرياض (السعودية)');
+  w.localStorage.setItem('selected_prayer_city','gps');
+  d.dispatchEvent(new w.Event('zad:prayer-updated'));
+  assert.equal(d.getElementById('home-prayer-city-name').textContent,'موقعي');
+ }finally{w.close();}
+});
 test('home renders the daily verse and matching cached prayers before Firebase', () => {
     const page = fs.readFileSync('index.html', 'utf8');
     const earlyMarkup = page.slice(0, page.indexOf('<script src="https://www.gstatic.com/firebasejs/'));
@@ -151,7 +177,7 @@ test('home card renders saved same-day city timings before the rest of the app l
     try {
         w.prayerTimings=null;
         w.localStorage.setItem('selected_prayer_city','Cairo');
-        const signature=JSON.stringify(['Cairo','','0',null,w.Intl.DateTimeFormat().resolvedOptions().timeZone,new Date().getTimezoneOffset()]);
+        const signature=JSON.stringify(['Cairo','','0',null,w.Intl.DateTimeFormat().resolvedOptions().timeZone,new w.Date().getTimezoneOffset()]);
         const snapshot={date:new w.Date().toLocaleDateString('en-CA'),signature,timings};
         w.localStorage.setItem('zad_home_prayer_snapshot',JSON.stringify(snapshot));
         w.eval(strip);

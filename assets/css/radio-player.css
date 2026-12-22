@@ -4,11 +4,11 @@
 
 #radio-panel {
   --radio-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
-  --radio-mint: #38d39f;
-  --radio-mint-glow: rgba(56, 211, 159, 0.4);
-  --radio-bg: #0d1e1a;
-  --radio-card-bg: #14352b;
-  --radio-text-muted: #7e988e;
+  --radio-mint: #f5c644;
+  --radio-mint-glow: rgba(245, 198, 68, 0.38);
+  --radio-bg: #0c221b;
+  --radio-card-bg: #133128;
+  --radio-text-muted: #8aa59a;
   --radio-text-light: #f1f7f4;
   --volume-percent: 80%;
 
@@ -306,22 +306,22 @@
   min-height: 58px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: var(--radio-mint);
-  color: #0d261e !important;
-  border: 0;
+  background: linear-gradient(135deg, #fce28b 0%, #eab937 52%, #c99218 100%);
+  color: #10251e !important;
+  border: 1px solid #f7d978;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.35rem;
   cursor: pointer;
-  box-shadow: 0 0 25px var(--radio-mint-glow);
+  box-shadow: 0 4px 22px var(--radio-mint-glow);
   transition: transform 0.16s ease, box-shadow 0.2s ease;
   padding: 0;
 }
 
 #radio-panel #btn-radio-play:hover {
   transform: scale(1.06);
-  box-shadow: 0 0 32px rgba(56, 211, 159, 0.6);
+  box-shadow: 0 6px 28px rgba(245, 198, 68, 0.55);
 }
 
 #radio-panel #btn-radio-play:active {
@@ -538,7 +538,7 @@
 
 #radio-panel .radio-station-item.active {
   background: var(--radio-card-bg);
-  border-color: rgba(56, 211, 159, 0.2);
+  border-color: rgba(245, 198, 68, 0.42);
 }
 
 #radio-panel .radio-item-info {
@@ -724,8 +724,8 @@ body.zad-radio-host > :not(#live-radio-widget):not(#zad-radio-page) {
 html[data-theme="light"] #radio-panel,
 body.light-theme #radio-panel,
 [data-theme="light"] #radio-panel {
-  --radio-mint: #0ea67a;
-  --radio-mint-glow: rgba(14, 166, 122, 0.32);
+  --radio-mint: #0b5e49;
+  --radio-mint-glow: rgba(11, 94, 73, 0.28);
   --radio-bg: #ffffff;
   --radio-card-bg: #eaf4ef;
   --radio-text-muted: #5e776c;
@@ -970,7 +970,7 @@ html[data-theme="light"] #radio-panel .radio-station-item.active,
 body.light-theme #radio-panel .radio-station-item.active,
 [data-theme="light"] #radio-panel .radio-station-item.active {
   background: #eaf4ef !important;
-  border-color: rgba(14, 166, 122, 0.3) !important;
+  border-color: rgba(11, 94, 73, 0.34) !important;
 }
 
 html[data-theme="light"] #radio-panel .radio-item-title,

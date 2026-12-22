@@ -88,11 +88,16 @@
             } catch (e) {}
         }
 
-        // تحديث لون شريط الحالة في متصفحات الهواتف
+        // تحديث لون شريط الحالة في متصفحات الهواتف وتطبيق أندرويد الأصلي
         const metaTheme = document.querySelector('meta[name="theme-color"]');
         if (metaTheme) {
-            metaTheme.setAttribute('content', isLight ? '#F7F9F6' : '#081C17');
+            metaTheme.setAttribute('content', isLight ? '#F5FAF7' : '#081C17');
         }
+        try {
+            if (window.ZadNativeUI && typeof window.ZadNativeUI.setSystemTheme === 'function') {
+                window.ZadNativeUI.setSystemTheme(isLight);
+            }
+        } catch (e) {}
 
         // تحديث أيقونات التبديل عبر كامل عناصر الصفحة
         updateIcons(isLight);

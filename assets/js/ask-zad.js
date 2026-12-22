@@ -190,21 +190,27 @@
         // Retire credentials left by older client-side integrations.
         try { localStorage.removeItem('zad_gemini_api_key'); } catch (_) {}
 
-        // 1. حقن زر الإطلاق العائم إذا لم يكن موجوداً
+        // 1. حقن أو ربط زر الإطلاق العائم (يدعم وجود الزر مسبقاً في HTML لمنع أي قفزة في الشريط السفلي)
         for (const [selector, id] of [
             ['header.top .settings-header-actions', 'btn-ask-zad-header'],
             ['.mobilebar', 'btn-ask-zad-mobile']
         ]) {
             const nav = document.querySelector(selector);
-            if (!nav || document.getElementById(id)) continue;
-            const button = document.createElement('button');
-            button.id = id;
-            button.type = 'button';
+            if (!nav) continue;
             const inHeader = id === 'btn-ask-zad-header';
-            button.className = inHeader ? 'ask-zad-nav-button settings-action-btn' : 'ask-zad-nav-button';
-            button.setAttribute('aria-haspopup', 'dialog');
-            button.setAttribute('aria-controls', 'ask-zad-modal');
-            button.innerHTML = `<i class="fa-solid fa-comment-dots" aria-hidden="true"></i>${inHeader ? '' : '<span></span>'}`;
+            let button = document.getElementById(id);
+            const isExisting = Boolean(button);
+            if (!button) {
+                button = document.createElement('button');
+                button.id = id;
+                button.type = 'button';
+                button.className = inHeader ? 'ask-zad-nav-button settings-action-btn' : 'ask-zad-nav-button';
+                button.setAttribute('aria-haspopup', 'dialog');
+                button.setAttribute('aria-controls', 'ask-zad-modal');
+                button.innerHTML = `<i class="fa-solid fa-comment-dots" aria-hidden="true"></i>${inHeader ? '' : '<span></span>'}`;
+            }
+            if (button.dataset.askZadBound === '1') continue;
+            button.dataset.askZadBound = '1';
             const label = button.querySelector('span');
             const updateLabel = (language = window.ZadI18n?.language || document.documentElement.lang) => {
                 const labels = { ar: 'اسأل زاد', en: 'Ask Zad', ur: 'زاد سے پوچھیں' };
@@ -221,8 +227,10 @@
                 button.focus();
                 openChat();
             });
-            if (inHeader) nav.prepend(button);
-            else nav.appendChild(button);
+            if (!isExisting) {
+                if (inHeader) nav.prepend(button);
+                else nav.appendChild(button);
+            }
         }
 
         // 2. حقن نافذة المحادثة (Modal) إذا لم تكن موجودة

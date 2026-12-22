@@ -1483,6 +1483,8 @@
                         <div class="form-group">
                             <label class="form-label" for="notify-target-url">الصفحة أو القسم المستهدف عند النقر:</label>
                             <select id="notify-target-url" class="form-select">
+                                <option value="services.html#islamic-media?cat=reels">🎬 ريلز زاد المسلم (مقاطع قصيرة)</option>
+                                <option value="services.html#islamic-media">🎥 مكتبة المرئيات والبودكاست</option>
                                 <option value="services.html#quran-khatma?tab=mushaf">📖 المصحف الشريف وقراءة السور</option>
                                 <option value="services.html#prayer-times">🕌 مواقيت الصلاة والقبلة</option>
                                 <option value="services.html#azkar">📿 قسم الأذكار وحصن المسلم</option>
@@ -1852,6 +1854,7 @@
                                         <span style="color: var(--danger);">*</span>
                                     </label>
                                     <select id="media-input-category" class="form-select" required>
+                                        <option value="reels">🎬 ريلز زاد المسلم (9:16 عمودي)</option>
                                         <option value="podcast">🎙️ بودكاست إسلامي</option>
                                         <option value="quran">📖 تأملات وتدبر قرآني</option>
                                         <option value="reminder">💖 موعظة وترقيق قلوب</option>
@@ -1874,6 +1877,22 @@
                                         <span>شارة تمييز أو عدد المشاهدات</span>
                                     </label>
                                     <input type="text" id="media-input-badge" class="form-input" placeholder="مثال: الأكثر مشاهدة 🔥 (10M) أو حلقة استثنائية">
+                                </div>
+                            </div>
+
+                            <!-- Optional Social Links for Reels (TikTok & Facebook) -->
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                <div class="form-group">
+                                    <label class="form-label" for="media-input-tiktok">
+                                        <span>رابط تيك توك (اختياري للريلز)</span>
+                                    </label>
+                                    <input type="url" id="media-input-tiktok" class="form-input" placeholder="https://www.tiktok.com/@zadmuslimapp/video/..." dir="ltr" style="text-align: right;">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="media-input-facebook">
+                                        <span>رابط فيسبوك ريلز (اختياري)</span>
+                                    </label>
+                                    <input type="url" id="media-input-facebook" class="form-input" placeholder="https://www.facebook.com/reel/..." dir="ltr" style="text-align: right;">
                                 </div>
                             </div>
 
@@ -1914,6 +1933,10 @@
                             <i class="fa-solid fa-eraser"></i>
                             <span>تفريغ الحقول</span>
                         </button>
+                        <button type="button" class="btn btn-outline" id="btn-save-and-broadcast-media" style="border-color: var(--gold); color: var(--gold);">
+                            <i class="fa-solid fa-bell"></i>
+                            <span>حفظ وتجهيز إشعار 🔔</span>
+                        </button>
                         <button type="submit" class="btn btn-primary" id="btn-save-media-item">
                             <i class="fa-solid fa-cloud-arrow-up"></i>
                             <span id="btn-save-media-text">حفظ ونشر المقطع في زاد المسلم</span>
@@ -1939,6 +1962,9 @@
                     <div class="media-category-pills" id="admin-media-category-pills">
                         <button type="button" class="media-cat-pill active" data-cat="all">
                             <i class="fa-solid fa-layer-group"></i> <span>الكل</span>
+                        </button>
+                        <button type="button" class="media-cat-pill" data-cat="reels">
+                            <i class="fa-solid fa-clapperboard"></i> <span>ريلز زاد</span>
                         </button>
                         <button type="button" class="media-cat-pill" data-cat="podcast">
                             <i class="fa-solid fa-podcast"></i> <span>بودكاست</span>
@@ -3028,6 +3054,7 @@
         let adminMediaSearchQuery = "";
 
         const ADMIN_MEDIA_CATS = {
+            reels: { label: "ريلز زاد المسلم", icon: "fa-solid fa-clapperboard", color: "#f5c644" },
             podcast: { label: "بودكاست", icon: "fa-solid fa-podcast", color: "var(--gold)" },
             quran: { label: "قرآن وتدبر", icon: "fa-solid fa-book-quran", color: "#38bdf8" },
             reminder: { label: "موعظة", icon: "fa-solid fa-heart-pulse", color: "#f43f5e" },
@@ -3218,12 +3245,18 @@
             }
 
             document.getElementById("media-input-edit-id").value = item.id;
-            document.getElementById("media-input-url").value = `https://www.youtube.com/watch?v=${item.youtubeId}`;
+            document.getElementById("media-input-url").value = item.category === "reels"
+                ? `https://www.youtube.com/shorts/${item.youtubeId}`
+                : `https://www.youtube.com/watch?v=${item.youtubeId}`;
             document.getElementById("media-input-title").value = item.title || "";
             document.getElementById("media-input-speaker").value = item.speaker || "";
             document.getElementById("media-input-category").value = item.category || "podcast";
             document.getElementById("media-input-duration").value = item.duration || "";
             document.getElementById("media-input-badge").value = item.badge || item.views || "";
+            const tiktokInput = document.getElementById("media-input-tiktok");
+            const facebookInput = document.getElementById("media-input-facebook");
+            if (tiktokInput) tiktokInput.value = item.tiktokUrl || "";
+            if (facebookInput) facebookInput.value = item.facebookUrl || "";
             document.getElementById("media-input-desc").value = item.desc || "";
 
             // Update UI elements for Edit Mode
@@ -3264,7 +3297,8 @@
         }
 
         // Save (Add or Update) Media Item
-        async function saveMediaAdminItem() {
+        async function saveMediaAdminItem(options) {
+            const openBroadcastAfterSave = Boolean(options && options.openBroadcastAfterSave);
             const editId = document.getElementById("media-input-edit-id").value.trim();
             const urlOrId = document.getElementById("media-input-url").value.trim();
             const title = document.getElementById("media-input-title").value.trim();
@@ -3272,6 +3306,8 @@
             const category = document.getElementById("media-input-category").value;
             const duration = document.getElementById("media-input-duration").value.trim();
             const badge = document.getElementById("media-input-badge").value.trim();
+            const tiktokUrl = (document.getElementById("media-input-tiktok")?.value || "").trim();
+            const facebookUrl = (document.getElementById("media-input-facebook")?.value || "").trim();
             const desc = document.getElementById("media-input-desc").value.trim();
 
             const ytId = extractYouTubeId(urlOrId);
@@ -3302,9 +3338,12 @@
                 title: title,
                 speaker: speaker,
                 category: category,
-                duration: duration || "غير محدد",
-                badge: badge || "",
+                isReel: category === "reels",
+                duration: duration || (category === "reels" ? "0:59" : "غير محدد"),
+                badge: badge || (category === "reels" ? "ريل جديد 🎬" : ""),
                 views: badge || "",
+                tiktokUrl: tiktokUrl,
+                facebookUrl: facebookUrl,
                 desc: desc || "",
                 updatedAt: Date.now()
             };
@@ -3334,6 +3373,9 @@
                 resetMediaAdminForm();
                 renderAdminMediaList();
                 updateAdminMediaStats();
+                if (openBroadcastAfterSave) {
+                    broadcastMediaAdminItem(itemId);
+                }
             } catch(err) {
                 console.error("Save media error:", err);
                 showAdminToast("حدث خطأ أثناء الحفظ: " + (err.message || err), true);
@@ -3390,32 +3432,54 @@
             const item = allMedia.find(m => m.id === id);
             if (!item) return;
 
+            const isReel = item.category === "reels" || item.isReel === true;
+
             // Switch to Broadcast Tab
             const broadcastTabBtn = document.querySelector('.admin-tab-btn[data-tab="tab-broadcast"]');
             if (broadcastTabBtn) broadcastTabBtn.click();
 
-            // Populate broadcast inputs
-            const titleInput = document.getElementById("broadcast-title");
-            const bodyInput = document.getElementById("broadcast-body");
-            const urlInput = document.getElementById("broadcast-url");
+            // Populate real broadcast form inputs (#notify-title, #notify-body, #notify-target-url)
+            const titleInput = document.getElementById("notify-title");
+            const bodyInput = document.getElementById("notify-body");
+            const urlSelect = document.getElementById("notify-target-url");
 
             if (titleInput) {
-                titleInput.value = `🎥 مقطع مختار: ${item.title.substring(0, 45)}`;
+                titleInput.value = isReel
+                    ? `🎬 ريل جديد: ${item.title.substring(0, 48)}`
+                    : `🎥 مقطع مختار: ${item.title.substring(0, 45)}`;
             }
             if (bodyInput) {
-                bodyInput.value = `✨ ${item.speaker} • ${item.badge || item.desc.substring(0, 75) || 'شاهده الآن بجودة عالية في زاد المسلم 🌿'}`;
+                const snippet = item.desc ? item.desc.substring(0, 75) : "";
+                bodyInput.value = isReel
+                    ? `✨ ${item.speaker || "زاد المسلم"} • ${snippet || "شاهد الريل الآن داخل زاد المسلم في أقل من دقيقة 🌿"}`
+                    : `✨ ${item.speaker || "زاد المسلم"} • ${item.badge || snippet || "شاهده الآن بجودة عالية في زاد المسلم 🌿"}`;
             }
-            if (urlInput) {
-                urlInput.value = `index.html#subpart-media?play=${item.id}`;
+            if (urlSelect) {
+                const targetUrl = `services.html#islamic-media?play=${encodeURIComponent(item.id)}`;
+                let dynamicOpt = document.getElementById("notify-dynamic-media-opt");
+                if (!dynamicOpt) {
+                    dynamicOpt = document.createElement("option");
+                    dynamicOpt.id = "notify-dynamic-media-opt";
+                    urlSelect.insertBefore(dynamicOpt, urlSelect.firstChild);
+                }
+                dynamicOpt.value = targetUrl;
+                dynamicOpt.textContent = `${isReel ? "🎬 فتح الريل مباشرة:" : "🎥 فتح المقطع مباشرة:"} ${item.title.substring(0, 42)}`;
+                urlSelect.value = targetUrl;
+                urlSelect.dispatchEvent(new Event("change", { bubbles: true }));
             }
 
-            // Trigger preview update
-            const event = new Event('input', { bubbles: true });
-            if (titleInput) titleInput.dispatchEvent(event);
+            // Trigger live preview update
+            const inputEvent = new Event("input", { bubbles: true });
+            if (titleInput) titleInput.dispatchEvent(inputEvent);
+            if (bodyInput) bodyInput.dispatchEvent(inputEvent);
 
             // Smooth scroll to broadcast form
             window.scrollTo({ top: 0, behavior: "smooth" });
-            showAdminToast("تم تجهيز بيانات الإشعار لهذا المقطع! راجع المحتوى واضغط (إرسال) 🔔");
+            showAdminToast(
+                isReel
+                    ? "تم تجهيز إشعار الريل برابط التشغيل المباشر! راجع المعاينة واضغط (إرسال) 🔔"
+                    : "تم تجهيز بيانات الإشعار لهذا المقطع! راجع المحتوى واضغط (إرسال) 🔔"
+            );
         }
 
         // Update URL Preview & live auto-fetch
@@ -3425,11 +3489,18 @@
             const previewImg = document.getElementById("media-preview-img");
             const btnTest = document.getElementById("btn-test-live-preview");
 
-            const ytId = directId || extractYouTubeId(urlInput.value);
+            const rawVal = (urlInput && urlInput.value) ? urlInput.value.trim() : "";
+            const isShortUrl = /youtube\.com\/shorts\//i.test(rawVal);
+            const ytId = directId || extractYouTubeId(rawVal);
             if (ytId) {
                 if (statusEl) {
-                    statusEl.textContent = `معرّف يوتيوب: ${ytId} ✅`;
+                    statusEl.textContent = isShortUrl ? `ريل يوتيوب: ${ytId} 🎬` : `معرّف يوتيوب: ${ytId} ✅`;
                     statusEl.style.color = "var(--emerald)";
+                }
+                const editIdEl = document.getElementById("media-input-edit-id");
+                const catSelect = document.getElementById("media-input-category");
+                if (isShortUrl && (!editIdEl || !editIdEl.value) && catSelect) {
+                    catSelect.value = "reels";
                 }
                 if (previewImg) {
                     previewImg.src = `https://img.youtube.com/vi/${ytId}/mqdefault.jpg`;
@@ -3509,7 +3580,12 @@
 
             const btnSave = document.getElementById("btn-save-media-item");
             if (btnSave) {
-                btnSave.addEventListener("click", saveMediaAdminItem);
+                btnSave.addEventListener("click", () => saveMediaAdminItem({ openBroadcastAfterSave: false }));
+            }
+
+            const btnSaveAndBroadcast = document.getElementById("btn-save-and-broadcast-media");
+            if (btnSaveAndBroadcast) {
+                btnSaveAndBroadcast.addEventListener("click", () => saveMediaAdminItem({ openBroadcastAfterSave: true }));
             }
 
             const btnCancel = document.getElementById("btn-cancel-edit-media");

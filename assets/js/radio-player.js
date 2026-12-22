@@ -74,7 +74,7 @@ class RadioPlayer {
 class NativeRadioPlayer {
  constructor(audio,notify,stations){this.audio=audio;this.notify=notify;this.stations=stations;this.wanted=false;this.chain=Promise.resolve();this.state='paused';this.plugin=global.Capacitor.Plugins.RadioNative;
  this.poll=async()=>{if(document.hidden||this.busy||this.fallback||this.switching)return;try{const result=await this.plugin.getState();if(this.busy||this.fallback||this.switching)return;if(result.wanted||/^(offline|recitation)-/.test(result.id||''))this.station=this.stations.find(s=>s.id===result.id)||this.restoreRecording(result.id)||this.station;this.wanted=result.wanted;this.state=result.state;this.position=result.position;this.duration=result.duration;this.notify({...result,station:this.station});}catch{}};
- this.interval=setInterval(()=>{if(this.fallback&&this.deadline&&Date.now()>=this.deadline){this.deadline=0;this.fallback.stop();}else this.poll();},1500);document.addEventListener('visibilitychange',this.poll);this.poll();
+ this.interval=setInterval(()=>{if(this.fallback&&this.deadline&&Date.now()>=this.deadline){this.deadline=0;this.fallback.stop();}else if(this.wanted||this.state==='playing'||this.state==='connecting'||this.state==='buffering'){this.poll();}},1500);document.addEventListener('visibilitychange',this.poll);this.poll();
  }
  restoreRecording(id){
   const match=/^(offline|recitation)-(\d+)-(\d+)$/.exec(id||''),catalog=global.ZadOfflineCatalog;if(!match||!catalog)return null;

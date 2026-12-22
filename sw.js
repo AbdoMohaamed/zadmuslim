@@ -4,18 +4,21 @@
  * يمنع أخطاء التوجيه "Response served by service worker has redirections"
  */
 
-const CACHE_NAME = "zad-muslim-v268";
+const CACHE_NAME = "zad-muslim-v292";
 const QURAN_CACHE_NAME = "sadqah-quran-cache-v1";
 const ASSETS_TO_CACHE = [
-  "./assets/js/service-translations.js?v=2",
-  "./assets/js/extended-modules.js?v=52",
+  "./assets/css/mobile-layout.css?v=5",
+  "./assets/js/service-translations.js?v=3",
+  "./assets/js/extended-modules.js?v=56",
   "./assets/js/reading-font.js?v=7",
-  "./assets/js/i18n.js?v=20",
+  "./assets/js/i18n.js?v=22",
   "./assets/css/i18n.css?v=10",
-  "./assets/js/app.js?v=56",
+  "./assets/js/adhan-4.4.3/adhan.umd.min.js",
+  "./assets/js/offline-prayers.js?v=1",
+  "./assets/js/app.js?v=60",
   "./assets/css/loading-indicator.css?v=2",
-  "./assets/js/route-loading.js?v=3",
-  "./assets/js/i18n-dictionary.js?v=23",
+  "./assets/js/route-loading.js?v=5",
+  "./assets/js/i18n-dictionary.js?v=25",
   "./assets/css/quran-reading.css?v=4",
   "./assets/js/app-developer.js?v=6",
   "./assets/js/offline-audio-catalog.js?v=2",
@@ -48,26 +51,26 @@ const ASSETS_TO_CACHE = [
   "./assets/fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscRiyS.woff2",
   "./assets/fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscSCyS4J0.woff2",
   "./assets/css/reading-font.css?v=4",
-  "./assets/js/ask-zad.js?v=13",
+  "./assets/js/ask-zad.js?v=14",
   "./assets/js/ask-zad-knowledge.js?v=4",
-  "./assets/css/ask-zad.css?v=12",
-  "./assets/js/services-personal.js?v=6",
-  "./assets/css/services-personal.css?v=29",
+  "./assets/css/ask-zad.css?v=13",
+  "./assets/js/services-personal.js?v=7",
+  "./assets/css/services-personal.css?v=35",
   "./assets/js/hisn-data.js?v=2",
   "./assets/js/hisn-situations.js?v=3",
-  "./assets/js/brand-intro.js?v=1",
+  "./assets/js/brand-intro.js?v=2",
   "./assets/css/brand-intro.css?v=1",
   "./assets/branding/intro-logo.png",
   "./assets/icon-192.png?v=2",
   "./assets/icon-512.png?v=2",
   "./assets/icon.svg?v=2",
-  "./assets/js/radio-widget.js?v=4",
-  "./assets/js/radio-navigation.js?v=6",
+  "./assets/js/radio-widget.js?v=6",
+  "./assets/js/radio-navigation.js?v=7",
   "./assets/js/radio-stream-urls.js",
-  "./assets/css/radio-player.css?v=6",
+  "./assets/css/radio-player.css?v=7",
   "./assets/js/radio-player.js?v=7",
-  "./assets/js/location-service.js?v=2",
-  "./assets/css/style.css?v=136",
+  "./assets/js/location-service.js?v=3",
+  "./assets/css/style.css?v=137",
   "./assets/js/theme-controller.js",
   "./assets/css/user-tools.css?v=7",
   "./assets/js/data.js",
@@ -77,22 +80,22 @@ const ASSETS_TO_CACHE = [
   "./assets/js/daily-message-data.js?v=2",
   "./assets/js/radio-stations-data.js?v=8",
   "./assets/js/quiz-data.js?v=3",
-  "./assets/js/daily-quiz.js?v=4",
+  "./assets/js/daily-quiz.js?v=5",
   "./assets/js/islamic-stories-data.js?v=3",
   "./assets/js/media-data.js?v=2",
   "./assets/js/firebase-config.js",
-  "./assets/js/native-adhan-service.js?v=25",
-  "./assets/js/onesignal-service.js?v=4",
-  "./assets/js/quran.js?v=31",
+  "./assets/js/native-adhan-service.js?v=27",
+  "./assets/js/onesignal-service.js?v=6",
+  "./assets/js/quran.js?v=33",
   "./assets/js/home-daily-verse.js?v=1",
-  "./assets/js/home-prayer-display.js?v=4",
+  "./assets/js/home-prayer-display.js?v=7",
   "./assets/js/smart-khatma.js?v=4",
   "./assets/js/share-card-generator.js?v=7",
   "./assets/branding/app-logo.png",
   "./assets/js/mood-compass.js?v=2",
   "./assets/js/smart-tasbih.js?v=3",
   "./assets/js/prayer-guide.js?v=1",
-  "./assets/js/user-tools.js?v=16",
+  "./assets/js/user-tools.js?v=17",
   "./assets/js/zakat-calculator.js?v=1",
   "./assets/js/nearby-mosques.js?v=13",
   "./assets/js/wall-of-duas.js?v=2",
@@ -100,11 +103,11 @@ const ASSETS_TO_CACHE = [
   "./index.html",
   "./services.html",
   "./settings.html",
-  "./assets/js/settings-review.js?v=8",
-  "./assets/css/settings-review.css?v=12",
+  "./assets/js/settings-review.js?v=12",
+  "./assets/css/settings-review.css?v=15",
   "./assets/js/prayer-cities.js?v=3",
   "./privacy.html",
-  "./assets/js/user-tools.js?v=16",
+  "./assets/js/user-tools.js?v=17",
   "./assets/css/user-tools.css?v=7",
   "./assets/css/style.css",
   "./assets/images/logo.png",
@@ -268,6 +271,28 @@ self.addEventListener("fetch", (event) => {
   // 1. طلبات التنقل بين الصفحات (HTML Navigation)
   // حماية آيفون Safari من أخطاء الـ redirection
   if (event.request.mode === "navigate") {
+    // Public app shells are already precached for this release. Paint them without
+    // waiting for the network; keep a fresh copy for the next visit in the background.
+    if (parsedUrl.origin === self.location.origin && /\/(?:index|services|settings|privacy)\.html$/.test(parsedUrl.pathname)) {
+      const cacheKey = new URL(parsedUrl.pathname, self.location.origin).href;
+      const refreshed = fetch(event.request, { redirect: "follow" }).then(async response => {
+        const cleaned = cleanResponse(response);
+        if (cleaned?.status === 200) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(cacheKey, cleaned.clone());
+        }
+        return cleaned;
+      });
+      event.waitUntil(refreshed.catch(() => {}));
+      event.respondWith((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const cached = await cache.match(cacheKey);
+        if (cached) return cleanResponse(cached);
+        try { return await refreshed; }
+        catch { return new Response("Offline", { status: 503, statusText: "Offline" }); }
+      })());
+      return;
+    }
     event.respondWith(
       fetch(event.request, { redirect: "follow" })
         .then((networkResponse) => {

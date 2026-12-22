@@ -5,6 +5,15 @@
  const stored=()=>{try{return root.localStorage.getItem(KEY);}catch{return null;}};
  const detect=()=>{const value=(root.navigator.language||'ar').split('-')[0];return supported.includes(value)?value:'ar';};
  let language=supported.includes(stored())?stored():detect();
+ let hasTranslated=language!=='ar';
+ const loadSyncScript=src=>{try{const xhr=new root.XMLHttpRequest();xhr.open('GET',src,false);xhr.send(null);if(xhr.status>=200&&xhr.status<300&&xhr.responseText){(0,eval)(xhr.responseText);}}catch{}};
+ const ensureDictionaries=()=>{
+  if(typeof root.ZadEnsureTranslations!=='function'&&!root.ZadTranslations)loadSyncScript('assets/js/i18n-dictionary.js?v=24');
+  if(typeof root.ZadEnsureTranslations==='function')root.ZadEnsureTranslations();
+  if(doc.getElementById('services-directory')&&typeof root.ZadEnsureServiceTranslations!=='function'&&!root.ZadServiceMeanings)loadSyncScript('assets/js/service-translations.js?v=3');
+  if(typeof root.ZadEnsureServiceTranslations==='function')root.ZadEnsureServiceTranslations();
+ };
+ if(hasTranslated)ensureDictionaries();
  const pendingClass='zad-language-pending';
  // Inline protection works before external stylesheets load, including restored
  // back/forward snapshots. No JavaScript means no class and no hidden content.
@@ -14,7 +23,7 @@
  if(language!=='ar')doc.documentElement.classList.add(pendingClass);
  let startupTimeout=root.setTimeout(()=>doc.documentElement.classList.remove(pendingClass),3000);
  function ready(force=false){
-  if(force||(root.ZadTranslations&&doc.body?.childElementCount)){
+  if(force||((language==='ar'||root.ZadTranslations)&&doc.body?.childElementCount)){
    root.clearTimeout(startupTimeout);doc.documentElement.classList.remove(pendingClass);
   }
  }
@@ -160,12 +169,13 @@
   ,[/^المدينة الحالية: (.+)$/,name=>[`Current city: ${t(name,'en')}`,`موجودہ شہر: ${t(name,'ur')}`]]
   ,[/^صلاة (الفجر|الظهر|العصر|المغرب|العشاء)$/,name=>[`${t(name,'en')} prayer`,`${t(name,'ur')} کی نماز`]]
   ,[/^زاد المسلم © (\d{4}) • نسأل الله القبول(?: والإخلاص)?$/,year=>[`Zad Al Muslim © ${year} • May Allah accept this work`,`زاد المسلم © ${year} • اللہ یہ کام قبول فرمائے`]]
-  ,[/^منصة وتطبيق زاد المسلم • صدقة جارية لوجه الله تعالى • الإصدار ([\d.]+)$/,version=>[`Zad Al Muslim • An ongoing charity for Allah’s sake • Version ${version}`,`زاد المسلم • اللہ کے لیے صدقہ جاریہ • ورژن ${version}`]]
+  ,[/^(?:منصة وتطبيق|تطبيق) زاد المسلم • صدقة جارية لوجه الله تعالى • الإصدار ([\d.]+)$/,version=>[`Zad Al Muslim • An ongoing charity for Allah’s sake • Version ${version}`,`زاد المسلم • اللہ کے لیے صدقہ جاریہ • ورژن ${version}`]]
  ];
  const latinDigits=value=>value.replace(/[٠-٩۰-۹]/g,char=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(char)>=0?'٠١٢٣٤٥٦٧٨٩'.indexOf(char):'۰۱۲۳۴۵۶۷۸۹'.indexOf(char)));
  const englishHonorifics=value=>value.replace(/\s*ﷺ/g,' (peace be upon him)');
  function t(text,lang=language){
   if(lang==='ar')return text;
+  ensureDictionaries();
   const source=normalize(text),key=latinDigits(source),entry=root.ZadTranslations?.[source]||root.ZadTranslations?.[key]||root.ZadTranslations?.[key.replace(/[–—]/g,'-')];
   const digits=value=>lang==='en'?latinDigits(root.ZadServiceMeanings?englishHonorifics(value):value).replace(/([0-9])[٫]/g,'$1.').replace(/([0-9])[٬]/g,'$1,').replace(/٪/g,'%'):value;
   if(entry?.[lang])return digits(entry[lang]);
@@ -178,6 +188,7 @@
   return Array.from(node.childNodes||[],original).join('');
  }
  function renderText(node){
+  if(language==='ar'&&!hasTranslated)return;
   const parent=node.parentElement;if(!parent||parent.closest(skip))return;
   const quote=root.ZadServiceMeanings&&parent.closest(serviceQuotes);
   if(quote)renderServiceMeaning(quote);
@@ -205,9 +216,10 @@
   if(element.matches('p,h1,h2,h3,h4,h5,h6,blockquote,option,.category-desc,.category-result-count,.radio-station-name,.radio-station-desc,.radio-item-name,.radio-item-desc,.golden-player-title,.golden-index-name,.golden-index-meta,.offline-audio-status')&&!element.hasAttribute('dir'))element.dir='auto';
   if(element.matches(sacred+','+originalQuotes+','+serviceQuoteMarkup)){
    element.lang='ar';element.dir='rtl';
-   if(element.matches(serviceQuotes))renderServiceMeaning(element);
+   if(element.matches(serviceQuotes)&&hasTranslated)renderServiceMeaning(element);
    return;
   }
+  if(language==='ar'&&!hasTranslated)return;
   if(element.closest(attributeSkip+','+sacred+','+originalQuotes))return;
   const saved=attributes.get(element)||{};
   for(const name of ['title','aria-label','placeholder','alt']){
@@ -356,6 +368,7 @@
  }
  function set(value,persist=true){
   if(!supported.includes(value))return false;
+  if(value!=='ar'){hasTranslated=true;ensureDictionaries();}
   language=value;if(persist)try{root.localStorage.setItem(KEY,value);}catch{}
   apply();root.dispatchEvent(new root.CustomEvent('zad:language-change',{detail:{language}}));return true;
  }
@@ -392,15 +405,17 @@
    }
   });
   const observer=new root.MutationObserver(records=>{
+   const fastArabic=language==='ar'&&!hasTranslated;
    const changed=new Set();for(const record of records){
     if(record.type==='childList'){
-     record.addedNodes.forEach(node=>changed.add(node));
-     if(root.ZadServiceMeanings){
+     record.addedNodes.forEach(node=>{if(!fastArabic||node.nodeType===1)changed.add(node);});
+     if(!fastArabic&&root.ZadServiceMeanings){
       const quote=record.target.closest?.(serviceQuotes);
       if(quote)changed.add(quote);
      }
-    }else changed.add(record.target);
+    }else if(!fastArabic)changed.add(record.target);
    }
+   if(!changed.size)return;
    // Parsing adds parents and their descendants in the same batch. Scan each
    // subtree once rather than repeatedly translating the whole growing page.
    const branches=[...changed].filter(node=>{
@@ -417,7 +432,7 @@
    try{
     const current=supported.includes(stored())?stored():detect();
     if(current!==language)set(current,false);
-    else if(event?.persisted||event?.type==='popstate')apply();
+    else if(event?.persisted)apply();
     setupLanguageDropdowns();
    }finally{ready(doc.readyState!=='loading');}
   }

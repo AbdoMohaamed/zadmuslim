@@ -145,3 +145,34 @@ test('home shows the published question and keeps answers separate after a new s
         friend.close();
     }
 });
+
+test('dismiss only after answering, persist across reload, restore on next quiz day',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ const source=['quiz-data','daily-quiz'].map(name=>fs.readFileSync('assets/js/'+name+'.js','utf8')).join('\n');
+ let clock=20000*86400000;
+ const saved={};
+ for(let i=0;i<2;i++){
+  const {window:w}=new JSDOM(html,{url:'https://zad.test/',runScripts:'outside-only',pretendToBeVisual:true});
+  try{
+   Object.assign(w.localStorage,saved);
+   w.Date.now=()=>clock;
+   w.eval(source);
+   const get=id=>w.document.getElementById('daily-quiz'+id);
+   if(!i){
+    assert.equal(get('-dismiss'),null);
+    get('-open').click();
+    get('-options').querySelector('button').click();
+    assert.equal(get('').hidden,false);
+    get('-dismiss').click();
+    Object.assign(saved,w.localStorage);
+   }
+   assert.equal(get('').hidden,true);
+   if(i){
+    clock+=86400000;
+    w.dispatchEvent(new w.Event('pageshow'));
+    assert.equal(get('').hidden,false);
+    assert.equal(get('-dismiss'),null);
+   }
+  }finally{w.close();}
+ }
+});

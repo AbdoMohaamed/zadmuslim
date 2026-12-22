@@ -647,77 +647,77 @@
 /* Resume Card in Light Mode */
 html[data-theme="light"] .services-resume-button,
 body.light-theme .services-resume-button {
-  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%) !important;
-  border: 1.5px solid #10b981 !important;
-  color: #0f172a !important;
-  box-shadow: 0 4px 20px rgba(16, 185, 129, 0.12), 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+  background: linear-gradient(135deg, #f5faf7 0%, #ffffff 100%) !important;
+  border: 1.5px solid #c3d9ce !important;
+  color: #13332c !important;
+  box-shadow: 0 4px 18px rgba(7, 63, 53, 0.08), 0 1px 3px rgba(7, 63, 53, 0.04) !important;
 }
 
 html[data-theme="light"] .services-resume-button::before,
 body.light-theme .services-resume-button::before {
-  background: #ecfdf5 !important;
-  border: 1px solid #a7f3d0 !important;
+  background: #edf6f1 !important;
+  border: 1px solid #cce0d5 !important;
 }
 
 html[data-theme="light"] .services-resume-button strong,
 body.light-theme .services-resume-button strong {
-  color: #064e3b !important;
+  color: #073f35 !important;
 }
 
 html[data-theme="light"] .services-resume-button span,
 body.light-theme .services-resume-button span {
-  color: #047857 !important;
+  color: #4a665d !important;
 }
 
 html[data-theme="light"] .services-resume-button::after,
 body.light-theme .services-resume-button::after {
-  background: #059669 !important;
+  background: #073f35 !important;
   color: #ffffff !important;
-  border: 1px solid #047857 !important;
-  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3) !important;
+  border: 1px solid #073f35 !important;
+  box-shadow: 0 2px 8px rgba(7, 63, 53, 0.22) !important;
   font-weight: 800 !important;
 }
 
 html[data-theme="light"] .services-resume-button:hover,
 body.light-theme .services-resume-button:hover {
-  border-color: #059669 !important;
-  box-shadow: 0 8px 26px rgba(16, 185, 129, 0.22) !important;
+  border-color: #0b5e49 !important;
+  box-shadow: 0 8px 24px rgba(7, 63, 53, 0.14) !important;
 }
 
 html[data-theme="light"] .services-resume-button:hover::after,
 body.light-theme .services-resume-button:hover::after {
-  background: #047857 !important;
+  background: #0b5e49 !important;
   color: #ffffff !important;
 }
 
 /* Headings & Star in Light Mode */
 html[data-theme="light"] .services-personal h2,
 body.light-theme .services-personal h2 {
-  color: #0f172a !important;
+  color: #13332c !important;
   font-weight: 800 !important;
 }
 
 html[data-theme="light"] #services-favorites h2::before,
 body.light-theme #services-favorites h2::before {
-  color: #d97706 !important;
+  color: #c68a12 !important;
 }
 
 /* Shortcut Pills in Light Mode */
 html[data-theme="light"] .services-personal-links button,
 body.light-theme .services-personal-links button {
   background: #ffffff !important;
-  border: 1.5px solid #cbd5e1 !important;
-  color: #1e293b !important;
+  border: 1.5px solid #d5e4dc !important;
+  color: #13332c !important;
   font-weight: 700 !important;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+  box-shadow: 0 2px 6px rgba(7, 63, 53, 0.04) !important;
 }
 
 html[data-theme="light"] .services-personal-links button:hover,
 body.light-theme .services-personal-links button:hover {
-  background: #f0fdf4 !important;
-  border-color: #059669 !important;
-  color: #064e3b !important;
-  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.15) !important;
+  background: #eef6f1 !important;
+  border-color: #0b5e49 !important;
+  color: #073f35 !important;
+  box-shadow: 0 4px 12px rgba(7, 63, 53, 0.12) !important;
   transform: translateY(-1px);
 }
 
@@ -726,9 +726,9 @@ html[data-theme="light"] #services-hide-recent,
 body.light-theme #services-hide-recent,
 html[data-theme="light"] #services-show-recent,
 body.light-theme #services-show-recent {
-  background: rgba(5, 150, 105, 0.08) !important;
-  border: 1px solid rgba(5, 150, 105, 0.25) !important;
-  color: #047857 !important;
+  background: rgba(7, 63, 53, 0.07) !important;
+  border: 1px solid rgba(7, 63, 53, 0.22) !important;
+  color: #073f35 !important;
   border-radius: 9999px !important;
   font-weight: 700 !important;
   font-size: 0.78rem !important;
@@ -741,23 +741,23 @@ html[data-theme="light"] #services-hide-recent:hover,
 body.light-theme #services-hide-recent:hover,
 html[data-theme="light"] #services-show-recent:hover,
 body.light-theme #services-show-recent:hover {
-  background: rgba(5, 150, 105, 0.16) !important;
-  border-color: #059669 !important;
-  color: #064e3b !important;
+  background: rgba(7, 63, 53, 0.14) !important;
+  border-color: #0b5e49 !important;
+  color: #073f35 !important;
 }
 
 /* Status & Offline Badge in Light Mode */
 html[data-theme="light"] #services-offline-count,
 body.light-theme #services-offline-count {
-  background: rgba(5, 150, 105, 0.1) !important;
-  border: 1px solid rgba(5, 150, 105, 0.3) !important;
-  color: #065f46 !important;
+  background: #edf6f1 !important;
+  border: 1px solid #c3d9ce !important;
+  color: #073f35 !important;
   font-weight: 700 !important;
 }
 
 html[data-theme="light"] #services-personal-status,
 body.light-theme #services-personal-status {
-  color: #047857 !important;
+  color: #0b5e49 !important;
   font-weight: 700 !important;
 }
 
@@ -765,37 +765,37 @@ body.light-theme #services-personal-status {
 html[data-theme="light"] #services-directory .services-search-input,
 body.light-theme #services-directory .services-search-input {
   background: #ffffff !important;
-  border: 1.5px solid #cbd5e1 !important;
-  color: #0f172a !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05) !important;
+  border: 1.5px solid #d5e4dc !important;
+  color: #13332c !important;
+  box-shadow: 0 4px 14px rgba(7, 63, 53, 0.05) !important;
 }
 
 html[data-theme="light"] #services-directory .services-search-input:focus,
 body.light-theme #services-directory .services-search-input:focus {
-  border-color: #059669 !important;
-  box-shadow: 0 4px 20px rgba(5, 150, 105, 0.18), 0 0 0 3px rgba(5, 150, 105, 0.12) !important;
+  border-color: #0b5e49 !important;
+  box-shadow: 0 4px 18px rgba(7, 63, 53, 0.14), 0 0 0 3px rgba(11, 94, 73, 0.12) !important;
 }
 
 html[data-theme="light"] #services-directory .services-search-input::placeholder,
 body.light-theme #services-directory .services-search-input::placeholder {
-  color: #64748b !important;
+  color: #5b746a !important;
 }
 
 html[data-theme="light"] #services-directory .services-search-icon,
 body.light-theme #services-directory .services-search-icon {
-  color: #059669 !important;
+  color: #0b5e49 !important;
 }
 
 html[data-theme="light"] #services-clear-search,
 body.light-theme #services-clear-search {
-  background: #f1f5f9 !important;
-  color: #64748b !important;
+  background: #eef6f1 !important;
+  color: #4a665d !important;
 }
 
 html[data-theme="light"] #services-clear-search:hover,
 body.light-theme #services-clear-search:hover {
-  background: #e2e8f0 !important;
-  color: #0f172a !important;
+  background: #d5e4dc !important;
+  color: #13332c !important;
 }
 
 /* Category Filter Pills in Light Mode */
@@ -804,29 +804,29 @@ body.light-theme #services-directory .cat-pill-btn,
 html[data-theme="light"] #services-directory .category-more-btn,
 body.light-theme #services-directory .category-more-btn {
   background: #ffffff !important;
-  border: 1.5px solid #cbd5e1 !important;
-  color: #334155 !important;
+  border: 1.5px solid #d5e4dc !important;
+  color: #1e3f37 !important;
   font-weight: 700 !important;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+  box-shadow: 0 2px 6px rgba(7, 63, 53, 0.04) !important;
 }
 
 html[data-theme="light"] #services-directory .cat-pill-btn:hover,
 body.light-theme #services-directory .cat-pill-btn:hover,
 html[data-theme="light"] #services-directory .category-more-btn:hover,
 body.light-theme #services-directory .category-more-btn:hover {
-  background: #f0fdf4 !important;
-  border-color: #10b981 !important;
-  color: #064e3b !important;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.12) !important;
+  background: #eef6f1 !important;
+  border-color: #0b5e49 !important;
+  color: #073f35 !important;
+  box-shadow: 0 4px 12px rgba(7, 63, 53, 0.1) !important;
   transform: translateY(-1px);
 }
 
 html[data-theme="light"] #services-directory .cat-pill-btn.active,
 body.light-theme #services-directory .cat-pill-btn.active {
-  background: #075b45 !important;
-  border-color: #075b45 !important;
+  background: linear-gradient(135deg, #0b5e49 0%, #073f35 100%) !important;
+  border-color: #073f35 !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 14px rgba(7, 91, 69, 0.28) !important;
+  box-shadow: 0 4px 14px rgba(7, 63, 53, 0.26) !important;
   font-weight: 800 !important;
 }
 
@@ -834,75 +834,102 @@ body.light-theme #services-directory .cat-pill-btn.active {
 html[data-theme="light"] .service-card-shell .service-card,
 body.light-theme .service-card-shell .service-card {
   background: #ffffff !important;
-  border: 1.5px solid #e2e8f0 !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
+  border: 1.5px solid #d9e6df !important;
+  box-shadow: 0 4px 14px rgba(7, 63, 53, 0.04) !important;
   border-radius: 20px !important;
 }
 
 html[data-theme="light"] .service-card-shell .service-card:hover,
 body.light-theme .service-card-shell .service-card:hover {
-  border-color: #10b981 !important;
-  box-shadow: 0 10px 28px rgba(16, 185, 129, 0.15), 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+  border-color: #0b5e49 !important;
+  box-shadow: 0 10px 24px rgba(7, 63, 53, 0.12), 0 2px 8px rgba(7, 63, 53, 0.04) !important;
   transform: translateY(-3px) !important;
 }
 
 html[data-theme="light"] .service-card-shell .service-icon-box,
 body.light-theme .service-card-shell .service-icon-box {
-  background: #f0fdf4 !important;
-  border: 1px solid #d1fae5 !important;
-  color: #059669 !important;
+  background: #edf6f1 !important;
+  border: 1px solid #cce0d5 !important;
+  color: #073f35 !important;
 }
 
 html[data-theme="light"] .service-card-shell .service-info h3,
 body.light-theme .service-card-shell .service-info h3 {
-  color: #0f172a !important;
+  color: #13332c !important;
   font-weight: 800 !important;
 }
 
 html[data-theme="light"] .service-card-shell .service-info p,
 body.light-theme .service-card-shell .service-info p {
-  color: #475569 !important;
+  color: #4a665d !important;
   font-weight: 500 !important;
 }
 
 html[data-theme="light"] .service-card-shell .service-action-link,
 body.light-theme .service-card-shell .service-action-link {
-  color: #059669 !important;
+  color: #0b5e49 !important;
   font-weight: 700 !important;
 }
 
 html[data-theme="light"] .service-card-shell .service-card:hover .service-action-link,
 body.light-theme .service-card-shell .service-card:hover .service-action-link {
-  color: #047857 !important;
+  color: #073f35 !important;
 }
 
 /* Star Favorite in Light Mode */
 html[data-theme="light"] .service-favorite,
 body.light-theme .service-favorite {
   background: #ffffff !important;
-  border: 1.5px solid #e2e8f0 !important;
-  color: #94a3b8 !important;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06) !important;
+  border: 1.5px solid #d9e6df !important;
+  color: #7c968c !important;
+  box-shadow: 0 2px 6px rgba(7, 63, 53, 0.05) !important;
 }
 
 html[data-theme="light"] .service-favorite:hover,
 body.light-theme .service-favorite:hover {
-  background: #fefce8 !important;
-  border-color: #f59e0b !important;
-  color: #d97706 !important;
+  background: #fff9e6 !important;
+  border-color: #e2a824 !important;
+  color: #c68a12 !important;
 }
 
 html[data-theme="light"] .service-favorite[aria-pressed="true"],
 body.light-theme .service-favorite[aria-pressed="true"] {
-  background: #fef3c7 !important;
-  border-color: #f59e0b !important;
-  color: #d97706 !important;
-  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25) !important;
+  background: #fff3c4 !important;
+  border-color: #e2a824 !important;
+  color: #a66f06 !important;
+  box-shadow: 0 2px 8px rgba(214, 156, 28, 0.24) !important;
 }
 
 /* Extend hit areas to 44px without enlarging the visible circles. */
 .service-favorite::after { content:""; position:absolute; inset:-5px; border-radius:50%; }
 #services-clear-search::after { content:""; position:absolute; inset:-7px; border-radius:50%; }
+
+/* Prevent flash of Services Hub before direct hash entry (e.g. #daily-wird, #islamic-media) */
+html.zad-direct-service-entry header.top,
+html.zad-direct-service-entry #services-directory,
+html.zad-direct-service-entry #services-hub {
+  display: none !important;
+}
+html.zad-direct-service-entry .mobilebar a[href="services.html"].active {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #88a69a !important;
+}
+html[data-theme="dark"].zad-direct-service-entry[data-initial-service="daily-wird"] .mobilebar a[href="#daily-wird"],
+html[data-theme="dark"].zad-direct-service-entry[data-initial-service="islamic-media"] .mobilebar a[href="#islamic-media"] {
+  background: linear-gradient(135deg, rgba(245, 198, 68, 0.24), rgba(16, 62, 48, 0.42)) !important;
+  box-shadow: inset 0 0 0 1px rgba(245, 198, 68, 0.52), 0 3px 10px rgba(0, 0, 0, 0.2) !important;
+  color: #ffe89a !important;
+}
+html[data-theme="light"].zad-direct-service-entry[data-initial-service="daily-wird"] .mobilebar a[href="#daily-wird"],
+html[data-theme="light"].zad-direct-service-entry[data-initial-service="islamic-media"] .mobilebar a[href="#islamic-media"] {
+  background: linear-gradient(135deg, #0d6e55, #09523f) !important;
+  color: #ffffff !important;
+}
+html.zad-direct-service-entry[data-initial-service="daily-wird"] #daily-wird,
+html.zad-direct-service-entry[data-initial-service="islamic-media"] #islamic-media {
+  display: block !important;
+}
 
 /* One persistent return control replaces the page header inside a service. */
 body.single-service-mode header.top { display:none!important; }
@@ -923,12 +950,12 @@ html.android-device body.single-service-mode #serviceFocusHeader, .android-devic
 
 /* Category filters */
 #services-directory .category-filter-pills {
- --category-surface:#17372d; --category-border:#365347; --category-text:#ecf6f1; --category-active:#a6e3c3; --category-on-active:#123328;
+ --category-surface:#143229; --category-border:#2c4d40; --category-text:#ecf6f1; --category-active:#f5c644; --category-on-active:#10251e;
  display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; width:100%; max-width:100%; margin:12px auto 24px; padding:0; overflow:visible; background:none; border:0; border-radius:0; box-shadow:none; backdrop-filter:none;
 }
 html[data-theme="light"] #services-directory .category-filter-pills,
 body.light-theme #services-directory .category-filter-pills {
- --category-surface:#fff; --category-border:#e7e4d6; --category-text:#172c26; --category-active:#075b45; --category-on-active:#fff;
+ --category-surface:#fff; --category-border:#d5e4dc; --category-text:#13332c; --category-active:#073f35; --category-on-active:#fff;
 }
 #services-directory .category-filter-pills .cat-pill-btn,
 #services-directory .category-filter-pills .category-more-btn {
@@ -936,7 +963,7 @@ body.light-theme #services-directory .category-filter-pills {
 }
 #services-directory .category-filter-pills .cat-pill-btn:hover,
 #services-directory .category-filter-pills .category-more-btn:hover { border-color:var(--category-active); }
-#services-directory .category-filter-pills .cat-pill-btn.active { background:var(--category-active); border-color:var(--category-active); color:var(--category-on-active); }
+#services-directory .category-filter-pills .cat-pill-btn.active { background:linear-gradient(135deg, #fce28b 0%, #eab937 52%, #c99218 100%); border-color:#f7d978; color:var(--category-on-active); box-shadow:0 4px 14px rgba(234, 185, 55, 0.3), inset 0 1px 0 rgba(255, 250, 224, 0.72); font-weight:800; }
 #services-directory .category-filter-pills .category-more-btn[aria-expanded="true"],
 #services-directory .category-filter-pills .category-more-btn.has-active-child { border-color:var(--category-active); }
 #services-directory .category-filter-pills button:focus-visible { outline:2px solid var(--category-active); outline-offset:3px; }
@@ -946,7 +973,7 @@ body.light-theme #services-directory .category-filter-pills {
 #services-directory .services-extra-categories[hidden] { display:none!important; }
 #services-directory.is-filtering .services-personal { display:none; }
 html[data-theme="light"] #services-search-results,
-body.light-theme #services-search-results { background:#f0fdf4; border-color:#86efac; color:#166534; }
+body.light-theme #services-search-results { background:#eef6f1; border-color:#c3d9ce; color:#073f35; }
 @media(max-width:640px) {
  #services-directory .category-filter-pills { grid-template-columns:repeat(3,minmax(0,1fr)); margin:8px auto 18px; }
  #services-directory .services-extra-categories { grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -968,17 +995,21 @@ body.light-theme #services-search-results { background:#f0fdf4; border-color:#86
   animation: fadeInPills 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Keep result counts with their sections instead of separating the filters. */
+/* Keep search feedback visible as well as announced to screen readers. */
 #services-directory #services-search-results.services-results-announcement {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+  position: static;
+  width: auto;
+  height: auto;
+  padding: 10px 14px;
+  margin: 0 0 18px;
+  border: 1px solid var(--directory-edge);
+  border-radius: 12px;
+  color: var(--directory-focus);
+  background: var(--directory-card);
+  font-size: .88rem;
+}
+#services-directory #services-search-results:empty {
+  display: none;
 }
 #services-directory .category-title-wrap {
   --section-divider: rgba(214, 156, 28, 0.32);
@@ -1035,11 +1066,11 @@ html[data-theme="light"] #services-directory .services-page-desc,
 body.light-theme #services-directory .category-result-count,
 body.light-theme #services-directory .category-desc,
 body.light-theme #services-directory .service-info p,
-body.light-theme #services-directory .services-page-desc { color: #475569 !important; }
+body.light-theme #services-directory .services-page-desc { color: #4a665d !important; }
 
 #services-directory {
   --directory-card: #112e26;
-  --directory-edge: #2c493c;
+  --directory-edge: #27483d;
   --directory-focus: #f5c644;
   --directory-icon: #263f32;
 }
@@ -1047,9 +1078,9 @@ body.light-theme #services-directory .services-page-desc { color: #475569 !impor
 html[data-theme="light"] #services-directory,
 body.light-theme #services-directory {
   --directory-card: #fff;
-  --directory-edge: #dbe5dd;
-  --directory-focus: #14664e;
-  --directory-icon: #e9f3ed;
+  --directory-edge: #d5e4dc;
+  --directory-focus: #0b5e49;
+  --directory-icon: #edf6f1;
 }
 
 #services-directory .services-title-row {
@@ -1076,6 +1107,66 @@ body.light-theme #services-directory {
 #services-directory .services-page-title {
   font-size: clamp(1.65rem, 3vw, 2.4rem);
   line-height: 1.2;
+}
+
+#services-directory .services-discovery {
+  padding: clamp(16px, 3vw, 28px);
+  margin-block: 8px 28px;
+  border: 1px solid var(--directory-edge);
+  border-radius: 24px;
+  background: linear-gradient(135deg, var(--directory-icon), var(--directory-card) 65%);
+}
+
+#services-directory .services-discovery .section-head {
+  text-align: start;
+  justify-content: flex-start;
+}
+
+#services-directory .services-discovery .services-search-wrapper {
+  max-width: none;
+  margin: 20px 0 12px;
+}
+
+#services-directory .services-discovery .services-search-input {
+  min-height: 52px;
+  font: inherit;
+  font-size: 1rem;
+  padding-inline: 46px 52px;
+  background: var(--directory-card) !important;
+  border: 1px solid var(--directory-edge) !important;
+}
+
+#services-directory .services-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+#services-directory .services-discovery .services-search-icon {
+  right: auto;
+  left: auto;
+  inset-inline-start: 18px;
+}
+
+#services-directory .services-discovery .category-filter-pills {
+  margin-block: 16px 0 !important;
+  padding-block-start: 16px !important;
+  border-block-start: 1px solid var(--directory-edge);
+}
+
+#services-directory :is(.service-card, button, input):focus-visible {
+  outline: 2px solid var(--directory-focus) !important;
+  outline-offset: 3px;
+}
+
+#services-directory .no-results {
+  padding: 32px 16px;
+  border: 1px dashed var(--directory-edge);
+  border-radius: 20px;
+  background: var(--directory-card);
+}
+
+#services-directory .no-results button {
+  min-height: 44px;
+  margin-top: 12px;
 }
 
 #services-directory .services-search-input {
@@ -1117,120 +1208,19 @@ body.light-theme #services-directory {
 
 @media (min-width: 960px) {
   body.services-hub-mode #services-directory {
-    display: grid !important;
-    grid-template-columns: minmax(180px, 250px) minmax(0, 1fr);
-    column-gap: 32px;
-    align-items: start;
+    display: block !important;
     width: min(calc(100% - 72px), 1184px);
     max-width: none;
     padding-inline: 0;
   }
-
-  #services-directory > .section-head {
-    grid-area: 1 / 1;
-    text-align: start;
-  }
-
-  #services-directory .services-search-wrapper {
-    grid-area: 1 / 2;
-    align-self: end;
-    justify-self: start;
-    inline-size: 100%;
-    margin: 0 0 16px;
-  }
-
-  #services-directory .services-search-input {
-    border-radius: 16px;
-    box-shadow: none;
-  }
-
-  #services-directory .category-filter-pills {
-    grid-area: 2 / 1;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-    margin: 0;
-  }
-
-  #services-directory .category-filter-pills button {
-    justify-content: flex-start;
-    min-height: 46px;
-  }
-
-  #services-directory .category-filter-pills button:not(.active) {
-    background: transparent !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
-  }
-
-  #services-directory .category-filter-pills button:not(.active):hover {
-    border-color: var(--category-active) !important;
-  }
-
-  html[data-theme="light"] #services-directory .category-filter-pills button:not(.active):hover,
-  body.light-theme #services-directory .category-filter-pills button:not(.active):hover {
-    background: #eef8f3 !important;
-    border-color: #075b45 !important;
-    color: #073f35 !important;
-    transform: none;
-  }
-
-  #services-directory .services-extra-categories {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-    padding: 0;
-  }
-
-  #services-directory .category-filter-pills #services-more-categories {
-    display: none;
-  }
-
-  #services-directory .category-filter-pills .services-extra-categories[hidden] {
-    display: grid !important;
-  }
-
-  html[data-theme="dark"] #services-directory .category-filter-pills {
-    --category-active: #f5c644;
-    --category-on-active: #10251e;
-  }
-
-  html[data-theme="dark"] #services-directory .category-filter-pills .cat-pill-btn.active {
-    background: linear-gradient(135deg, #fce28b 0%, #eab937 52%, #c99218 100%);
-    border-color: #f7d978;
-    color: #10251e;
-    box-shadow: 0 4px 16px rgba(234, 185, 55, 0.34), inset 0 1px 0 rgba(255, 250, 224, 0.72);
-    font-weight: 800;
-  }
-
-  #services-directory .services-directory-content {
-    grid-area: 2 / 2;
-    min-inline-size: 0;
-  }
-
-  #services-directory .services-personal {
-    margin-block-start: 0;
-  }
-
-  #services-directory .category-block {
-    padding-inline: 0;
-    margin-block-end: 24px;
-  }
-
-  #services-directory .category-desc,
-  #services-directory .service-action-link {
-    display: none;
-  }
-
   #services-directory .services-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
   }
-
   #services-directory .service-card-shell .service-card {
-    min-height: 102px;
-    padding: 16px !important;
-    box-shadow: none;
+    min-height: 116px;
+    padding: 18px !important;
   }
-
 }
 
 @media (min-width: 1120px) {
@@ -1485,6 +1475,34 @@ html[data-theme="dark"],
 [data-theme="dark"] #services-directory .services-search-input:focus {
   border-color: #f5c644 !important;
   box-shadow: 0 6px 26px rgba(0, 0, 0, 0.45), 0 0 18px rgba(245, 198, 68, 0.34) !important;
+}
+
+[data-theme="dark"] #services-directory .services-search-icon {
+  color: #f5c644 !important;
+}
+
+[data-theme="dark"] #services-directory .category-badge {
+  background: rgba(245, 198, 68, 0.14) !important;
+  border: 1px solid rgba(245, 198, 68, 0.34) !important;
+  color: #ffe285 !important;
+}
+
+[data-theme="dark"] .service-view-section .section-tag {
+  color: #f5c644 !important;
+}
+
+[data-theme="dark"] .service-view-section .section-tag i {
+  color: #ffd966 !important;
+}
+
+[data-theme="dark"] #islamic-media .media-filter-btn.active,
+[data-theme="dark"] #azkar .azkar-tab-btn.active,
+[data-theme="dark"] #categorized-duas .duas-tab-btn.active,
+[data-theme="dark"] #quran-khatma .quran-tab-btn.active {
+  background: linear-gradient(135deg, rgba(245, 198, 68, 0.24), rgba(184, 134, 11, 0.14)) !important;
+  border-color: #f5c644 !important;
+  color: #ffe89a !important;
+  box-shadow: 0 3px 12px rgba(245, 198, 68, 0.22) !important;
 }
 
 [data-theme="dark"] #services-directory .category-title-wrap > [aria-hidden="true"] {
@@ -1796,4 +1814,831 @@ body.light-theme #seasons .season-card.is-next-season,
 html.light-theme #seasons .season-card.is-next-season {
   border-color: #e2a824 !important;
   box-shadow: 0 10px 26px rgba(214, 156, 28, 0.16) !important;
+}
+
+/* ==========================================================================
+   تطوير دليل الخدمات (Compact 2×2 Mobile Tiles, Category Accents, Quick Chips, Sticky Focus Bar)
+   ========================================================================== */
+
+/* 1. كبسولات الوصول السريع تحت البحث */
+.services-quick-chips {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start !important;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  margin: -4px 0 8px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.services-quick-chips::-webkit-scrollbar {
+  display: none;
+}
+#services-directory.is-filtering .services-quick-chips {
+  display: none;
+}
+.services-quick-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 8px 13px;
+  border-radius: 9999px;
+  background: rgba(240, 196, 70, 0.08);
+  border: 1px solid rgba(240, 196, 70, 0.22);
+  color: #dcebe3;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.18s ease, background 0.18s ease;
+}
+.services-quick-chip i {
+  color: #f0c446;
+  font-size: 0.74rem;
+}
+.services-quick-chip:hover {
+  border-color: rgba(245, 198, 68, 0.6);
+  background: rgba(245, 198, 68, 0.16);
+}
+.services-quick-chip:active {
+  transform: scale(0.95);
+}
+html[data-theme="light"] .services-quick-chip,
+body.light-theme .services-quick-chip,
+html.light-theme .services-quick-chip {
+  background: #fbf7eb;
+  border-color: #e6d39c;
+  color: #163a30;
+}
+html[data-theme="light"] .services-quick-chip i,
+body.light-theme .services-quick-chip i,
+html.light-theme .services-quick-chip i {
+  color: #b07708;
+}
+
+/* 2. شريط التصنيفات ودرج «المزيد» المنظم بدون تداخل أو قفز */
+#services-directory .category-filter-pills {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center;
+  justify-content: flex-start !important;
+  gap: 7px !important;
+  margin: 4px 0 14px !important;
+  padding: 2px 0 !important;
+  overflow: visible !important;
+}
+#services-directory .category-filter-pills > .cat-pill-btn,
+#services-directory .category-filter-pills > .category-more-btn {
+  flex: 0 0 auto !important;
+  min-height: 44px !important;
+  padding: 8px 14px !important;
+  border-radius: 9999px !important;
+  font-size: 0.86rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+}
+#services-directory .category-filter-pills > .category-more-btn {
+  border-color: rgba(245, 198, 68, 0.38) !important;
+  background: rgba(245, 198, 68, 0.08) !important;
+  color: #f6d97e !important;
+}
+#services-directory .category-filter-pills > .category-more-btn[aria-expanded="true"] {
+  background: rgba(245, 198, 68, 0.16) !important;
+  border-color: rgba(245, 198, 68, 0.65) !important;
+}
+html[data-theme="light"] #services-directory .category-filter-pills > .category-more-btn,
+body.light-theme #services-directory .category-filter-pills > .category-more-btn {
+  background: #fdf6e7 !important;
+  border-color: #e4c686 !important;
+  color: #8a5e14 !important;
+}
+
+#services-directory .services-extra-categories:not([hidden]) {
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin: 6px 0 2px !important;
+  padding: 12px 10px 10px !important;
+  border-radius: 18px !important;
+  background: linear-gradient(160deg, rgba(16, 46, 37, 0.94) 0%, rgba(9, 27, 21, 0.97) 100%) !important;
+  border: 1px solid rgba(245, 198, 68, 0.28) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28) !important;
+  box-sizing: border-box !important;
+  animation: extraDrawerFadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+#services-directory .services-extra-categories:not([hidden])::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 18%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(245, 198, 68, 0.65), transparent);
+}
+@keyframes extraDrawerFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+html[data-theme="light"] #services-directory .services-extra-categories:not([hidden]),
+body.light-theme #services-directory .services-extra-categories:not([hidden]) {
+  background: linear-gradient(160deg, #ffffff 0%, #f3f9f5 100%) !important;
+  border-color: #cde2d7 !important;
+  box-shadow: 0 8px 22px rgba(7, 63, 53, 0.08) !important;
+}
+#services-directory .services-extra-categories .cat-pill-btn {
+  --extra-accent: #f0c446;
+  --extra-soft: rgba(240, 196, 70, 0.16);
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 46px !important;
+  padding: 8px 10px !important;
+  border-radius: 13px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  justify-content: flex-start !important;
+  text-align: start !important;
+  gap: 9px !important;
+  font-size: 0.81rem !important;
+  font-weight: 800 !important;
+  color: #edf6f1 !important;
+  line-height: 1.25 !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease !important;
+}
+#services-directory .services-extra-categories .cat-pill-btn:active {
+  transform: scale(0.96) !important;
+}
+#services-directory .services-extra-categories .cat-pill-btn[data-category-filter="الورد والمتابعة"] {
+  --extra-accent: #4ade80; --extra-soft: rgba(34, 197, 94, 0.18);
+}
+#services-directory .services-extra-categories .cat-pill-btn[data-category-filter="المواسم والتقويم"] {
+  --extra-accent: #38bdf8; --extra-soft: rgba(56, 189, 248, 0.18);
+}
+#services-directory .services-extra-categories .cat-pill-btn[data-category-filter="المعرفة الإسلامية"] {
+  --extra-accent: #c084fc; --extra-soft: rgba(168, 85, 247, 0.18);
+}
+#services-directory .services-extra-categories .cat-pill-btn[data-category-filter="التحديات"] {
+  --extra-accent: #fb923c; --extra-soft: rgba(249, 115, 22, 0.18);
+}
+#services-directory .services-extra-categories .cat-pill-btn[data-category-filter="الزكاة"] {
+  --extra-accent: #2dd4bf; --extra-soft: rgba(16, 185, 129, 0.18);
+}
+#services-directory .services-extra-categories .cat-pill-btn[data-category-filter="للمتوفى"] {
+  --extra-accent: #f472b6; --extra-soft: rgba(236, 72, 153, 0.16);
+}
+#services-directory .services-extra-categories .cat-pill-btn i {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  border-radius: 9px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--extra-soft) !important;
+  color: var(--extra-accent) !important;
+  font-size: 0.88rem !important;
+  flex-shrink: 0 !important;
+}
+#services-directory .services-extra-categories .cat-pill-btn.active {
+  background: linear-gradient(135deg, #fce28b 0%, #eab937 52%, #c99218 100%) !important;
+  border-color: #f7d978 !important;
+  color: #14241d !important;
+  box-shadow: 0 4px 14px rgba(234, 185, 55, 0.3) !important;
+}
+#services-directory .services-extra-categories .cat-pill-btn.active i {
+  background: rgba(20, 36, 29, 0.14) !important;
+  color: #14241d !important;
+}
+html[data-theme="light"] #services-directory .services-extra-categories .cat-pill-btn:not(.active),
+body.light-theme #services-directory .services-extra-categories .cat-pill-btn:not(.active) {
+  background: #ffffff !important;
+  border-color: #dcebe3 !important;
+  color: #14362c !important;
+  box-shadow: 0 2px 6px rgba(7, 63, 53, 0.04) !important;
+}
+html[data-theme="light"] #services-directory .services-extra-categories .cat-pill-btn[data-category-filter="الورد والمتابعة"]:not(.active) { --extra-accent: #15803d; }
+html[data-theme="light"] #services-directory .services-extra-categories .cat-pill-btn[data-category-filter="المواسم والتقويم"]:not(.active) { --extra-accent: #0369a1; }
+html[data-theme="light"] #services-directory .services-extra-categories .cat-pill-btn[data-category-filter="المعرفة الإسلامية"]:not(.active) { --extra-accent: #7c3aed; }
+html[data-theme="light"] #services-directory .services-extra-categories .cat-pill-btn[data-category-filter="التحديات"]:not(.active) { --extra-accent: #c2410c; }
+html[data-theme="light"] #services-directory .services-extra-categories .cat-pill-btn[data-category-filter="الزكاة"]:not(.active) { --extra-accent: #047857; }
+html[data-theme="light"] #services-directory .services-extra-categories .cat-pill-btn[data-category-filter="للمتوفى"]:not(.active) { --extra-accent: #be185d; }
+html[data-theme="light"] #services-directory .services-extra-categories .cat-pill-btn.active,
+body.light-theme #services-directory .services-extra-categories .cat-pill-btn.active {
+  background: linear-gradient(135deg, #0b5e49 0%, #073f35 100%) !important;
+  border-color: #073f35 !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] #services-directory .services-extra-categories .cat-pill-btn.active i,
+body.light-theme #services-directory .services-extra-categories .cat-pill-btn.active i {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffe285 !important;
+}
+
+/* 2.5 تطوير بطاقة «مفضلتك» و«استخدمتها مؤخراً» بتصميم ملكي مع أيقونات ملونة */
+#services-directory .services-personal {
+  margin: 4px auto 16px !important;
+  gap: 10px !important;
+}
+#services-directory #services-favorites:not([hidden]),
+#services-directory #services-recent:not([hidden]) {
+  position: relative;
+  overflow: hidden;
+  padding: 12px 12px 11px !important;
+  border-radius: 18px !important;
+  background: linear-gradient(155deg, rgba(18, 48, 39, 0.9) 0%, rgba(10, 29, 23, 0.96) 100%) !important;
+  border: 1px solid rgba(245, 198, 68, 0.28) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22) !important;
+}
+#services-directory #services-favorites:not([hidden])::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 16%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(245, 198, 68, 0.7), transparent);
+}
+#services-directory #services-recent:not([hidden]) {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14) !important;
+}
+html[data-theme="light"] #services-directory #services-favorites:not([hidden]),
+body.light-theme #services-directory #services-favorites:not([hidden]) {
+  background: linear-gradient(155deg, #ffffff 0%, #fbf7eb 100%) !important;
+  border-color: #e6d198 !important;
+  box-shadow: 0 4px 16px rgba(176, 119, 8, 0.08) !important;
+}
+html[data-theme="light"] #services-directory #services-recent:not([hidden]),
+body.light-theme #services-directory #services-recent:not([hidden]) {
+  background: #ffffff !important;
+  border-color: #d9e9e0 !important;
+  box-shadow: 0 3px 12px rgba(7, 63, 53, 0.05) !important;
+}
+#services-directory #services-favorites h2,
+#services-directory #services-recent h2 {
+  font-size: 0.84rem !important;
+  font-weight: 800 !important;
+  margin: 0 0 9px !important;
+}
+#services-directory #services-recent .services-personal-heading {
+  margin-bottom: 8px !important;
+}
+#services-directory #services-recent .services-personal-heading h2 {
+  margin: 0 !important;
+}
+#services-directory #services-favorites .services-personal-links {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+#services-directory #services-favorites .services-personal-links:has(> button:only-child) {
+  grid-template-columns: 1fr !important;
+}
+#services-directory #services-recent .services-personal-links {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 7px !important;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+#services-directory #services-recent .services-personal-links::-webkit-scrollbar {
+  display: none;
+}
+#services-directory .services-personal-links button {
+  --fav-accent: #f0c446;
+  --fav-soft: rgba(240, 196, 70, 0.16);
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 9px !important;
+  min-height: 44px !important;
+  padding: 7px 10px !important;
+  border-radius: 13px !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  color: #f2f8f5 !important;
+  font-size: 0.82rem !important;
+  font-weight: 800 !important;
+  text-align: start !important;
+  line-height: 1.25 !important;
+  transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease !important;
+}
+#services-directory #services-recent .services-personal-links button {
+  flex: 0 0 auto !important;
+  min-height: 38px !important;
+  padding: 5px 11px 5px 8px !important;
+  border-radius: 9999px !important;
+  white-space: nowrap !important;
+  font-size: 0.79rem !important;
+}
+#services-directory .services-personal-links button:active {
+  transform: scale(0.96) !important;
+}
+#services-directory .services-personal-links button[data-category="القرآن الكريم"] { --fav-accent: #34d399; --fav-soft: rgba(16, 185, 129, 0.18); }
+#services-directory .services-personal-links button[data-category="الصلاة"] { --fav-accent: #f5c644; --fav-soft: rgba(245, 198, 68, 0.18); }
+#services-directory .services-personal-links button[data-category="الأذكار"] { --fav-accent: #fbbf24; --fav-soft: rgba(251, 191, 36, 0.18); }
+#services-directory .services-personal-links button[data-category="الدعاء والسكينة"] { --fav-accent: #2dd4bf; --fav-soft: rgba(20, 184, 166, 0.18); }
+#services-directory .services-personal-links button[data-category="الورد والمتابعة"] { --fav-accent: #4ade80; --fav-soft: rgba(34, 197, 94, 0.18); }
+#services-directory .services-personal-links button[data-category="المواسم والتقويم"] { --fav-accent: #38bdf8; --fav-soft: rgba(56, 189, 248, 0.18); }
+#services-directory .services-personal-links button[data-category="المعرفة الإسلامية"] { --fav-accent: #c084fc; --fav-soft: rgba(168, 85, 247, 0.18); }
+#services-directory .services-personal-links button[data-category="التحديات"] { --fav-accent: #fb923c; --fav-soft: rgba(249, 115, 22, 0.18); }
+#services-directory .services-personal-links button[data-category="الزكاة"] { --fav-accent: #2dd4bf; --fav-soft: rgba(16, 185, 129, 0.18); }
+#services-directory .services-personal-links button[data-category="للمتوفى"] { --fav-accent: #f472b6; --fav-soft: rgba(236, 72, 153, 0.16); }
+
+#services-directory .personal-chip-icon {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--fav-soft);
+  color: var(--fav-accent);
+  font-size: 0.86rem;
+  flex-shrink: 0;
+}
+#services-directory #services-recent .personal-chip-icon {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  border-radius: 9999px;
+  font-size: 0.74rem;
+}
+#services-directory .personal-chip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-theme="light"] #services-directory .services-personal-links button,
+body.light-theme #services-directory .services-personal-links button {
+  background: #ffffff !important;
+  border-color: #dceae2 !important;
+  color: #14362c !important;
+  box-shadow: 0 2px 7px rgba(7, 63, 53, 0.05) !important;
+}
+html[data-theme="light"] #services-directory .services-personal-links button[data-category="القرآن الكريم"] { --fav-accent: #059669; }
+html[data-theme="light"] #services-directory .services-personal-links button[data-category="الصلاة"] { --fav-accent: #b07708; }
+html[data-theme="light"] #services-directory .services-personal-links button[data-category="الأذكار"] { --fav-accent: #b45309; }
+html[data-theme="light"] #services-directory .services-personal-links button[data-category="الدعاء والسكينة"] { --fav-accent: #0f766e; }
+html[data-theme="light"] #services-directory .services-personal-links button[data-category="الورد والمتابعة"] { --fav-accent: #15803d; }
+html[data-theme="light"] #services-directory .services-personal-links button[data-category="المواسم والتقويم"] { --fav-accent: #0369a1; }
+html[data-theme="light"] #services-directory .services-personal-links button[data-category="المعرفة الإسلامية"] { --fav-accent: #7c3aed; }
+html[data-theme="light"] #services-directory .services-personal-links button[data-category="التحديات"] { --fav-accent: #c2410c; }
+html[data-theme="light"] #services-directory .services-personal-links button[data-category="الزكاة"] { --fav-accent: #047857; }
+html[data-theme="light"] #services-directory .services-personal-links button[data-category="للمتوفى"] { --fav-accent: #be185d; }
+
+@media (max-width: 680px) {
+  #services-directory .category-filter-pills {
+    gap: 6px !important;
+    margin: 2px 0 12px !important;
+  }
+  #services-directory .category-filter-pills > .cat-pill-btn,
+  #services-directory .category-filter-pills > .category-more-btn {
+    min-height: 35px !important;
+    padding: 5px 11px !important;
+    font-size: 0.79rem !important;
+  }
+  #services-directory .services-extra-categories:not([hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    padding: 9px !important;
+  }
+  #services-directory .services-extra-categories .cat-pill-btn {
+    min-height: 40px !important;
+    padding: 7px 10px !important;
+    font-size: 0.78rem !important;
+  }
+  #services-directory .services-page-desc {
+    display: none !important;
+  }
+  #services-directory #services-total {
+    font-size: 0.72rem !important;
+    padding: 3px 9px !important;
+    opacity: 0.85;
+  }
+  #services-directory .services-search-wrapper {
+    margin-bottom: 10px !important;
+  }
+}
+
+/* 3. ألوان أيقونات مميزة لكل تصنيف */
+#services-directory .category-block {
+  --cat-accent: #f0c446;
+  --cat-accent-soft: rgba(240, 196, 70, 0.15);
+  --cat-accent-border: rgba(240, 196, 70, 0.34);
+  margin-bottom: 22px;
+}
+#services-directory .category-block[data-category="القرآن الكريم"] {
+  --cat-accent: #34d399;
+  --cat-accent-soft: rgba(16, 185, 129, 0.16);
+  --cat-accent-border: rgba(52, 211, 153, 0.36);
+}
+#services-directory .category-block[data-category="الصلاة"] {
+  --cat-accent: #f5c644;
+  --cat-accent-soft: rgba(245, 198, 68, 0.16);
+  --cat-accent-border: rgba(245, 198, 68, 0.36);
+}
+#services-directory .category-block[data-category="الأذكار"] {
+  --cat-accent: #fbbf24;
+  --cat-accent-soft: rgba(251, 191, 36, 0.16);
+  --cat-accent-border: rgba(251, 191, 36, 0.36);
+}
+#services-directory .category-block[data-category="الدعاء والسكينة"] {
+  --cat-accent: #2dd4bf;
+  --cat-accent-soft: rgba(20, 184, 166, 0.16);
+  --cat-accent-border: rgba(45, 212, 191, 0.36);
+}
+#services-directory .category-block[data-category="الورد والمتابعة"] {
+  --cat-accent: #4ade80;
+  --cat-accent-soft: rgba(34, 197, 94, 0.16);
+  --cat-accent-border: rgba(74, 222, 128, 0.36);
+}
+#services-directory .category-block[data-category="المواسم والتقويم"] {
+  --cat-accent: #38bdf8;
+  --cat-accent-soft: rgba(56, 189, 248, 0.16);
+  --cat-accent-border: rgba(56, 189, 248, 0.36);
+}
+#services-directory .category-block[data-category="المعرفة الإسلامية"] {
+  --cat-accent: #c084fc;
+  --cat-accent-soft: rgba(168, 85, 247, 0.16);
+  --cat-accent-border: rgba(192, 132, 252, 0.36);
+}
+#services-directory .category-block[data-category="التحديات"] {
+  --cat-accent: #fb923c;
+  --cat-accent-soft: rgba(249, 115, 22, 0.16);
+  --cat-accent-border: rgba(251, 146, 60, 0.36);
+}
+#services-directory .category-block[data-category="الزكاة"] {
+  --cat-accent: #2dd4bf;
+  --cat-accent-soft: rgba(16, 185, 129, 0.16);
+  --cat-accent-border: rgba(45, 212, 191, 0.36);
+}
+#services-directory .category-block[data-category="للمتوفى"] {
+  --cat-accent: #f472b6;
+  --cat-accent-soft: rgba(236, 72, 153, 0.15);
+  --cat-accent-border: rgba(244, 114, 182, 0.34);
+}
+
+#services-directory .category-block .service-icon-box {
+  background: var(--cat-accent-soft) !important;
+  border-color: var(--cat-accent-border) !important;
+  color: var(--cat-accent) !important;
+}
+#services-directory .category-block .service-icon-box i {
+  color: var(--cat-accent) !important;
+}
+#services-directory .category-block .category-title-wrap > span i {
+  color: var(--cat-accent);
+}
+
+html[data-theme="light"] #services-directory .category-block[data-category="القرآن الكريم"],
+body.light-theme #services-directory .category-block[data-category="القرآن الكريم"] { --cat-accent: #059669; }
+html[data-theme="light"] #services-directory .category-block[data-category="الصلاة"],
+body.light-theme #services-directory .category-block[data-category="الصلاة"] { --cat-accent: #b07708; }
+html[data-theme="light"] #services-directory .category-block[data-category="الأذكار"],
+body.light-theme #services-directory .category-block[data-category="الأذكار"] { --cat-accent: #b45309; }
+html[data-theme="light"] #services-directory .category-block[data-category="الدعاء والسكينة"],
+body.light-theme #services-directory .category-block[data-category="الدعاء والسكينة"] { --cat-accent: #0f766e; }
+html[data-theme="light"] #services-directory .category-block[data-category="الورد والمتابعة"],
+body.light-theme #services-directory .category-block[data-category="الورد والمتابعة"] { --cat-accent: #15803d; }
+html[data-theme="light"] #services-directory .category-block[data-category="المواسم والتقويم"],
+body.light-theme #services-directory .category-block[data-category="المواسم والتقويم"] { --cat-accent: #0369a1; }
+html[data-theme="light"] #services-directory .category-block[data-category="المعرفة الإسلامية"],
+body.light-theme #services-directory .category-block[data-category="المعرفة الإسلامية"] { --cat-accent: #7c3aed; }
+html[data-theme="light"] #services-directory .category-block[data-category="التحديات"],
+body.light-theme #services-directory .category-block[data-category="التحديات"] { --cat-accent: #c2410c; }
+html[data-theme="light"] #services-directory .category-block[data-category="الزكاة"],
+body.light-theme #services-directory .category-block[data-category="الزكاة"] { --cat-accent: #047857; }
+html[data-theme="light"] #services-directory .category-block[data-category="للمتوفى"],
+body.light-theme #services-directory .category-block[data-category="للمتوفى"] { --cat-accent: #be185d; }
+
+/* 4. شبكة بطاقات 2×2 مضغوطة وأنيقة على الموبايل */
+@media (max-width: 680px) {
+  #services-directory .services-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  #services-directory .services-grid:has(> .service-card-shell:only-child) {
+    grid-template-columns: 1fr !important;
+  }
+  #services-directory .service-card-shell {
+    position: relative;
+    display: flex;
+    min-width: 0;
+  }
+  #services-directory .services-grid > .service-card-shell.is-last-visible-odd {
+    grid-column: 1 / -1;
+  }
+  #services-directory .service-card {
+    width: 100%;
+    min-height: 112px;
+    padding: 12px 12px 11px !important;
+    border-radius: 16px !important;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 5px;
+    background: linear-gradient(155deg, rgba(18, 48, 39, 0.92) 0%, rgba(10, 30, 24, 0.96) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18) !important;
+    transition: transform 0.14s ease, border-color 0.18s ease !important;
+  }
+  html[data-theme="light"] #services-directory .service-card,
+  body.light-theme #services-directory .service-card {
+    background: #ffffff !important;
+    border-color: #dcebe3 !important;
+    box-shadow: 0 3px 12px rgba(7, 63, 53, 0.05) !important;
+  }
+  #services-directory .service-card:active {
+    transform: scale(0.97) !important;
+    border-color: var(--cat-accent-border) !important;
+  }
+  #services-directory .service-card-top {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 7px !important;
+    width: 100%;
+  }
+  #services-directory .services-grid > .service-card-shell.is-last-visible-odd .service-card,
+  #services-directory .services-grid:has(> .service-card-shell:only-child) .service-card {
+    min-height: 74px;
+    padding: 11px 13px !important;
+  }
+  #services-directory .services-grid > .service-card-shell.is-last-visible-odd .service-card-top,
+  #services-directory .services-grid:has(> .service-card-shell:only-child) .service-card-top {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding-inline-end: 42px;
+  }
+  #services-directory .service-icon-box {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    border-radius: 11px !important;
+    font-size: 1rem !important;
+  }
+  #services-directory .service-info {
+    width: 100%;
+    min-width: 0;
+  }
+  #services-directory .service-info h3 {
+    font-size: 0.9rem !important;
+    line-height: 1.6 !important;
+    margin: 0 0 2px !important;
+  }
+  #services-directory .service-info p,
+  #services-directory .service-card[href="#quran-khatma?tab=mushaf"] .service-info p {
+    font-size: 0.8rem !important;
+    line-height: 1.65 !important;
+    margin: 0 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  #services-directory .service-action-link {
+    display: none !important;
+  }
+  #services-directory .service-live-badge {
+    margin-top: 5px !important;
+    font-size: 0.68rem !important;
+    padding: 2px 8px !important;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #services-directory .service-card-shell > .service-favorite {
+    position: absolute !important;
+    top: 6px !important;
+    inset-inline-end: 6px !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    padding: 0 !important;
+    font-size: 0.96rem !important;
+    border-radius: 9999px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    opacity: 0.85;
+    transform: none !important;
+  }
+  #services-directory .service-card-shell > .service-favorite[aria-pressed="true"] {
+    opacity: 1 !important;
+    color: #f5c644 !important;
+    background: rgba(245, 198, 68, 0.14) !important;
+  }
+  #services-directory .category-block {
+    margin-bottom: 18px !important;
+  }
+  #services-directory .category-title-wrap {
+    margin-bottom: 9px !important;
+    padding-bottom: 6px !important;
+  }
+  #services-directory .category-desc {
+    display: none !important;
+  }
+  #services-directory {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* 6. إصلاح أشرطة التبويب الأفقية وتناسق الخدمات الداخلية على الموبايل */
+.nawawi-filter-bar,
+.wall-filters-scroll,
+.tasbih-athkar-carousel,
+.mosques-radius-bar {
+  justify-content: flex-start !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.nawawi-filter-bar::-webkit-scrollbar,
+.wall-filters-scroll::-webkit-scrollbar,
+.tasbih-athkar-carousel::-webkit-scrollbar,
+.mosques-radius-bar::-webkit-scrollbar {
+  display: none;
+}
+.nawawi-filter-bar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 8px !important;
+  padding: 4px 2px 8px !important;
+}
+.nawawi-filter-pill {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 680px) {
+  body.single-service-mode .service-view-section.active-service-view {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* أسماء الله الحسنى والقصص: رأس مضغوط + كروت أوضح */
+  #asmaa-allah .section-head,
+  #islamic-stories .section-head {
+    margin-bottom: 10px !important;
+  }
+  #asmaa-allah .asmaa-hadith-banner {
+    padding: 10px 14px !important;
+    margin: 8px auto 12px !important;
+    font-size: 0.85rem !important;
+  }
+  #asmaa-allah .asmaa-grid {
+    gap: 8px !important;
+  }
+  #asmaa-allah .asmaa-card {
+    padding: 11px 8px 10px !important;
+    border-radius: 14px !important;
+  }
+
+  /* مواقيت الصلاة: تباعد مضغوط يظهر البطاقة والصلوات الخمس براحة */
+  #prayer-times .prayer-v2-topbar,
+  #prayer-times .prayer-hero-card {
+    margin-bottom: 10px !important;
+  }
+  #prayer-times .prayer-list-row,
+  #prayer-times .prayer-time-row {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
+
+  /* حاسبة الزكاة: تنظيم حقول العملة وأسعار الذهب والفضة بدون تداخل */
+  #zakat-calculator-section #zakat-currency-select {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 42px !important;
+    border-radius: 10px !important;
+  }
+  #zakat-calculator-section #zakat-gold-price,
+  #zakat-calculator-section #zakat-silver-price {
+    width: 100% !important;
+    min-width: 84px;
+    height: 38px !important;
+    border-radius: 9px !important;
+  }
+}
+
+/* 5. شريط علوي ثابت وأنيق عند فتح أي خدمة */
+body.single-service-mode #serviceFocusHeader.service-focus-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 950 !important;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 0 10px !important;
+}
+#serviceFocusHeader .service-focus-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#serviceFocusHeader .btn-focus-back {
+  width: auto !important;
+  min-width: 44px;
+  height: 38px !important;
+  padding: 0 13px !important;
+  border-radius: 9999px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+#serviceFocusHeader .service-focus-meta {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+#serviceFocusHeader .service-focus-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#serviceFocusHeader .btn-focus-fav {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 9999px;
+  border: 1px solid rgba(245, 198, 68, 0.34);
+  background: rgba(245, 198, 68, 0.1);
+  color: #f5c644;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.18s ease;
+}
+#serviceFocusHeader .btn-focus-fav.is-pinned {
+  background: linear-gradient(135deg, #fce28b, #eab937);
+  color: #16241d;
+  border-color: #f7d978;
+}
+#serviceFocusHeader .btn-focus-fav:active {
+  transform: scale(0.92);
+}
+html[data-theme="light"] #serviceFocusHeader .btn-focus-fav:not(.is-pinned),
+body.light-theme #serviceFocusHeader .btn-focus-fav:not(.is-pinned) {
+  background: #fdf6e7;
+  border-color: #e4c686;
+  color: #b07708;
+}
+
+/* Small screens retain readable labels and reachable controls. */
+@media (max-width: 680px) {
+  #services-directory .services-discovery {
+    border-radius: 18px;
+    padding: 16px 12px;
+    margin-bottom: 22px;
+  }
+  #services-directory .services-extra-categories:not([hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  #services-directory .services-quick-chips {
+    flex-wrap: wrap;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+  #services-directory .service-card-top > .service-icon-box {
+    margin-inline-end: 38px;
+  }
+  #services-directory .is-last-visible-odd .service-card-top > .service-icon-box {
+    margin-inline-end: 0;
+  }
+}
+@media (max-width: 360px) {
+  #services-directory .services-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  #services-directory .service-card-shell .service-card-top {
+    flex-direction: row !important;
+    align-items: center !important;
+    padding-inline-end: 42px;
+  }
+  #services-directory .service-card-top > .service-icon-box {
+    margin-inline-end: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #services-directory *, #services-directory *::before, #services-directory *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -1,6 +1,12 @@
 /* English and Urdu meanings and labels for the bundled Services content. */
 (function (root) {
     "use strict";
+    let built = false;
+    function buildServiceTranslations() {
+    if (built) return;
+    built = true;
+    if (typeof root.ZadEnsureTranslations === "function") root.ZadEnsureTranslations();
+    if (!root.ZadTranslations) root.ZadTranslations = Object.create(null);
 
     Object.assign(root.ZadTranslations, {
       "دعاء ذي النون في بطن الحوت (كشف كل كرب)": {
@@ -3563,4 +3569,12 @@
         "ur": "قطب نما کی ریڈنگ رک گئی۔ دوبارہ کوشش کے لیے اسے فعال کریں۔"
       }
     });
+    }
+    root.ZadEnsureServiceTranslations = buildServiceTranslations;
+    let initialLang = "ar";
+    try {
+      const stored = root.localStorage?.getItem("zad_language");
+      initialLang = stored || (root.navigator?.language || "ar").split("-")[0];
+    } catch {}
+    if (initialLang !== "ar") buildServiceTranslations();
 })(window);

@@ -2,7 +2,7 @@
 'use strict';
 function start(){
  if(window.parent!==window||window.ZadRadioEmbedded||document.getElementById('zad-brand-intro'))return;
- const key='zad_intro_seen_v1';try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1');}catch{}
+ const key='zad_intro_seen_v1';try{if(localStorage.getItem(key)||sessionStorage.getItem(key))return;localStorage.setItem(key,'1');sessionStorage.setItem(key,'1');}catch{}
  const prior=document.activeElement;
  const dialog=document.createElement('dialog');dialog.id='zad-brand-intro';dialog.setAttribute('aria-label','مرحبًا بك في زاد المسلم');
  const video=document.createElement('video');video.muted=true;video.defaultMuted=true;video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');video.preload='metadata';video.poster='assets/branding/intro-logo.png';video.setAttribute('aria-label','مقدمة زاد المسلم');

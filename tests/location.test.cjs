@@ -39,6 +39,28 @@ test('travel updates a GPS selection once for a new location and preserves a man
   assert.deepEqual(updated,['gps']);
  }finally{h.dom.window.close();}
 });
+test('travel uses saved location on GPS timeout and refreshes on reconnect even at the same position',async()=>{
+ const {w,dom}=setup({native:true,saved:{lat:30,lng:31}});
+ try {
+  const updates=[];
+  w.localStorage.setItem('selected_prayer_city','gps');
+  w.localStorage.setItem('zad_travel_updates','1');
+  Object.defineProperty(w.document,'hidden',{value:false});
+  w.fetchPrayerTimes=async key=>{updates.push([key,w.zadUsingSavedLocation]);w.zadPrayerVerified=true;};
+  const geo=w.Capacitor.Plugins.Geolocation;
+  geo.getCurrentPosition=async()=>{throw Error('timeout');};
+  const app=fs.readFileSync('assets/js/app.js','utf8');
+  const start=app.indexOf('function initGPSLocation()');
+  w.eval(app.slice(start,app.indexOf('/* ===',start))+';initGPSLocation()');
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(updates,[['gps',true]]);
+  geo.getCurrentPosition=async()=>({coords:{latitude:30.001,longitude:31,accuracy:20}});
+  w.dispatchEvent(new w.Event('online'));
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(updates,[['gps',true],['gps',false]]);
+  assert.equal(w.ZadLocation.saved().lat,30);
+ } finally {dom.window.close();}
+});
 test('location service is idle until requested, reuses saved zero coordinates and merges concurrent requests',async()=>{
     const h=setup({saved:{lat:0,lng:0}});
     try{

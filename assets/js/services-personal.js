@@ -22,8 +22,31 @@
   const $=id=>document.getElementById(id);
   const say=text=>{$('services-personal-status').textContent=text;};
   const title=id=>{const node=byId.get(id).querySelector('h3');return (window.ZadI18n?.originalText(node)||node.textContent).trim();};
+  const iconClass=id=>byId.get(id)?.querySelector('.service-icon-box i')?.className || 'fa-solid fa-star';
+  const categoryOf=id=>byId.get(id)?.closest('.category-block')?.dataset.category || '';
   const launch=id=>{const card=byId.get(id);if(card)card.click();};
-  function links(container,ids){container.replaceChildren();for(const id of ids){const button=document.createElement('button');button.type='button';button.textContent=title(id);button.onclick=()=>launch(id);container.append(button);}}
+  function links(container,ids){
+   container.replaceChildren();
+   for(const id of ids){
+    const button=document.createElement('button');
+    button.type='button';
+    const cat=categoryOf(id);
+    if(cat)button.dataset.category=cat;
+    const iconWrap=document.createElement('span');
+    iconWrap.className='personal-chip-icon';
+    iconWrap.setAttribute('aria-hidden','true');
+    const icon=document.createElement('i');
+    icon.className=iconClass(id);
+    icon.setAttribute('aria-hidden','true');
+    iconWrap.append(icon);
+    const label=document.createElement('span');
+    label.className='personal-chip-label';
+    label.textContent=title(id);
+    button.append(iconWrap,label);
+    button.onclick=()=>launch(id);
+    container.append(button);
+   }
+  }
   function render(){
    $('services-favorites').hidden=!favorites.length;links($('services-favorites').querySelector('.services-personal-links'),favorites);
    const visibleRecent=recent.filter(id=>!favorites.includes(id));

@@ -794,7 +794,7 @@
 
 [data-theme="dark"] .ask-zad-chip i,
 :root:not([data-theme="light"]) .ask-zad-chip i {
-    color: #73d3ab;
+    color: #f5c644;
 }
 
 [data-theme="dark"] .ask-zad-chip:hover,

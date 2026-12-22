@@ -6,4 +6,10 @@
     <string name="custom_url_scheme">com.abdomohamed.zadmuslim</string>
     <string name="widget_name">مواقيت الصلاة - زاد المسلم</string>
     <string name="widget_description">مواقيت الصلاة، العد التنازلي، والورد اليومي على شاشتك الرئيسية</string>
-<string name="widget_description_layout">آية وذكر مع الصلاة القادمة والوقت المتبقي</string><string name="widget_description_split">الصلاة القادمة في بطاقة صغيرة وواضحة</string><string name="widget_description_wide">الصلاة القادمة والوقت المتبقي في شريط مختصر</string><string name="widget_description_arch">مواقيت اليوم مع إبراز الصلاة القادمة</string><string name="widget_description_center">مواقيت اليوم بتصميم عاجي فاتح</string><string name="widget_description_radio">اختيار الشيخ أو المحطة والتحكم في البث</string></resources>
+    <string name="widget_description_layout">آية وذكر متجدد في بطاقة صغيرة أنيقة</string>
+    <string name="widget_description_split">بطاقة ليلية أنيقة للصلاة القادمة والعد التنازلي</string>
+    <string name="widget_description_wide">شريط صلاة متكامل بالوقت والعد التنازلي</string>
+    <string name="widget_description_arch">المحراب الزمردي لمواقيت الصلوات الخمس</string>
+    <string name="widget_description_center">لوحة عاجية فاتحة للصلوات الخمس والذكر</string>
+    <string name="widget_description_radio">شريط بث مباشر لإذاعة القرآن واختيار القارئ</string>
+</resources>

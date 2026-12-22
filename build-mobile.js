@@ -12,17 +12,79 @@ if (!fs.existsSync(targetDir)) {
     fs.mkdirSync(targetDir, { recursive: true });
 }
 
+// Optimize mobile HTML pages so Arabic users (default) skip parsing 708 KB of EN/UR dictionaries in <head>
+function optimizeMobileHtml(file, html) {
+    if (!['index.html', 'services.html', 'settings.html', 'privacy.html'].includes(file)) return html;
+    return html
+        .replace(
+            /<script\s+src="(assets\/js\/i18n-dictionary\.js[^"]*)"><\/script>/g,
+            '<script>(function(){try{var l=localStorage.getItem("zad_language");if(l==="en"||l==="ur"){document.write(\'<script src="$1"><\\/script>\');}}catch(e){}})();</script>'
+        )
+        .replace(
+            /<script\s+src="(assets\/js\/service-translations\.js[^"]*)"><\/script>/g,
+            '<script>(function(){try{var l=localStorage.getItem("zad_language");if(l==="en"||l==="ur"){document.write(\'<script src="$1"><\\/script>\');}}catch(e){}})();</script>'
+        );
+}
+
+// JavaScript is copied verbatim: template literals and regexes are application data.
 // Copy files
 const filesToCopy = ['index.html', 'services.html', 'app.html', 'settings.html', 'admin.html', 'privacy.html', 'manifest.json', 'sw.js', 'radios.json', 'service-titles.json', 'embed.html'];
 filesToCopy.forEach(file => {
     const srcFile = path.join(srcDir, file);
     const destFile = path.join(targetDir, file);
     if (fs.existsSync(srcFile)) {
-        fs.copyFileSync(srcFile, destFile);
+        if (file.endsWith('.html')) {
+            const raw = fs.readFileSync(srcFile, 'utf8');
+            fs.writeFileSync(destFile, optimizeMobileHtml(file, raw), 'utf8');
+        } else {
+            fs.copyFileSync(srcFile, destFile);
+        }
     }
 });
 
-// Copy assets folder recursively
+// Safe zero-dependency CSS minifier for mobile WebView bundle (preserves calc(), strings, pseudo-selectors, and media queries)
+function minifyCssSafe(css) {
+    let out = '';
+    let i = 0;
+    const n = css.length;
+    let inQuote = null;
+    while (i < n) {
+        const ch = css[i];
+        if (inQuote) {
+            out += ch;
+            if (ch === '\\' && i + 1 < n) { out += css[++i]; }
+            else if (ch === inQuote) { inQuote = null; }
+            i++;
+            continue;
+        }
+        if (ch === '"' || ch === "'") {
+            inQuote = ch;
+            out += ch;
+            i++;
+            continue;
+        }
+        if (ch === '/' && css[i + 1] === '*') {
+            i += 2;
+            while (i < n && !(css[i] === '*' && css[i + 1] === '/')) i++;
+            i += 2;
+            continue;
+        }
+        if (ch === '\r' || ch === '\n' || ch === '\t' || ch === ' ') {
+            while (i < n && (css[i] === '\r' || css[i] === '\n' || css[i] === '\t' || css[i] === ' ')) i++;
+            const prev = out[out.length - 1] || '';
+            const next = css[i] || '';
+            if (prev && next && !'{};,'.includes(prev) && !'{};,'.includes(next)) {
+                out += ' ';
+            }
+            continue;
+        }
+        out += ch;
+        i++;
+    }
+    return out.trim();
+}
+
+// Copy assets folder recursively (minifying unminified CSS into www/)
 function copyDirRecursive(source, destination) {
     if (!fs.existsSync(destination)) {
         fs.mkdirSync(destination, { recursive: true });
@@ -33,6 +95,10 @@ function copyDirRecursive(source, destination) {
         const destPath = path.join(destination, entry.name);
         if (entry.isDirectory()) {
             copyDirRecursive(srcPath, destPath);
+        } else if (entry.name.endsWith('.css') && !entry.name.endsWith('.min.css')) {
+            const raw = fs.readFileSync(srcPath, 'utf8');
+            fs.writeFileSync(destPath, minifyCssSafe(raw), 'utf8');
+
         } else {
             fs.copyFileSync(srcPath, destPath);
         }

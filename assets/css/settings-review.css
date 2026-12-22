@@ -1319,6 +1319,37 @@ body.light-theme .settings-delivery-status.is-warning {
   margin-top: 10px;
 }
 
+.hero-city-badge {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hero-city-arrow {
+  font-size: 0.72rem;
+  opacity: 0.7;
+  margin-inline-start: auto;
+}
+
+#zad-admin-push-status {
+  margin-top: 12px;
+}
+
+.zad-push-device-details {
+  margin: 8px 0 10px;
+}
+
+.zad-push-device-details > summary {
+  cursor: pointer;
+  font-size: 0.78rem;
+  color: var(--settings-text-muted);
+  margin-bottom: 6px;
+}
+
+#zad-help-section .settings-feature-actions,
+#zad-help-section .settings-notif-state-box[hidden] {
+  display: none !important;
+}
+
 .settings-status-actions .btn {
   min-height: 40px;
   white-space: normal;
@@ -1336,43 +1367,124 @@ body.light-theme .settings-delivery-status.is-warning {
 }
 
 /* ==========================================================================
-   13. التذييل الهادئ (Quiet Footer)
+   13. التذييل الأنيق المتناسق (Refined Settings Footer)
    ========================================================================== */
 .settings-footer {
-  margin-top: 28px;
-  padding: 24px 14px calc(24px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--settings-border-subtle);
+  position: relative;
+  overflow: hidden;
+  margin-top: 22px;
+  padding: 22px 16px 20px;
+  background: var(--settings-bg-card);
+  border: 1px solid var(--settings-border-subtle);
+  border-radius: var(--settings-radius-lg);
+  box-shadow: var(--settings-shadow-ambient);
   text-align: center;
 }
 
+.settings-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 18%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--settings-gold), transparent);
+  opacity: 0.55;
+}
+
+.settings-footer-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.settings-footer-brand img {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+
 .settings-footer-brand span {
-  font-size: 1.05rem;
-  font-weight: 800;
+  font-size: 1.08rem;
+  font-weight: 900;
   color: var(--settings-text-main);
 }
 
 .settings-footer-quote {
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--settings-text-muted);
-  max-width: 480px;
-  line-height: 1.75;
-}
-
-.settings-footer-links a {
   font-size: 0.82rem;
   font-weight: 600;
-  color: var(--settings-text-muted);
+  color: var(--settings-gold);
+  max-width: 440px;
+  margin: 0;
+  line-height: 1.7;
+  opacity: 0.92;
 }
 
-.settings-footer-links a:hover {
+.settings-footer-channels,
+.settings-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.settings-footer-channel,
+.settings-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: var(--settings-radius-pill);
+  background: var(--settings-row-bg);
+  border: 1px solid var(--settings-row-border);
+  font-size: 0.8rem;
+  font-weight: 700;
   color: var(--settings-text-main);
+  text-decoration: none;
+  transition: border-color var(--settings-transition), background var(--settings-transition), transform var(--settings-transition);
+}
+
+.settings-footer-channel:hover,
+.settings-footer-links a:hover {
+  border-color: var(--settings-border-highlight);
+  background: var(--settings-row-hover);
+  color: var(--settings-text-main);
+}
+
+.settings-footer-channel:active,
+.settings-footer-links a:active {
+  transform: scale(0.96);
+}
+
+.settings-footer-channel.is-youtube i { color: #ff4d4d; }
+.settings-footer-channel.is-whatsapp i,
+.settings-footer-pill.is-whatsapp i { color: #25d366; }
+.settings-footer-pill.is-facebook i { color: #3b82f6; }
+.settings-footer-pill.is-web i { color: var(--settings-gold); }
+.settings-footer-channel.is-tiktok i { color: var(--settings-text-main); }
+
+.settings-footer-divider {
+  width: 64%;
+  max-width: 260px;
+  height: 1px;
+  background: var(--settings-border-subtle);
 }
 
 .settings-footer-copy {
   font-size: 0.74rem;
   color: var(--settings-text-muted);
-  opacity: 0.8;
+  margin: 2px 0 0;
+  opacity: 0.85;
 }
 
 [hidden] {
@@ -1476,5 +1588,172 @@ body.light-theme .settings-delivery-status.is-warning {
 
   .settings-status-actions .btn {
     width: 100%;
+  }
+}
+
+/* ==========================================================================
+   15. تخطيط مضغوط ومرتّب لعناصر الإعدادات الأساسية
+   ========================================================================== */
+.settings-gps-btn,
+.settings-gps-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 13px;
+  min-height: 38px;
+  border-radius: var(--settings-radius-pill);
+  background: var(--settings-accent-gold-soft);
+  border: 1px solid var(--settings-accent-gold-border);
+  color: var(--settings-text-main);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--settings-transition), transform var(--settings-transition);
+}
+.settings-gps-btn:active,
+.settings-gps-inline:active {
+  transform: scale(0.96);
+}
+.settings-gps-inline {
+  border-radius: 10px;
+  min-height: 42px;
+  padding: 6px 14px;
+}
+
+.settings-control-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.settings-inline-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.settings-time-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.settings-salawat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.settings-salawat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.settings-salawat-grid .settings-inline-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--settings-row-bg);
+  border: 1px solid var(--settings-row-border);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--settings-text-main);
+  cursor: pointer;
+  margin: 0;
+}
+.settings-salawat-grid .settings-inline-check input {
+  accent-color: var(--settings-accent-emerald);
+  width: 16px;
+  height: 16px;
+}
+
+.settings-city-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.settings-backup-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.settings-backup-actions .btn,
+.settings-backup-actions .settings-import-label,
+.settings-backup-actions .settings-import-label .btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  margin: 0;
+  cursor: pointer;
+}
+
+.settings-reset-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.05);
+}
+.settings-reset-label {
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: #f87171;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.settings-compact-tips {
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: var(--settings-text-muted);
+  padding-inline-start: 18px;
+  margin: 4px 0 6px;
+}
+
+@media (max-width: 580px) {
+  .hero-status-row {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+  }
+  .hero-city-badge {
+    width: auto !important;
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-start !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hero-city-badge span {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }

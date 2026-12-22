@@ -56,11 +56,112 @@
         try { return (await navigator.permissions.query({name:'geolocation'})).state === 'granted'; }
         catch { return null; }
     }
+    function coordsKey(lat, lng) {
+        return Number(lat).toFixed(2) + ',' + Number(lng).toFixed(2);
+    }
+    function nearestKnownCity(lat, lng) {
+        if (!valid(lat, lng)) return '';
+        const cities = root.ZadPrayerCities;
+        if (!cities || typeof cities !== 'object') return '';
+        let best = null, bestDist = Infinity;
+        const toRad = d => (d * Math.PI) / 180;
+        for (const entry of Object.values(cities)) {
+            if (!entry || !valid(entry.lat, entry.lng)) continue;
+            const dLat = toRad(entry.lat - lat);
+            const dLng = toRad(entry.lng - lng);
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat)) * Math.cos(toRad(entry.lat)) * Math.sin(dLng / 2) ** 2;
+            const km = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            if (km < bestDist) { bestDist = km; best = entry; }
+        }
+        if (best && bestDist <= 160) {
+            return String(best.label || best.city || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
+        }
+        return '';
+    }
+    function savedCityName() {
+        try {
+            const p = saved();
+            const cached = (localStorage.getItem('gps_city_name') || '').trim();
+            const cachedKey = localStorage.getItem('gps_city_name_coords') || '';
+            if (cached && (!p || !cachedKey || cachedKey === coordsKey(p.lat, p.lng))) {
+                return cached;
+            }
+            if (p) {
+                const nearby = nearestKnownCity(p.lat, p.lng);
+                if (nearby) {
+                    try {
+                        localStorage.setItem('gps_city_name', nearby);
+                        localStorage.setItem('gps_city_name_coords', coordsKey(p.lat, p.lng));
+                    } catch {}
+                    return nearby;
+                }
+            }
+        } catch {}
+        return '';
+    }
+    let reversePendingKey = '';
+    async function resolveCityName(coords) {
+        const p = coords && valid(coords.lat, coords.lng) ? coords : saved();
+        if (!p) return '';
+        const key = coordsKey(p.lat, p.lng);
+        // 1. Offline instant fallback from nearest known city
+        const existing = (localStorage.getItem('gps_city_name') || '').trim();
+        const existingKey = localStorage.getItem('gps_city_name_coords') || '';
+        const existingExact = localStorage.getItem('gps_city_name_exact') === '1';
+        if (existing && existingKey === key && existingExact) return existing;
+        const nearby = nearestKnownCity(p.lat, p.lng);
+        if (nearby && (!existing || existingKey !== key)) {
+            try {
+                localStorage.setItem('gps_city_name', nearby);
+                localStorage.setItem('gps_city_name_coords', key);
+                localStorage.setItem('gps_city_name_exact', '0');
+            } catch {}
+            document.dispatchEvent?.(new Event('zad:location-updated'));
+            setTimeout(() => { root.NativeAdhanService?.updateWidget?.(); }, 400);
+        }
+        // 2. Online exact reverse-geocoding for already-granted GPS coordinates
+        if (typeof fetch !== 'function' || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+            return existing || nearby || '';
+        }
+        if (reversePendingKey === key) return existing || nearby || '';
+        reversePendingKey = key;
+        try {
+            const lang = root.ZadI18n?.language || localStorage.getItem('zad_language') || 'ar';
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
+            try {
+                const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(p.lat)}&longitude=${encodeURIComponent(p.lng)}&localityLanguage=${encodeURIComponent(lang)}`;
+                const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+                if (res && res.ok) {
+                    const data = await res.json();
+                    const latest = saved();
+                    if (!latest || coordsKey(latest.lat, latest.lng) !== key) return '';
+                    const picked = String(data?.city || data?.locality || data?.principalSubdivision || '').trim();
+                    if (picked) {
+                        localStorage.setItem('gps_city_name', picked);
+                        localStorage.setItem('gps_city_name_coords', key);
+                        localStorage.setItem('gps_city_name_exact', '1');
+                        document.dispatchEvent?.(new Event('zad:location-updated'));
+                        root.NativeAdhanService?.updateWidget?.();
+                        return picked;
+                    }
+                }
+            } finally {
+                if (timer) clearTimeout(timer);
+            }
+        } catch {} finally {
+            if (reversePendingKey === key) reversePendingKey = '';
+        }
+        return (existingKey === key ? existing : '') || nearby || '';
+    }
     async function get({ refresh = false } = {}) {
         const previous = saved();
         if (!refresh && previous) return previous;
         const result = await current();
+        // A nearby-mosque search must not change the active prayer calendar.
+        if (previous && root.requestGPSPosition && localStorage.getItem('selected_prayer_city') === 'gps') return result;
         try { localStorage.setItem('gps_prayer_coords', JSON.stringify(result)); } catch {}
+        void resolveCityName(result);
         return result;
     }
     async function syncTravel(prompt = false) {
@@ -134,8 +235,17 @@
         sync();
     }
     if (typeof document !== 'undefined') {
-        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initTravelSettings, {once:true});
-        else initTravelSettings();
+        const bootLocation = () => {
+            initTravelSettings();
+            try {
+                if (localStorage.getItem('selected_prayer_city') === 'gps') {
+                    const p = saved();
+                    if (p) void resolveCityName(p);
+                }
+            } catch {}
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootLocation, {once:true});
+        else bootLocation();
     }
-    root.ZadLocation = { get, current, saved, valid, errorMessage, hasPermission, syncTravel };
+    root.ZadLocation = { get, current, saved, valid, errorMessage, hasPermission, syncTravel, savedCityName, resolveCityName, nearestKnownCity };
 })(window);

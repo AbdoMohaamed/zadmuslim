@@ -44,7 +44,7 @@
             </intent-filter>
         </receiver>
 
-        <receiver android:name=".PrayerWidgetProvider" android:label="آية وصلاة" android:exported="true">
+        <receiver android:name=".PrayerWidgetProvider" android:label="آية اليوم" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
                 <action android:name="com.zadmuslim.app.ACTION_UPDATE_PRAYER_WIDGET"/>

@@ -278,7 +278,7 @@
                                     </div>
                                 </details>
                                 <div class="share-format-options" role="group" aria-label="مقاس الصورة">
-                                    <button type="button" class="theme-pill-btn" data-format="story" onclick="ShareCardGenerator.switchFormat('story')">حالة / ستوري · 9:16</button>
+                                    <button type="button" class="theme-pill-btn" data-format="story" onclick="ShareCardGenerator.switchFormat('story')">ستوري / ريلز · 9:16</button>
                                     <button type="button" class="theme-pill-btn" data-format="square" onclick="ShareCardGenerator.switchFormat('square')">منشور مربع · 1:1</button>
                                 </div>
 
@@ -591,13 +591,24 @@
                 ctx.drawImage(logo, logoX, logoY, logoSize, logoSize);
             }
 
+            const isStoryReel = h === 1920;
             ctx.font = "bold 35px 'Cairo', Tahoma, sans-serif";
             ctx.fillStyle = opts.titleColor;
-            ctx.fillText(name, textCenter, centerY - 18);
+            ctx.fillText(name, textCenter, centerY - (isStoryReel ? 26 : 18));
 
             ctx.font = "24px 'Cairo', Tahoma, sans-serif";
             ctx.fillStyle = opts.subColor;
-            ctx.fillText(tagline, textCenter, centerY + 22, 560);
+            ctx.fillText(tagline, textCenter, centerY + (isStoryReel ? 12 : 22), 560);
+
+            if (isStoryReel) {
+                ctx.save();
+                ctx.direction = "ltr";
+                ctx.font = "600 22px 'Cairo', Tahoma, sans-serif";
+                ctx.fillStyle = opts.ringColor || opts.titleColor;
+                ctx.globalAlpha = 0.92;
+                ctx.fillText("@zadmuslimapp", textCenter, centerY + 46, 560);
+                ctx.restore();
+            }
             ctx.restore();
         },
 
@@ -1112,7 +1123,7 @@
         },
 
         copyCardText() {
-            const textToCopy = `${currentCardState.text}\n${currentCardState.ref ? '— ' + label(currentCardState.ref) : ''}\n\n${label('زاد المسلم')} 🌿: ${window.ZAD_APP_SHARE_URL}`;
+            const textToCopy = `${currentCardState.text}\n${currentCardState.ref ? '— ' + label(currentCardState.ref) : ''}\n\n${label('زاد المسلم')} 🌿 (@zadmuslimapp): ${window.ZAD_APP_SHARE_URL}`;
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(textToCopy).then(() => {
                     if (typeof window.showToast === "function") {

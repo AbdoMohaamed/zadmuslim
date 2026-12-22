@@ -26,11 +26,22 @@ const NativeAdhanService = {
         return 'assets/audio/' + ({voice1:'salawat-1',voice2:'salawat-2'}[voice] || 'salawat') + '.mp3';
     },
 
+    normalizeHijriDate(raw) {
+        const text = String(raw || '').trim();
+        if (!text) return '';
+        if (/\bAH\b/i.test(text)) return text;
+        const stripped = text.replace(/(?:\s*هـ\.?|\s+ه\.?)+$/g, '').trim();
+        return stripped ? (stripped + ' هـ') : '';
+    },
+
     widgetCityName() {
         const key = localStorage.getItem('selected_prayer_city');
         const translate = text => window.ZadI18n?.t(text) || text;
         if (!key) return translate('اختر المدينة من التطبيق');
-        if (key === 'gps') return translate('موقعك الحالي');
+        if (key === 'gps') {
+            const resolved = (localStorage.getItem('gps_city_name') || window.ZadLocation?.savedCityName?.() || '').trim();
+            return resolved ? translate(resolved) : translate('موقعك الحالي');
+        }
         const option = Array.from(document.getElementById('select-prayer-city')?.options || []).find(o => o.value === key);
         return translate(option?.textContent?.trim() || window.ZadPrayerCities?.[key]?.label || window.ZadPrayerCities?.[key]?.city || key);
     },
@@ -52,11 +63,23 @@ const NativeAdhanService = {
         // التحقق مما إذا كان التطبيق يعمل كـ Native App (Capacitor)
         if (typeof window !== "undefined" && window.Capacitor && window.Capacitor.isNativePlatform()) {
             this.isNative = true;
-            await this.syncLanguage();
-            console.log("🕌 Native Adhan Service: Running on Native Platform (Android / iOS)");
-            await this.requestPermissions();
-            await this.createNotificationChannels();
-            await this.registerPrayerActions();
+            // منع تكرار إنشاء القنوات وإعادة جدولة المنبهات على كل تنقل سريع بين الصفحات
+            let sessionSig = "";
+            let recentlySynced = false;
+            try {
+                sessionSig = [
+                    localStorage.getItem("zad_language") || "ar",
+                    localStorage.getItem("selected_prayer_city") || "Cairo",
+                    localStorage.getItem("zad_selected_muazzin") || "qatami",
+                    localStorage.getItem("smart_notify_configured") || "",
+                    localStorage.getItem("smart_notify_settings") || ""
+                ].join("|");
+                const prev = JSON.parse(sessionStorage.getItem("zad_native_adhan_session_sync") || "null");
+                if (prev && prev.sig === sessionSig && (Date.now() - prev.ts) < 5 * 60 * 1000) {
+                    recentlySynced = true;
+                }
+            } catch (_) {}
+
             this.setupListeners();
             if (!this.renewalListenerInstalled) {
                 this.renewalListenerInstalled=true;
@@ -69,7 +92,23 @@ const NativeAdhanService = {
                     } catch(e) { console.warn('Prayer renewal deferred',e); }
                 });
             }
+            if (recentlySynced) {
+                this.channelsCreated = true;
+                this.prayerActionsRegistered = true;
+                return;
+            }
+
+            await this.syncLanguage();
+            console.log("🕌 Native Adhan Service: Running on Native Platform (Android / iOS)");
+            await this.requestPermissions();
+            await this.createNotificationChannels();
+            await this.registerPrayerActions();
             if (localStorage.getItem('smart_notify_configured') === 'true') await this.scheduleLocalNotifications();
+            try {
+                if (sessionSig) {
+                    sessionStorage.setItem("zad_native_adhan_session_sync", JSON.stringify({ sig: sessionSig, ts: Date.now() }));
+                }
+            } catch (_) {}
         } else {
             console.log("🌐 Native Adhan Service: Running on Web / PWA fallback mode");
         }
@@ -128,6 +167,14 @@ const NativeAdhanService = {
             const LocalNotifications = window.Capacitor.Plugins.LocalNotifications;
             if (!LocalNotifications || this.channelsCreated) return;
 
+            const currentLang = (typeof localStorage !== "undefined" && localStorage.getItem("zad_language")) || "ar";
+            try {
+                if (typeof sessionStorage !== "undefined" && sessionStorage.getItem("zad_native_channels_lang") === currentLang) {
+                    this.channelsCreated = true;
+                    return;
+                }
+            } catch (_) {}
+
             // قنوات الأذان وقنوات التنبيه المسبق بصوت ناطق
             const channels = [
                 { id: "prayer_silent", name: "إشعار صلاة صامت", sound: null, importance: 2, vibration: false },
@@ -151,25 +198,24 @@ const NativeAdhanService = {
                 { id: "zad_cloud_broadcast_channel", name: "إشعارات ورسائل زاد المسلم العامة", sound: null, importance: 4 }
             ];
 
-            for (const ch of channels) {
-                try {
-                    await LocalNotifications.createChannel({
-                        id: ch.id,
-                        name: window.ZadI18n?.t(ch.name) || ch.name,
-                        description: `قناة تنبيهات ${ch.name}`,
-                        sound: ch.sound,
-                        importance: ch.importance, // 5 = MAX (Heads-up notification + Full Sound), 4 = HIGH
-                        visibility: 1, // إشعار مرئي على شاشة القفل
-                        vibration: ch.vibration ?? true,
-                        lights: true,
-                        lightColor: "#d4af37"
-                    });
-                } catch (chErr) {
-                    // القناة قد تكون مسجلة مسبقاً
-                }
-            }
+            await Promise.all(channels.map(ch =>
+                Promise.resolve(LocalNotifications.createChannel({
+                    id: ch.id,
+                    name: window.ZadI18n?.t(ch.name) || ch.name,
+                    description: `قناة تنبيهات ${ch.name}`,
+                    sound: ch.sound,
+                    importance: ch.importance, // 5 = MAX (Heads-up notification + Full Sound), 4 = HIGH
+                    visibility: 1, // إشعار مرئي على شاشة القفل
+                    vibration: ch.vibration ?? true,
+                    lights: true,
+                    lightColor: "#d4af37"
+                })).catch(() => {})
+            ));
 
             this.channelsCreated = true;
+            try {
+                if (typeof sessionStorage !== "undefined") sessionStorage.setItem("zad_native_channels_lang", currentLang);
+            } catch (_) {}
             console.log("✅ Native Adhan Channels created successfully");
         } catch (e) {
             console.warn("Failed to create native notification channels:", e);
@@ -270,7 +316,9 @@ const NativeAdhanService = {
                 const hasNewCalendar = latest?.url === url && (!activeVersion || latest.configVersion === activeVersion) && (latest.fetchedAt > (saved?.fetchedAt || 0) || versionStale);
                 let entries = hasNewCalendar ? latest.data : saved?.entries;
                 if (hasNewCalendar) {
-                    localStorage.setItem(key, JSON.stringify({ entries, fetchedAt: latest.fetchedAt, configVersion: latest.configVersion, zadPolicy: latest.zadPolicy }));
+                    try {
+                        localStorage.setItem(key, JSON.stringify({ entries, fetchedAt: latest.fetchedAt, configVersion: latest.configVersion, zadPolicy: latest.zadPolicy }));
+                    } catch { /* Schedule directly from the in-memory calendar. */ }
                 } else if (!Array.isArray(entries) || versionStale || Date.now() - saved.fetchedAt >= 15 * 60 * 1000) {
                     try {
                         const response = await (window.zadFetchPrayerCalendar || fetch)(url, { signal: AbortSignal.timeout(12000) });
@@ -357,16 +405,47 @@ const NativeAdhanService = {
         status.querySelector('a').hidden = !['الإشعارات غير مسموح بها','اسمح بالتنبيهات الدقيقة','تعذّرت جدولة التنبيهات'].includes(state);
     },
 
-    async schedulePrayers(prayersTimings) {
+    async schedulePrayers(prayersTimings, options) {
+        // Background travel monitoring may already have scheduled a newer location.
+        if (window.zadUsingSavedLocation) return false;
         const tracking = document.getElementById('prayer-schedule-status') && window.Capacitor?.isNativePlatform?.();
+        let autoSig = '';
+        try {
+            const t = prayersTimings || window.prayerTimings || {};
+            autoSig = JSON.stringify([
+                new Date().toLocaleDateString('en-CA'),
+                localStorage.getItem('zad_language') || 'ar',
+                localStorage.getItem('selected_prayer_city') || 'Cairo',
+                localStorage.getItem('gps_prayer_coords') || '',
+                localStorage.getItem('zad_selected_muazzin') || 'qatami',
+                localStorage.getItem('smart_notify_configured') || '',
+                localStorage.getItem('smart_notify_settings') || '',
+                t.Fajr || '', t.Dhuhr || '', t.Asr || '', t.Maghrib || '', t.Isha || ''
+            ]);
+            if (options && options.auto && typeof sessionStorage !== 'undefined' && window.Capacitor?.isNativePlatform?.()) {
+                const prev = JSON.parse(sessionStorage.getItem('zad_last_auto_sched') || 'null');
+                if (prev && prev.sig === autoSig && (Date.now() - prev.ts) < 15 * 60 * 1000) {
+                    if (tracking && window.zadPrayerVerified) {
+                        this.showPrayerStatus('التنبيهات محدثة ومجدولة');
+                    }
+                    return { success: true, cached: true, statusLabel: 'التنبيهات محدثة ومجدولة' };
+                }
+            }
+        } catch (_) {}
         if (tracking) this.showPrayerStatus('جاري تحديث التنبيهات…');
         const pending = this.schedulePrayerRequests(prayersTimings);
         const revision = this.scheduleRevision;
         const result = await pending;
+        if (result?.success && autoSig && typeof sessionStorage !== 'undefined') {
+            try { sessionStorage.setItem('zad_last_auto_sched', JSON.stringify({ sig: autoSig, ts: Date.now() })); } catch (_) {}
+        }
         if (tracking && revision === this.scheduleRevision && window.zadPrayerVerified) {
             const state = result?.statusLabel ||
                 (result?.success ? 'التنبيهات محدثة ومجدولة' : 'تعذرت جدولة التنبيهات');
             this.showPrayerStatus(state);
+        }
+        if (revision === this.scheduleRevision) {
+            document.dispatchEvent?.(new Event('zad:prayer-schedule-updated'));
         }
         return result;
     },
@@ -395,7 +474,7 @@ const NativeAdhanService = {
             } catch {}
         }
         let verified;
-        try { verified = JSON.parse(localStorage.getItem('zad_prayer_verified') || 'null'); } catch { return; }
+        try { verified = JSON.parse((window.zadVolatileVerification || localStorage.getItem('zad_prayer_verified')) || 'null'); } catch { return; }
         if (verified?.offset !== new Date().getTimezoneOffset() || verified?.zone !== Intl.DateTimeFormat().resolvedOptions().timeZone || !window.zadPrayerVerified || verified?.date !== new Date().toLocaleDateString('en-CA') ||
             verified.city !== city || (city === 'gps' && (!gpsCoords || verified.gpsCoords !== gpsCoords)) ||
             verified.method !== (localStorage.getItem('zad_prayer_method') || '') ||
@@ -443,7 +522,7 @@ const NativeAdhanService = {
                 const currentCityDay = window.zadPrayerCalendarDate?.(currentTime, cityZone) || currentTime;
                 return revision === this.scheduleRevision && locationUnchanged() && window.zadPrayerVerified &&
                     settingsSnapshot === localStorage.getItem('smart_notify_settings') &&
-                    verifiedSnapshot === localStorage.getItem('zad_prayer_verified') &&
+                    verifiedSnapshot === (window.zadVolatileVerification || localStorage.getItem('zad_prayer_verified')) &&
                     verified.method === (localStorage.getItem('zad_prayer_method') || '') &&
                     verified.school === (localStorage.getItem('zad_prayer_school') || '0') &&
                     currentTime.getTimezoneOffset() === verified.offset && Intl.DateTimeFormat().resolvedOptions().timeZone === verified.zone &&
@@ -451,12 +530,13 @@ const NativeAdhanService = {
             };
             const futureDays = await this.futurePrayerDays(today);
             if (!scheduleIsCurrent()) return { success: false };
-            localStorage.setItem('zad_alarm_days',JSON.stringify({
+            try { localStorage.setItem('zad_alarm_days',JSON.stringify({
                 signature:JSON.stringify([localStorage.getItem('selected_prayer_city'),localStorage.getItem('zad_prayer_method')||'',localStorage.getItem('zad_prayer_school')||'0',localStorage.getItem('gps_prayer_coords'),Intl.DateTimeFormat().resolvedOptions().timeZone,new Date().getTimezoneOffset()]),
                 source:window.zadPrayerApiSource,
+                calculatedLocally:!!window.zadLocalPrayerDays,
                 cityZone:window.zadPrayerCalendarZone,
                 days:[{date:today.toLocaleDateString('en-CA'),timings:window.zadPrayerInstants || prayersTimings},...futureDays.map(d=>({date:d.date.toLocaleDateString('en-CA'),timings:d.timings}))]
-            }));
+            })); } catch { /* A full cache must not prevent scheduling. */ }
             const prayersList = [
                 { idBase: 100, name: "صلاة الفجر", key: "fajr", time: prayersTimings.Fajr },
                 { idBase: 200, name: "صلاة الظهر", key: "dhuhr", time: prayersTimings.Dhuhr },
@@ -572,8 +652,10 @@ const NativeAdhanService = {
                                 month: 'long',
                                 year: 'numeric'
                             });
-                            hijriDateStr = hijriFormatter.format(new Date()) + " هـ";
+                            hijriDateStr = this.normalizeHijriDate(hijriFormatter.format(new Date()));
                         } catch(e) {}
+                    } else {
+                        hijriDateStr = this.normalizeHijriDate(hijriDateStr);
                     }
                     try {
                         const gregFormatter = new Intl.DateTimeFormat('ar-EG', {
@@ -830,6 +912,7 @@ const NativeAdhanService = {
      * تحديث ويدجت الشاشة الرئيسية (Home Screen Widget) بمواقيت الصلاة والتاريخ الهجري والميلادي
      */
     async updateWidget(timings, hijriDate, gregorianDate) {
+        if (window.zadUsingSavedLocation) return false;
         const plugin = window.Capacitor?.getPlatform?.() === 'ios' ? window.Capacitor?.Plugins?.PrayerWidgetNative : window.Capacitor?.Plugins?.AdhanNative;
         if (plugin) {
             try {
@@ -847,10 +930,11 @@ const NativeAdhanService = {
                                 month: 'long',
                                 year: 'numeric'
                             });
-                            hDate = hijriFormatter.format(new Date()) + " هـ";
+                            hDate = this.normalizeHijriDate(hijriFormatter.format(new Date()));
                         } catch(e) {}
                     }
                 }
+                if (hDate) hDate = this.normalizeHijriDate(hDate);
                 if (!gDate) {
                     try {
                         const gregFormatter = new Intl.DateTimeFormat('ar-EG', {
@@ -868,7 +952,7 @@ const NativeAdhanService = {
 
                 let widgetVerified = false;
                 try {
-                    const verified = JSON.parse(localStorage.getItem('zad_prayer_verified') || 'null');
+                    const verified = JSON.parse((window.zadVolatileVerification || localStorage.getItem('zad_prayer_verified')) || 'null');
                     const selectedCity = localStorage.getItem('selected_prayer_city');
                     const gpsCoords = selectedCity === 'gps' ? localStorage.getItem('gps_prayer_coords') : null;
                     widgetVerified = !!window.zadPrayerVerified && verified?.date === new Date().toLocaleDateString('en-CA') &&
@@ -1209,6 +1293,7 @@ if (typeof window !== "undefined") {
         try {
             NativeAdhanService.channelsCreated=false;
             NativeAdhanService.prayerActionsRegistered=false;
+            try { sessionStorage.removeItem('zad_native_channels_lang'); sessionStorage.removeItem('zad_last_auto_sched'); } catch (_) {}
             await NativeAdhanService.createNotificationChannels();
             await NativeAdhanService.registerPrayerActions();
             if (localStorage.getItem('smart_notify_configured')==='true') await NativeAdhanService.scheduleLocalNotifications();
@@ -1216,11 +1301,19 @@ if (typeof window !== "undefined") {
     });
 }
 
-// التهيئة التلقائية فور تجهيز DOM
+// التهيئة التلقائية: ربط واجهة الإعدادات فورياً وتأجيل جسر الإشعارات الثقيل لما بعد الرسم الأول
 if (typeof document !== "undefined") {
+    const startNativeAdhan = () => {
+        NativeAdhanService.initPrayerOverrides();
+        if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+            window.requestIdleCallback(() => NativeAdhanService.init(), { timeout: 600 });
+        } else {
+            setTimeout(() => NativeAdhanService.init(), 120);
+        }
+    };
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", () => NativeAdhanService.init());
+        document.addEventListener("DOMContentLoaded", startNativeAdhan, { once: true });
     } else {
-        NativeAdhanService.init();
+        startNativeAdhan();
     }
 }

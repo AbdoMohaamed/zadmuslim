@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="assets/css/loading-indicator.css?v=2">
-    <script src="assets/js/route-loading.js?v=3"></script>
+    <script src="assets/js/route-loading.js?v=5"></script>
     <link rel="prefetch" href="index.html" as="document">
     <link rel="prefetch" href="services.html" as="document">
     <script type="speculationrules">{"prefetch":[{"urls":["index.html","services.html"],"eagerness":"moderate"}]}</script>
-    <script src="assets/js/i18n-dictionary.js?v=23"></script>
-    <script src="assets/js/i18n.js?v=20"></script>
+    <script src="assets/js/i18n-dictionary.js?v=24"></script>
+    <script src="assets/js/i18n.js?v=22"></script>
     <link rel="stylesheet" href="assets/css/i18n.css?v=10">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>الإعدادات وتخصيص التطبيق • زاد المسلم</title>
@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="assets/css/all.min.css">
 
     <!-- ملفات التنسيق الأساسية -->
-    <link rel="stylesheet" href="assets/css/style.css?v=136">
+    <link rel="stylesheet" href="assets/css/style.css?v=137">
     <link rel="stylesheet" href="assets/css/user-tools.css?v=7">
     <link rel="stylesheet" href="assets/css/reading-font.css?v=4">
     <script defer src="assets/js/reading-font.js?v=7"></script>
@@ -101,41 +101,6 @@
 
         [data-theme="light"] .hero-city-badge {
             background: rgba(255, 255, 255, 0.8);
-        }
-
-        .hero-quick-actions {
-            /*display: flex;*/
-            display:none;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .hero-action-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            padding: 6px 12px;
-            border-radius: 9999px;
-            border: 1px solid var(--settings-card-border);
-            background: rgba(0, 0, 0, 0.15);
-            color: var(--text-primary);
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .hero-action-btn:hover {
-            background: rgba(212, 175, 55, 0.2);
-            border-color: var(--settings-gold);
-            color: var(--settings-gold);
-        }
-
-        .hero-hint-text {
-            margin: 0;
-            font-size: 0.82rem;
-            color: var(--settings-text-muted);
-            line-height: 1.5;
         }
 
         /* 2. شريط التنقل السريع بين الأقسام (Category Navigation Strip) */
@@ -745,13 +710,13 @@
         }
     </style>
 
-    <link rel="stylesheet" href="assets/css/settings-review.css?v=12">
+    <link rel="stylesheet" href="assets/css/settings-review.css?v=15">
     <script src="assets/js/theme-controller.js"></script>
-    <script defer src="assets/js/settings-review.js?v=8"></script>
-    <script src="assets/js/radio-navigation.js?v=6"></script>
+    <script defer src="assets/js/settings-review.js?v=12"></script>
+    <script src="assets/js/radio-navigation.js?v=7"></script>
     <link rel="icon" type="image/png" href="assets/icon-192.png?v=2">
     <link rel="stylesheet" href="assets/css/brand-intro.css?v=1">
-    <script defer src="assets/js/brand-intro.js?v=1"></script>
+    <script defer src="assets/js/brand-intro.js?v=2"></script>
 </head>
 <body data-settings-page="true">
     <!-- شريط التنقل العلوي المتطابق مع الرئيسية -->
@@ -780,78 +745,52 @@
 
     <div class="settings-page-wrapper">
 
-        <!-- بطاقة النظرة العامة العلوية ومفاتيح التحكم السريع -->
+        <!-- بطاقة المدينة الحالية (اختصار سريع لتغيير المدينة أو تحديث GPS) -->
         <div class="settings-hero-card">
             <div class="hero-status-row">
-                <div class="hero-city-badge">
+                <a href="#settings-prayer-timing-section" class="hero-city-badge" id="hero-city-link" title="تغيير المدينة وطريقة الحساب">
                     <i class="fa-solid fa-location-dot text-gold"></i>
                     <span id="hero-current-city">مدينة المواقيت المحددة</span>
-                </div>
-                <div class="hero-quick-actions">
-                    <button type="button" class="hero-action-btn" id="btn-expand-all-settings" title="فتح جميع الأقسام">
-                        <i class="fa-solid fa-up-right-and-down-left-from-center text-gold"></i>
-                        <span>فتح الكل</span>
-                    </button>
-                    <button type="button" class="hero-action-btn" id="btn-collapse-all-settings" title="طي الأقسام">
-                        <i class="fa-solid fa-down-left-and-up-right-to-center text-gold"></i>
-                        <span>طي الكل</span>
-                    </button>
-                </div>
+                    <i class="fa-solid fa-chevron-left hero-city-arrow" aria-hidden="true"></i>
+                </a>
+                <button type="button" class="settings-gps-btn" id="btn-settings-quick-gps" title="تحديد موقعك الحالي عبر GPS">
+                    <i class="fa-solid fa-location-crosshairs text-gold" aria-hidden="true"></i>
+                    <span>تحديد موقعي</span>
+                </button>
             </div>
-            <p class="hero-hint-text">
-                تخصيص شامل لتطبيق زاد المسلم. جميع التغييرات تُحفظ وتُطبّق تلقائيًا وفورياً على جهازك.
-            </p>
         </div>
 
-        <!-- شريط التنقل السريع بين أقسام الإعدادات -->
+        <!-- شريط التنقل السريع بين أقسام الإعدادات الأساسية -->
         <nav class="settings-nav-strip" aria-label="أقسام الإعدادات">
-            <a href="#notifications-section" class="settings-nav-chip active"><i class="fa-solid fa-bell text-gold"></i> <span>التنبيهات والأذان</span></a>
+            <a href="#notifications-section" class="settings-nav-chip active"><i class="fa-solid fa-bell text-gold"></i> <span>الأذان والتنبيهات</span></a>
             <a href="#settings-prayer-timing-section" class="settings-nav-chip"><i class="fa-solid fa-mosque text-gold"></i> <span>مواقيت الصلاة</span></a>
             <a href="#settings-reading-section" class="settings-nav-chip"><i class="fa-solid fa-font text-gold" aria-hidden="true"></i> <span>الخط والقراءة</span></a>
-            <a href="#settings-home-customization-section" class="settings-nav-chip"><i class="fa-solid fa-table-cells-large text-gold"></i> <span>أقسام الرئيسية</span></a>
-            <a href="#settings-shortcuts-section" class="settings-nav-chip"><i class="fa-solid fa-star text-gold"></i> <span>الاختصارات المفضلة</span></a>
-            <a href="#zad-backup-section" class="settings-nav-chip"><i class="fa-solid fa-database text-gold"></i> <span>النسخ والبيانات</span></a>
-            <a href="#zad-help-section" class="settings-nav-chip"><i class="fa-solid fa-circle-question text-gold"></i> <span>المساعدة والتشخيص</span></a>
-            <a href="#zad-report-section" class="settings-nav-chip"><i class="fa-solid fa-flag text-gold"></i> <span>تصويب واقتراح</span></a>
+            <a href="#settings-home-customization-section" class="settings-nav-chip"><i class="fa-solid fa-sliders text-gold"></i> <span>تخصيص الرئيسية</span></a>
+            <a href="#zad-backup-section" class="settings-nav-chip"><i class="fa-solid fa-shield-halved text-gold"></i> <span>البيانات والدعم</span></a>
         </nav>
 
         <!-- ==========================================
-        1. قسم التنبيهات والأذان الشامل المدمج
+        1. قسم التنبيهات والأذان
         ========================================== -->
-        <section class="settings-section-card" id="interaction-sound-section">
-            <div class="setting-item-row">
-                <div class="toggle-switch-info">
-                    <label for="zad-tap-sound">صوت النقرات</label>
-                    <p id="zad-tap-sound-help">صوت التسبيح والعدّ وإكمال الورد.</p>
-                </div>
-                <label class="custom-switch">
-                    <input id="zad-tap-sound" type="checkbox" checked aria-describedby="zad-tap-sound-help">
-                    <span class="slider-round" aria-hidden="true"></span>
-                </label>
-            </div>
-        </section>
         <section class="settings-section-card" id="notifications-section">
             <div class="settings-section-title">
                 <i class="fa-solid fa-bell text-gold"></i>
                 <span>التنبيهات والأذان</span>
             </div>
-            <p class="settings-section-desc">
-                تحكم كامل في أوقات الأذان، التنبيه المسبق، أذكار الصباح والمساء، وسنن الأسبوع مع خيارات الصوت والتخصيص:
-            </p>
 
             <!-- أ. صوت الأذان والصلوات الخمس -->
             <div class="settings-group-header">
                 <i class="fa-solid fa-mosque"></i>
-                <span>صوت الأذان والصلوات الخمس</span>
+                <span>الأذان والصلوات الخمس</span>
             </div>
 
             <div class="notifications-settings-list">
                 <!-- صوت الأذان في وقته -->
                 <div class="setting-item-row" style="flex-direction: column; align-items: stretch;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 10px;">
                         <div class="setting-item-info">
                             <span class="setting-item-title"><i class="fa-solid fa-volume-high text-gold"></i> صوت الأذان في وقته</span>
-                            <span class="setting-item-desc">رفع الأذان تلقائياً عند دخول وقت كل صلاة مفعلة</span>
+                            <span class="setting-item-desc">تشغيل الأذان عند دخول وقت الصلوات المحددة</span>
                         </div>
                         <label class="custom-switch">
                             <input type="checkbox" id="notify-adhan-calls" checked>
@@ -886,49 +825,48 @@
 
                 <!-- اختيار صوت المؤذن ومستوى الصوت -->
                 <div class="setting-item-row" style="flex-direction: column; align-items: stretch; gap: 12px;">
-                    <div>
+                    <div class="settings-control-stack">
                         <label for="select-adhan-muazzin" class="setting-item-title" style="margin: 0;">
-                            <i class="fa-solid fa-microphone-lines text-gold"></i> صوت المؤذن المفضل:
+                            <i class="fa-solid fa-microphone-lines text-gold"></i> صوت المؤذن
                         </label>
-                        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; flex: 1; justify-content: flex-end;">
-                            <select id="select-adhan-muazzin" style="flex: 1; min-width: 160px; max-width: 100%; padding: 8px 12px; border-radius: 10px;">
-                                <option value="qatami" selected>الشيخ ناصر القطامي (الافتراضي)</option>
+                        <div class="settings-inline-controls">
+                            <select id="select-adhan-muazzin" style="flex: 1; min-width: 160px; padding: 8px 12px; border-radius: 10px;">
+                                <option value="qatami" selected>الشيخ ناصر القطامي</option>
                                 <option value="abdulbasit">الشيخ عبد الباسط عبد الصمد</option>
                                 <option value="refaat">الشيخ محمد رفعت</option>
                                 <option value="makkah">أذان الحرم المكي الشريف</option>
                                 <option value="madinah">أذان الحرم المدني الشريف</option>
                                 <option value="aqsa">أذان المسجد الأقصى المبارك</option>
                             </select>
-                            <button type="button" class="btn outline" id="btn-preview-adhan" style="padding: 8px 14px; font-size: 0.85rem; border-radius: 10px; min-height: 42px; display: inline-flex; align-items: center; gap: 6px;" title="سماع صوت المؤذن">
+                            <button type="button" class="btn outline" id="btn-preview-adhan" style="padding: 8px 14px; font-size: 0.84rem; border-radius: 10px; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;" title="سماع صوت المؤذن">
                                 <i class="fa-solid fa-volume-high text-gold"></i> <span id="btn-preview-adhan-text">سماع</span>
                             </button>
                         </div>
                     </div>
 
-                    <div style="display: flex; align-items: center; gap: 12px; margin-top: 2px;">
-                        <span style="font-size: 0.82rem; color: var(--settings-text-muted); white-space: nowrap;"><i class="fa-solid fa-volume-low"></i> مستوى صوت الأذان:</span>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 0.82rem; color: var(--settings-text-muted); white-space: nowrap;"><i class="fa-solid fa-volume-low"></i> الصوت:</span>
                         <input type="range" id="slider-adhan-volume" aria-label="مستوى صوت الأذان" min="0.1" max="1.0" step="0.05" value="1.0" style="flex: 1; accent-color: var(--settings-gold);">
-                        <span id="adhan-volume-label" style="font-size: 0.85rem; font-weight: 800; min-width: 44px; color: var(--settings-gold);">100%</span>
+                        <span id="adhan-volume-label" style="font-size: 0.84rem; font-weight: 800; min-width: 42px; text-align: left; color: var(--settings-gold);">100%</span>
                     </div>
                 </div>
 
                 <!-- التنبيه المسبق قبل الصلاة ناطقاً -->
                 <div class="setting-item-row">
                     <div class="setting-item-info">
-                        <span class="setting-item-title">⏳ اقتربت الصلاة (تنبيه مسبق ناطق)</span>
-                        <span class="setting-item-desc">تنبيه صوتي ناطق يذكّرك بالوضوء والاستعداد قبل دخول الوقت</span>
-                        <div>
+                        <span class="setting-item-title">⏳ تنبيه قبل الصلاة</span>
+                        <span class="setting-item-desc">تذكير صوتي للاستعداد قبل الأذان</span>
+                        <div class="settings-inline-controls" style="margin-top: 8px;">
                             <label for="select-pre-prayer-interval" style="font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px; margin: 0;">
-                                <i class="fa-solid fa-clock text-gold"></i> قبل الموعد بـ:
-                                <select id="select-pre-prayer-interval" style="padding: 4px 8px; width: auto; min-height: 36px; border-radius: 8px;">
-                                    <option value="5" selected>5 دقائق</option>
-                                    <option value="10">10 دقائق</option>
-                                    <option value="15">15 دقيقة</option>
-                                    <option value="20">20 دقيقة</option>
+                                <select id="select-pre-prayer-interval" aria-label="مدة التنبيه قبل الصلاة" style="padding: 4px 10px; width: auto; min-height: 36px; border-radius: 8px;">
+                                    <option value="5" selected>قبل 5 دقائق</option>
+                                    <option value="10">قبل 10 دقائق</option>
+                                    <option value="15">قبل 15 دقيقة</option>
+                                    <option value="20">قبل 20 دقيقة</option>
                                 </select>
                             </label>
-                            <button type="button" class="btn outline" id="btn-test-pre-prayer-sound" style="font-size: 0.78rem; padding: 6px 12px; border-radius: 8px;">
-                                <i class="fa-solid fa-headphones text-gold"></i> سماع التنبيه الناطق
+                            <button type="button" class="btn outline" id="btn-test-pre-prayer-sound" style="font-size: 0.8rem; padding: 6px 12px; min-height: 36px; border-radius: 8px; white-space: nowrap;">
+                                <i class="fa-solid fa-headphones text-gold"></i> سماع
                             </button>
                         </div>
                     </div>
@@ -938,22 +876,21 @@
                     </label>
                 </div>
 
-                <!-- عرض صورة الصلاة مع الأذان والإشعارات -->
+                <!-- عرض صورة الصلاة مع الأذان -->
                 <div class="setting-item-row">
                     <div class="setting-item-info">
-                        <span class="setting-item-title">🖼️ عرض صورة الصلاة مع الأذان والإشعارات</span>
-                        <span class="setting-item-desc">إظهار الصورة المخصصة لكل صلاة على شاشة الأذان وبطاقات المواقيت والإشعارات</span>
-                        <div style="display: grid; align-items: center;  gap: 4px; margin-top: 8px;">
-                            <label for="prayer-preview-choice" style="font-size: 0.82rem; margin: 0;">صلاة المعاينة</label>
-                            <select id="prayer-preview-choice" aria-label="صلاة المعاينة" style="padding: 4px 8px; width: auto; min-height: 36px; border-radius: 8px;">
+                        <span class="setting-item-title">🖼️ صورة الصلاة مع الأذان</span>
+                        <span class="setting-item-desc">إظهار خلفية الصلاة على شاشة الأذان والإشعارات</span>
+                        <div class="settings-inline-controls" style="margin-top: 8px;">
+                            <select id="prayer-preview-choice" aria-label="صلاة المعاينة" style="padding: 4px 10px; width: auto; min-height: 36px; border-radius: 8px;">
                                 <option value="fajr">الفجر</option>
                                 <option value="dhuhr">الظهر</option>
                                 <option value="asr">العصر</option>
                                 <option value="maghrib">المغرب</option>
                                 <option value="isha">العشاء</option>
                             </select>
-                            <button type="button" class="btn outline" id="btn-preview-prayer-image" style="font-size: 0.78rem; padding: 6px 12px; border-radius: 8px;">
-                                <i class="fa-solid fa-eye text-gold"></i> معاينة وتجربة شاشة الأذان بالصورة
+                            <button type="button" class="btn outline" id="btn-preview-prayer-image" style="font-size: 0.8rem; padding: 6px 12px; min-height: 36px; border-radius: 8px; white-space: nowrap;">
+                                <i class="fa-solid fa-eye text-gold"></i> معاينة الشاشة
                             </button>
                         </div>
                     </div>
@@ -967,18 +904,16 @@
             <!-- ب. الأذكار اليومية وسنن الأسبوع -->
             <div class="settings-group-header">
                 <i class="fa-solid fa-book-quran"></i>
-                <span>الأذكار اليومية وسنن الأسبوع</span>
+                <span>الأذكار والسنن</span>
             </div>
 
             <div class="notifications-settings-list">
                 <!-- أذكار الصباح -->
                 <div class="setting-item-row">
                     <div class="setting-item-info">
-                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <div class="settings-time-row">
                             <span class="setting-item-title">🌅 أذكار الصباح</span>
-                            <div style="margin: 0;">
-                                <input type="time" id="time-morning-azkar" value="06:30" style="padding: 4px 8px; font-size: 0.85rem; width: auto; min-height: 36px; border-radius: 8px;">
-                            </div>
+                            <input type="time" id="time-morning-azkar" value="06:30" aria-label="وقت أذكار الصباح" style="padding: 4px 8px; font-size: 0.85rem; width: auto; min-height: 36px; border-radius: 8px;">
                         </div>
                     </div>
                     <label class="custom-switch">
@@ -990,11 +925,9 @@
                 <!-- أذكار المساء -->
                 <div class="setting-item-row">
                     <div class="setting-item-info">
-                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <div class="settings-time-row">
                             <span class="setting-item-title">🌇 أذكار المساء</span>
-                            <div style="margin: 0;">
-                                <input type="time" id="time-evening-azkar" value="17:00" style="padding: 4px 8px; font-size: 0.85rem; width: auto; min-height: 36px; border-radius: 8px;">
-                            </div>
+                            <input type="time" id="time-evening-azkar" value="17:00" aria-label="وقت أذكار المساء" style="padding: 4px 8px; font-size: 0.85rem; width: auto; min-height: 36px; border-radius: 8px;">
                         </div>
                     </div>
                     <label class="custom-switch">
@@ -1006,11 +939,9 @@
                 <!-- أذكار النوم -->
                 <div class="setting-item-row">
                     <div class="setting-item-info">
-                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                            <span class="setting-item-title">🌙 أذكار النوم والتحصين</span>
-                            <div style="margin: 0;">
-                                <input type="time" id="time-sleep-azkar" value="22:30" style="padding: 4px 8px; font-size: 0.85rem; width: auto; min-height: 36px; border-radius: 8px;">
-                            </div>
+                        <div class="settings-time-row">
+                            <span class="setting-item-title">🌙 أذكار النوم</span>
+                            <input type="time" id="time-sleep-azkar" value="22:30" aria-label="وقت أذكار النوم" style="padding: 4px 8px; font-size: 0.85rem; width: auto; min-height: 36px; border-radius: 8px;">
                         </div>
                     </div>
                     <label class="custom-switch">
@@ -1020,47 +951,41 @@
                 </div>
 
                 <!-- الصلاة على النبي ﷺ -->
-                <div class="setting-item-row" style="display:grid; gap: 14px;grid-template-columns:1fr;">
-                    <div>
-                        <span class="setting-item-title">ﷺ التذكير بالصلاة على النبي</span>
+                <div class="setting-item-row" style="flex-direction: column; align-items: stretch; gap: 10px;">
+                    <div class="settings-salawat-header">
+                        <div class="setting-item-info">
+                            <span class="setting-item-title">ﷺ الصلاة على النبي</span>
+                            <span class="setting-item-desc">تذكير دوري بالصلاة على النبي ﷺ</span>
+                        </div>
                         <label class="custom-switch">
                             <input type="checkbox" id="notify-hourly-salawat" checked>
                             <span class="slider-round"></span>
                         </label>
                     </div>
-                    <span class="setting-item-desc">
-                        تنبيه صوتي وإشعار دوري بالصلاة والسلام على الحبيب المصطفى ﷺ حتى والتطبيق مغلق وقفل الشاشة
-                    </span>
 
-                    <div style="display: grid;gap: 10px; margin-top: 4px;">
-                        <label for="select-salawat-interval" style="font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px; margin: 0;">
-                            <i class="fa-solid fa-clock text-gold"></i> التكرار:
-                            <select id="select-salawat-interval" style="padding: 4px 8px; width: 100%; min-height: 36px; border-radius: 8px;">
-                                <option value="15">كل 15 دقيقة</option>
-                                <option value="30">كل 30 دقيقة</option>
-                                <option value="45">كل 45 دقيقة</option>
-                                <option value="60" selected>كل ساعة (الافتراضي)</option>
-                                <option value="120">كل ساعتين</option>
-                                <option value="180">كل 3 ساعات</option>
-                                <option value="240">كل 4 ساعات</option>
-                            </select>
+                    <div class="settings-salawat-grid">
+                        <select id="select-salawat-interval" aria-label="تكرار الصلاة على النبي" style="padding: 6px 10px; min-height: 38px; border-radius: 9px;">
+                            <option value="15">كل 15 دقيقة</option>
+                            <option value="30">كل 30 دقيقة</option>
+                            <option value="45">كل 45 دقيقة</option>
+                            <option value="60" selected>كل ساعة</option>
+                            <option value="120">كل ساعتين</option>
+                            <option value="180">كل 3 ساعات</option>
+                            <option value="240">كل 4 ساعات</option>
+                        </select>
+
+                        <select id="select-salawat-voice" aria-label="صوت تذكير الصلاة على النبي" style="padding: 6px 10px; min-height: 38px; border-radius: 9px;">
+                            <option value="default">الصوت الافتراضي</option>
+                            <option value="voice1">الصوت الأول</option>
+                            <option value="voice2">الصوت الثاني</option>
+                        </select>
+
+                        <label class="settings-inline-check">
+                            <input type="checkbox" id="notify-salawat-sound" checked>
+                            <span>🔊 بالصوت</span>
                         </label>
 
-                        <label class="settings-inline-check" style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.84rem; font-weight: 600; color: var(--text-primary); margin: 0; padding: 8px 12px; background: var(--settings-row-bg); border-radius: 10px; border: 1px solid var(--settings-row-border);">
-                            <input type="checkbox" id="notify-salawat-sound" checked style="accent-color: var(--settings-accent-emerald); width: 16px; height: 16px;">
-                            <span>🔊 تشغيل الصوت</span>
-                        </label>
-
-                        <label for="select-salawat-voice" style="font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px; margin: 0;">
-                            صوت التذكير:
-                            <select id="select-salawat-voice" style="padding: 4px 8px; width: 100%; min-height: 36px; border-radius: 8px;">
-                                <option value="default">الصوت الافتراضي</option>
-                                <option value="voice1">الصوت الأول</option>
-                                <option value="voice2">الصوت الثاني</option>
-                            </select>
-                        </label>
-
-                        <button type="button" class="btn outline" id="btn-test-salawat-sound" style="font-size: 0.78rem; padding: 6px 12px; border-radius: 8px;" title="سماع صوت التذكير">
+                        <button type="button" class="btn outline" id="btn-test-salawat-sound" style="font-size: 0.82rem; padding: 6px 12px; min-height: 38px; border-radius: 9px;" title="سماع صوت التذكير">
                             <i class="fa-solid fa-volume-high text-gold"></i> <span id="btn-test-salawat-text">سماع</span>
                         </button>
                     </div>
@@ -1069,7 +994,7 @@
                 <!-- سورة الكهف يوم الجمعة -->
                 <div class="setting-item-row">
                     <div class="setting-item-info">
-                        <span class="setting-item-title">✨ تذكير سورة الكهف (يوم الجمعة)</span>
+                        <span class="setting-item-title">✨ سورة الكهف (يوم الجمعة)</span>
                     </div>
                     <label class="custom-switch">
                         <input type="checkbox" id="notify-friday-kahf">
@@ -1080,21 +1005,33 @@
                 <!-- صيام الإثنين والخميس -->
                 <div class="setting-item-row">
                     <div class="setting-item-info">
-                        <span class="setting-item-title">🌿 تذكير صيام الإثنين والخميس</span>
+                        <span class="setting-item-title">🌿 صيام الإثنين والخميس</span>
                     </div>
                     <label class="custom-switch">
                         <input type="checkbox" id="notify-fasting-days">
                         <span class="slider-round"></span>
                     </label>
                 </div>
+
+                <!-- صوت النقرات داخل التطبيق -->
+                <div class="setting-item-row" id="interaction-sound-section">
+                    <div class="setting-item-info">
+                        <label class="setting-item-title" for="zad-tap-sound"><i class="fa-solid fa-hand-pointer text-gold" aria-hidden="true"></i> صوت النقرات</label>
+                        <span class="setting-item-desc" id="zad-tap-sound-help">صوت التسبيح وإكمال الورد</span>
+                    </div>
+                    <label class="custom-switch">
+                        <input id="zad-tap-sound" type="checkbox" checked aria-describedby="zad-tap-sound-help">
+                        <span class="slider-round" aria-hidden="true"></span>
+                    </label>
+                </div>
             </div>
 
-            <!-- زر الحفظ والتفعيل للتنبيهات -->
-            <div style="margin-top: 18px;">
-                <button type="button" class="btn solid btn-block" hidden id="btn-save-notif-settings" style="width: 100%; font-size: 0.95rem; padding: 12px; font-weight: 700; border-radius: 12px;">
+            <!-- زر الحفظ الاحتياطي فقط عند تعذّر الجدولة -->
+            <div style="margin-top: 12px;">
+                <button type="button" class="btn solid btn-block" hidden id="btn-save-notif-settings" style="width: 100%; font-size: 0.92rem; padding: 11px; font-weight: 700; border-radius: 12px;">
                     <i class="fa-solid fa-check"></i> إعادة محاولة تفعيل التنبيهات
                 </button>
-                <div id="notif-settings-feedback" style="display: none; margin-top: 8px; text-align: center; color: #10B981; font-weight: 700; font-size: 0.85rem;">
+                <div id="notif-settings-feedback" style="display: none; margin-top: 8px; text-align: center; color: #10B981; font-weight: 700; font-size: 0.84rem;">
                     تُحفظ اختياراتك تلقائيًا.
                 </div>
             </div>
@@ -1103,50 +1040,35 @@
         <!-- ==========================================
         2. قسم مواقيت وحساب الصلاة
         ========================================== -->
-        <section class="settings-section-card" id="prayer-travel-updates" hidden>
-            <div class="setting-item-row">
-                <div class="toggle-switch-info">
-                    <label for="zad-travel-updates" id="zad-travel-updates-label">تحديث الأذان أثناء السفر والتطبيق مغلق</label>
-                    <p id="zad-travel-help">يُرسل موقعك الجديد إلى AlAdhan لتحديث مواقيت الصلاة أثناء السفر.</p>
-                </div>
-                <label class="custom-switch">
-                    <input id="zad-travel-updates" type="checkbox" aria-labelledby="zad-travel-updates-label" aria-describedby="zad-travel-help">
-                    <span class="slider-round" aria-hidden="true"></span>
-                </label>
-            </div>
-            <p role="status" aria-live="polite" class="prayer-travel-status"></p>
-            <dialog class="travel-disclosure" aria-labelledby="travel-disclosure-title" aria-describedby="travel-disclosure-text">
-                <h3 id="travel-disclosure-title">تحديث الأذان أثناء السفر والتطبيق مغلق</h3>
-                <p id="travel-disclosure-text">إذا فعّلت تحديث الأذان أثناء السفر وسمحت بالموقع دائمًا، يرسل التطبيق إحداثيات موقعك الجديد إلى AlAdhan لتحديث التنبيهات حتى عندما يكون التطبيق مغلقًا. يمكنك إيقاف ذلك من مواقيت الصلاة أو من إعدادات أذونات الهاتف.</p>
-                <form method="dialog"><button class="btn outline" value="cancel">إلغاء</button> <button class="btn solid" value="allow">متابعة</button></form>
-            </dialog>
-        </section>
         <section class="settings-section-card" id="settings-prayer-timing-section">
             <div class="settings-section-title">
                 <i class="fa-solid fa-mosque text-gold"></i>
-                <span>حدد مدينتك </span>
+                <span>مواقيت الصلاة والمدينة</span>
             </div>
-            <p class="settings-section-desc">
-                حدد مدينتك وطريقة حساب مواقيت الصلاة المناسبة لك:
-            </p>
 
             <div class="zad-form-grid">
                 <div class="zad-form-group">
                     <label for="zad-city"><i class="fa-solid fa-location-dot text-gold"></i> المدينة:</label>
-                    <select id="zad-city"></select>
+                    <div class="settings-city-row">
+                        <select id="zad-city" style="flex: 1;"></select>
+                        <button type="button" class="btn outline settings-gps-inline" id="btn-settings-gps-city" title="تحديد موقعي عبر GPS">
+                            <i class="fa-solid fa-location-crosshairs text-gold" aria-hidden="true"></i>
+                            <span>GPS</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="zad-form-group">
-                    <label for="zad-method"><i class="fa-solid fa-calculator text-gold"></i> طريقة الحساب الفقهية:</label>
+                    <label for="zad-method"><i class="fa-solid fa-calculator text-gold"></i> طريقة الحساب:</label>
                     <select id="zad-method">
                         <option value="">تلقائي حسب المدينة</option>
-                        <option value="4">أم القرى (مكة المكرمة والخليج)</option>
+                        <option value="4">أم القرى (السعودية والخليج)</option>
                         <option value="5">الهيئة المصرية العامة للمساحة</option>
                         <option value="3">رابطة العالم الإسلامي</option>
                         <option value="2">أمريكا الشمالية (ISNA)</option>
                         <option value="7">معهد الجيوفيزياء (طهران)</option>
                         <option value="8">منطقة الخليج</option>
-                        <option value="9">وزارة الأوقاف والشؤون الإسلامية (الكويت)</option>
+                        <option value="9">وزارة الأوقاف (الكويت)</option>
                         <option value="10">وزارة الأوقاف (قطر)</option>
                         <option value="13">رئاسة الشؤون الدينية (تركيا)</option>
                     </select>
@@ -1155,212 +1077,194 @@
                 <div class="zad-form-group">
                     <label for="zad-school"><i class="fa-solid fa-scale-balanced text-gold"></i> حساب صلاة العصر:</label>
                     <select id="zad-school">
-                        <option value="0">الجمهور (الشافعي، المالكي، الحنبلي)</option>
+                        <option value="0">الجمهور (الشافعي والمالكي والحنبلي)</option>
                         <option value="1">المذهب الحنفي</option>
                     </select>
                 </div>
 
-
-
                 <div class="zad-form-group">
-                    <label for="zad-hijri-offset"><i class="fa-solid fa-moon text-gold"></i> تعديل التاريخ الهجري (رؤية الهلال):</label>
+                    <label for="zad-hijri-offset"><i class="fa-solid fa-moon text-gold"></i> تعديل التاريخ الهجري:</label>
                     <select id="zad-hijri-offset">
                         <option value="-2">تأخير يومين (-2)</option>
                         <option value="-1">تأخير يوم واحد (-1)</option>
-                        <option value="0" selected>تلقائي (حسب تقويم أم القرى)</option>
+                        <option value="0" selected>تلقائي (أم القرى)</option>
                         <option value="1">تقديم يوم واحد (+1)</option>
                         <option value="2">تقديم يومين (+2)</option>
                     </select>
                 </div>
             </div>
 
-            <p id="zad-tools-status" role="status" aria-live="polite" style="margin-top: 10px; font-size: 0.85rem; font-weight: 700; color: #10b981;"></p>
+            <div id="prayer-travel-updates" hidden style="margin-top: 12px;">
+                <div class="setting-item-row">
+                    <div class="toggle-switch-info">
+                        <label for="zad-travel-updates" id="zad-travel-updates-label">تحديث الأذان تلقائياً أثناء السفر</label>
+                        <p id="zad-travel-help">يحدّث مواقيت الصلاة عند تغيير موقعك والتطبيق مغلق.</p>
+                    </div>
+                    <label class="custom-switch">
+                        <input id="zad-travel-updates" type="checkbox" aria-labelledby="zad-travel-updates-label" aria-describedby="zad-travel-help">
+                        <span class="slider-round" aria-hidden="true"></span>
+                    </label>
+                </div>
+                <p role="status" aria-live="polite" class="prayer-travel-status"></p>
+                <dialog class="travel-disclosure" aria-labelledby="travel-disclosure-title" aria-describedby="travel-disclosure-text">
+                    <h3 id="travel-disclosure-title">تحديث الأذان أثناء السفر والتطبيق مغلق</h3>
+                    <p id="travel-disclosure-text">إذا فعّلت تحديث الأذان أثناء السفر وسمحت بالموقع دائمًا، يرسل التطبيق إحداثيات موقعك الجديد إلى AlAdhan لتحديث التنبيهات حتى عندما يكون التطبيق مغلقًا. يمكنك إيقاف ذلك من مواقيت الصلاة أو من إعدادات أذونات الهاتف.</p>
+                    <form method="dialog"><button class="btn outline" value="cancel">إلغاء</button> <button class="btn solid" value="allow">متابعة</button></form>
+                </dialog>
+            </div>
 
-            <div style="margin-top: 14px;">
-                <button type="button" class="btn solid btn-block" hidden id="zad-save-settings" style="width: 100%; font-size: 0.95rem; padding: 11px; border-radius: 12px;">
+            <p id="zad-tools-status" role="status" aria-live="polite" style="margin-top: 8px; font-size: 0.84rem; font-weight: 700; color: #10b981;"></p>
+
+            <div>
+                <button type="button" class="btn solid btn-block" hidden id="zad-save-settings" style="width: 100%; font-size: 0.92rem; padding: 11px; border-radius: 12px;">
                     <i class="fa-solid fa-check"></i> إعادة تطبيق الإعدادات
                 </button>
             </div>
         </section>
 
         <!-- ==========================================
-        3. قسم تخصيص ما يظهر في الصفحة الرئيسية بالكامل
+        3. قسم الخط والقراءة
         ========================================== -->
         <section class="settings-section-card" id="settings-reading-section">
             <div class="settings-section-title"><i class="fa-solid fa-font text-gold" aria-hidden="true"></i><span>الخط والقراءة</span></div>
-            <p class="settings-section-desc">اختار الخط والحجم والتشكيل مرة واحدة؛ تتطبّق على الأذكار والأدعية والأحاديث وشروحها في كل الأقسام. إعدادات المصحف مستقلة.</p>
+            <p class="settings-section-desc">يُطبّق على الأذكار والأدعية والأحاديث في كل الأقسام (إعدادات المصحف مستقلة).</p>
             <div id="settings-reading-controls"></div>
         </section>
 
+        <!-- ==========================================
+        4. قسم تخصيص الصفحة الرئيسية
+        ========================================== -->
         <section class="settings-section-card" id="settings-home-customization-section">
-            <div class="settings-section-title" style="gap: 16px;">
+            <div class="settings-section-title" style="gap: 12px;">
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <i class="fa-solid fa-table-cells-large text-gold"></i>
-                    <span>تخصيص ما يظهر في الصفحة الرئيسية</span>
+                    <span>أقسام الصفحة الرئيسية</span>
                 </div>
-                <button type="button" class="btn outline" id="btn-reset-home-sections" style="font-size: 0.8rem; padding: 4px 12px; border-radius: 9999px;">
+                <button type="button" class="btn outline" id="btn-reset-home-sections" style="font-size: 0.78rem; padding: 4px 11px; border-radius: 9999px;">
                     <i class="fa-solid fa-rotate-left text-gold"></i> <span>إظهار الكل</span>
                 </button>
             </div>
-            <p class="settings-section-desc">
-                تحكم بالكامل في أقسام وبطاقات الصفحة الرئيسية؛ انقر على أي قسم لتفعيله أو إخفائه حسب رغبتك واحتياجك. يتم الحفظ والتطبيق فوراً:
-            </p>
+            <p class="settings-section-desc">اختر الأقسام التي تظهر في الصفحة الرئيسية.</p>
 
             <div class="home-sections-grid" id="home-sections-toggle-grid">
                 <!-- يتم إنشاؤها تفاعلياً بواسطة JavaScript -->
             </div>
-            <div id="home-sections-feedback" style="margin-top: 10px; font-size: 0.82rem; color: #10B981; font-weight: 700; display: none;"></div>
+            <div id="home-sections-feedback" style="margin-top: 8px; font-size: 0.82rem; color: #10B981; font-weight: 700; display: none;"></div>
         </section>
 
         <!-- ==========================================
-        4. قسم اختصارات الصفحة الرئيسية
+        5. قسم الاختصارات المفضلة
         ========================================== -->
         <section class="settings-section-card" id="settings-shortcuts-section">
             <div class="settings-section-title">
                 <i class="fa-solid fa-star text-gold"></i>
-                <span>اختصاراتك المفضلة في الصفحة الرئيسية</span>
+                <span>الاختصارات المفضلة</span>
             </div>
-            <p class="settings-section-desc">
-                انقر على أي أداة لإضافتها أو إزالتها من شريط الوصول السريع بالصفحة الرئيسية. يتم الحفظ والتحديث فوراً.
-            </p>
+            <p class="settings-section-desc">أضف أو أزل الأدوات من شريط الوصول السريع بالرئيسية.</p>
 
             <div class="settings-fav-grid" id="settings-shortcuts-grid">
                 <!-- يتم إنشاؤها تفاعلياً بواسطة JavaScript -->
             </div>
-            <div id="settings-shortcuts-feedback" style="margin-top: 10px; font-size: 0.82rem; color: #10B981; font-weight: 700; display: none;"></div>
+            <div id="settings-shortcuts-feedback" style="margin-top: 8px; font-size: 0.82rem; color: #10B981; font-weight: 700; display: none;"></div>
         </section>
 
         <!-- ==========================================
-        5. قسم النسخ الاحتياطي واسترجاع البيانات
+        6. قسم النسخ الاحتياطي والبيانات
         ========================================== -->
         <section class="settings-section-card" id="zad-backup-section">
             <div class="settings-section-title">
                 <i class="fa-solid fa-database text-gold"></i>
-                <span>النسخ والاحتياط لتقدمك الإيماني</span>
+                <span>النسخ الاحتياطي والبيانات</span>
             </div>
-            <p class="settings-section-desc">
-                احفظ ختماتك، علامات القراءة، الملاحظات، وسجل أذكارك في ملف آمن لنقله لأي جهاز آخر:
-            </p>
+            <p class="settings-section-desc">احفظ ختماتك وملاحظاتك وأذكارك في ملف لنقلها لأي جهاز آخر.</p>
 
             <div class="zad-feature-card">
-                <div class="zad-feature-card-header">
-                    <span class="zad-feature-card-title"><i class="fa-solid fa-file-export text-gold"></i> تصدير نسخة احتياطية</span>
-                    <button type="button" class="btn solid" id="zad-export-backup" style="border-radius: 10px; padding: 6px 14px; font-size: 0.85rem;">
-                        <i class="fa-solid fa-download"></i> حفظ ملف النسخة
+                <div class="settings-backup-actions">
+                    <button type="button" class="btn solid" id="zad-export-backup">
+                        <i class="fa-solid fa-download"></i> حفظ نسخة
                     </button>
-                </div>
-                <p class="zad-feature-card-desc">يحفظ تقدمك وملاحظاتك وتفضيلاتك، ولا يشمل كلمات المرور أو الموقع الدقيق أو الملفات الصوتية المنزّلة.</p>
-                <p id="zad-backup-status" role="status" aria-live="polite"></p>
-            </div>
-
-            <div class="zad-feature-card">
-                <div class="zad-feature-card-header">
-                    <span class="zad-feature-card-title"><i class="fa-solid fa-file-import text-gold"></i> استرجاع نسخة سابقة</span>
-                </div>
-                <p class="zad-feature-card-desc">اختر ملف نسخة احتياطية محفوظة لاسترجاع تقدمك السابق على هذا الجهاز:</p>
-                <div style="margin-top: 8px;">
-                    <label style="cursor: pointer; display: block; margin: 0;">
-                        <span class="btn outline" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; min-height: 44px;">
-                            <i class="fa-solid fa-folder-open text-gold"></i> اختيار ملف النسخة (.json)
+                    <label class="settings-import-label">
+                        <span class="btn outline">
+                            <i class="fa-solid fa-folder-open text-gold"></i> استرجاع نسخة
                         </span>
                         <input id="zad-import-backup" type="file" accept=".json,application/json" style="display: none;">
                     </label>
                 </div>
+                <p id="zad-backup-status" role="status" aria-live="polite"></p>
             </div>
 
-            <!-- إعادة ضبط الإعدادات الافتراضية -->
-            <div class="zad-feature-card" style="border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.05); margin-top: 12px;">
-                <div class="zad-feature-card-header">
-                    <span class="zad-feature-card-title" style="color: #f87171;"><i class="fa-solid fa-triangle-exclamation"></i> إعادة ضبط الإعدادات</span>
-                    <button type="button" class="btn outline" id="zad-reset-settings" style="border-color: rgba(239, 68, 68, 0.5); color: #f87171; font-size: 0.78rem; padding: 5px 12px; border-radius: 10px;">
-                        <i class="fa-solid fa-arrow-rotate-left"></i> إعادة ضبط
-                    </button>
-                </div>
-                <p class="zad-feature-card-desc">استعادة كافة إعدادات المواقيت، الخط، التنبيهات، والواجهة إلى الوضع الافتراضي مع الحفاظ على محفوظات القرآن والأذكار.</p>
+            <div class="settings-reset-bar">
+                <span class="settings-reset-label"><i class="fa-solid fa-triangle-exclamation"></i> استعادة الإعدادات الافتراضية</span>
+                <button type="button" class="btn outline" id="zad-reset-settings" style="border-color: rgba(239, 68, 68, 0.45); color: #f87171; font-size: 0.78rem; padding: 6px 12px; border-radius: 10px;">
+                    <i class="fa-solid fa-arrow-rotate-left"></i> إعادة ضبط
+                </button>
             </div>
         </section>
 
         <!-- ==========================================
-        6. قسم المساعدة والتشخيص الفني للتنبيهات
+        7. قسم التأكد من عمل الأذان والأذونات
         ========================================== -->
         <section class="settings-section-card" id="zad-help-section">
             <div class="settings-section-title">
-                <i class="fa-solid fa-circle-question text-gold"></i>
-                <span>المساعدة والتشخيص الفني</span>
+                <i class="fa-solid fa-shield-halved text-gold"></i>
+                <span>التأكد من عمل الأذان</span>
             </div>
-            <p class="settings-section-desc">
-                فحص أذونات الإشعارات، دقة الأذان والتنبيهات في الخلفية، واختبار عمل المنبهات على جهازك:
-            </p>
 
-            <!-- فحص حالة الإذن والتنبيهات السريعة وتفاصيل التشخيص -->
-            <div class="zad-feature-card" style="margin-bottom: 16px;">
+            <div class="zad-feature-card" style="margin-bottom: 12px;">
                 <div class="zad-feature-card-header">
-                    <span class="zad-feature-card-title"><i class="fa-solid fa-shield-halved text-gold"></i> حالة التنبيهات والأذونات ودقة الأذان</span>
+                    <span class="zad-feature-card-title"><i class="fa-solid fa-circle-check text-gold"></i> حالة الأذونات والجدولة</span>
                     <button type="button" class="btn outline" id="btn-request-notification-perm" style="font-size: 0.78rem; padding: 5px 12px; border-radius: 10px;">
-                        <i class="fa-solid fa-key text-gold"></i> طلب إذن التنبيهات
+                        <i class="fa-solid fa-key text-gold"></i> طلب الإذن
                     </button>
                 </div>
-                <div class="settings-notif-state-box" style="background: var(--settings-row-bg); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--settings-row-border); margin: 8px 0 12px;">
-                    <p id="zad-notification-state" style="font-size: 0.85rem; margin: 0; color: var(--text-primary); line-height: 1.6;"></p>
+                <div class="settings-notif-state-box" style="background: var(--settings-row-bg); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--settings-row-border); margin: 8px 0 10px;">
+                    <p id="zad-notification-state" style="font-size: 0.84rem; margin: 0; color: var(--text-primary); line-height: 1.55;"></p>
                 </div>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <button type="button" class="btn outline" id="zad-test-notification" style="font-size: 0.78rem; padding: 6px 14px; border-radius: 10px;">
-                        <i class="fa-solid fa-flask text-gold"></i> تجربة إرسال تنبيه
+                    <button type="button" class="btn outline" id="zad-test-notification" style="font-size: 0.78rem; padding: 6px 12px; border-radius: 10px;">
+                        <i class="fa-solid fa-flask text-gold"></i> تجربة تنبيه
                     </button>
-                    <button type="button" class="btn outline" id="zad-refresh-notifications" style="font-size: 0.78rem; padding: 6px 14px; border-radius: 10px;">
+                    <button type="button" class="btn outline" id="zad-refresh-notifications" style="font-size: 0.78rem; padding: 6px 12px; border-radius: 10px;">
                         <i class="fa-solid fa-arrows-rotate text-gold"></i> تحديث الحالة
                     </button>
                     <a id="settings-open-notifications" href="index.html?panel=notifications" hidden aria-hidden="true" style="display: none;"></a>
                 </div>
             </div>
 
-            <!-- إرشادات وحلول مشكلات التنبيهات على هواتف أندرويد وآيفون -->
-            <div class="zad-feature-card settings-tips-card" style="margin-top: 12px;">
-                <div class="zad-feature-card-header">
-                    <span class="zad-feature-card-title"><i class="fa-solid fa-lightbulb text-gold"></i> إرشادات لضمان عمل الأذان بدون توقف</span>
-                </div>
-                <ul style="font-size: 0.82rem; line-height: 1.8; color: var(--settings-text-muted); padding-inline-start: 20px; margin: 8px 0 0;">
-                    <li><strong>أجهزة شاومي وريلمي وأوبو:</strong> يرجى تفعيل (التشغيل التلقائي Auto-start) وإلغاء قيود توفير شحن البطارية للتطبيق.</li>
-                    <li><strong>أجهزة سامسونج:</strong> تأكد من وضع التطبيق في قائمة (التطبيقات التي لا يتم إيقافها مطلقاً Never sleeping apps).</li>
-                    <li><strong>أجهزة آيفون (iOS):</strong> تأكد من تفعيل الإشعارات وتحديد أصوات التنبيهات من إعدادات النظام الرئيسية.</li>
-                    <li><strong>مستوى الصوت:</strong> تأكد من أن مستوى صوت الوسائط والتنبيهات في الهاتف ليس في وضع الصامت التام.</li>
-                </ul>
-            </div>
+            <ul class="settings-compact-tips">
+                <li data-tip-os="android"><strong>أندرويد:</strong> استثنِ التطبيق من توفير البطارية ليعمل الأذان والشاشة مغلقة.</li>
+                <li data-tip-os="ios"><strong>آيفون:</strong> تأكد من السماح بالإشعارات والأصوات من إعدادات الجهاز.</li>
+                <li><strong>الصوت:</strong> تأكد أن صوت المنبّه في الهاتف غير مكتوم.</li>
+            </ul>
         </section>
 
         <!-- ==========================================
-        7. قسم الإبلاغ عن خطأ أو ملاحظة
+        8. قسم تصويب أو اقتراح
         ========================================== -->
         <section class="settings-section-card" id="zad-report-section">
             <div class="settings-section-title">
                 <i class="fa-solid fa-flag text-gold"></i>
-                <span>الإبلاغ عن خطأ أو اقتراح تصويب</span>
+                <span>تصويب أو اقتراح</span>
             </div>
-            <p class="settings-section-desc">
-                جزاك الله خيراً على تنبيهنا لأي خطأ طباعي أو لغوي؛ تصل الملاحظات مباشرة إلى لوحة تحكم الإدارة لمراجعتها وتصويبها فوراً:
-            </p>
+            <p class="settings-section-desc">شاركنا أي خطأ لغوي أو اقتراح لتحسين التطبيق.</p>
 
-            <label for="zad-report-location" style="display: block; margin-bottom: 12px;">
-                <span style="font-size: 0.84rem; font-weight: 700; color: var(--text-primary);"><i class="fa-solid fa-map-pin text-gold"></i> موضع الخطأ:</span>
-                <input id="zad-report-location" maxlength="200" placeholder="مثال: سورة البقرة، آية ٢٥٥" style="margin-top: 6px;">
+            <label for="zad-report-location" style="display: block; margin-bottom: 10px;">
+                <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary);">الموضع (اختياري):</span>
+                <input id="zad-report-location" maxlength="200" placeholder="مثال: سورة البقرة، آية ٢٥٥" style="margin-top: 5px;">
             </label>
 
-            <label for="zad-report-text" style="display: block; margin-bottom: 16px;">
-                <span style="font-size: 0.84rem; font-weight: 700; color: var(--text-primary);"><i class="fa-solid fa-pen-to-square text-gold"></i> تفاصيل الخطأ أو الملاحظة:</span>
-                <textarea id="zad-report-text" maxlength="3000" rows="3" placeholder="اكتب التصويب المقترح أو الملاحظة بالتفصيل..." style="margin-top: 6px;"></textarea>
+            <label for="zad-report-text" style="display: block; margin-bottom: 14px;">
+                <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary);">التفاصيل:</span>
+                <textarea id="zad-report-text" maxlength="3000" rows="3" placeholder="اكتب ملاحظتك أو اقتراحك هنا..." style="margin-top: 5px;"></textarea>
             </label>
 
-            <button type="button" class="btn solid btn-block" id="zad-send-report" style="width: 100%; font-size: 0.95rem; padding: 12px; border-radius: 12px; font-weight: 800;">
-                <i class="fa-solid fa-paper-plane"></i> إرسال البلاغ للإدارة فوراً ✨
+            <button type="button" class="btn solid btn-block" id="zad-send-report" style="width: 100%; font-size: 0.92rem; padding: 11px; border-radius: 12px; font-weight: 800;">
+                <i class="fa-solid fa-paper-plane"></i> إرسال
             </button>
         </section>
 
-        <!-- تذييل صفحة الإعدادات الأنيق والموحد -->
-        <section class="settings-section-card" id="zad-developer-contact">
-            <h2 class="settings-section-title"><i class="fa-solid fa-address-card text-gold" aria-hidden="true"></i><span>تواصل مع المطور</span></h2>
-            <div class="settings-footer-links" data-developer-contacts></div>
-        </section>
-        <footer class="settings-footer">
+        <!-- تذييل مضغوط وأنيق يجمع الدعاء وروابط التواصل والخصوصية ورقم الإصدار -->
+        <footer class="settings-footer" id="zad-developer-contact">
             <div class="settings-footer-inner">
                 <div class="settings-footer-brand">
                     <img src="assets/icon-512.png?v=2" alt="زاد المسلم" />
@@ -1369,13 +1273,17 @@
                 <p class="settings-footer-quote" lang="ar" dir="rtl" translate="no">
                     "اللهم اجعل عملنا كله صالحاً، واجعله لوجهك خالصاً، ولا تجعل لأحد فيه شيئاً"
                 </p>
-                <div class="settings-footer-links">
-                    <a href="index.html"><i class="fa-solid fa-house text-gold"></i> الرئيسية</a>
-                    <a href="services.html"><i class="fa-solid fa-layer-group text-gold"></i> جميع الخدمات والعبادات</a>
-                    <a href="privacy.html"><i class="fa-solid fa-shield-halved text-gold"></i> سياسة الخصوصية</a>
+                <div class="settings-footer-channels" aria-label="تابع زاد المسلم">
+                    <a class="settings-footer-channel is-tiktok" href="https://www.tiktok.com/@zadmuslimapp" target="_blank" rel="noopener noreferrer" aria-label="تيك توك"><i class="fa-brands fa-tiktok" aria-hidden="true"></i> <span>تيك توك</span></a>
+                    <a class="settings-footer-channel is-youtube" href="https://www.youtube.com/@zadmuslimapp" target="_blank" rel="noopener noreferrer" aria-label="يوتيوب"><i class="fa-brands fa-youtube" aria-hidden="true"></i> <span>يوتيوب</span></a>
+                    <a class="settings-footer-channel is-whatsapp" href="https://whatsapp.com/channel/0029Vb8gMo935fLw5GgVJx1O" target="_blank" rel="noopener noreferrer" aria-label="قناة واتساب"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> <span>قناة واتساب</span></a>
+                </div>
+                <div class="settings-footer-divider" aria-hidden="true"></div>
+                <div class="settings-footer-links" data-developer-contacts>
+                    <a href="privacy.html" class="settings-footer-pill is-privacy"><i class="fa-solid fa-shield-halved text-gold" aria-hidden="true"></i> <span>سياسة الخصوصية</span></a>
                 </div>
                 <p class="settings-footer-copy">
-                    منصة وتطبيق زاد المسلم • صدقة جارية لوجه الله تعالى • الإصدار 3.6.29
+                    تطبيق زاد المسلم • صدقة جارية لوجه الله تعالى • الإصدار 3.6.31
                 </p>
             </div>
         </footer>
@@ -1388,12 +1296,12 @@
 
     <script src="assets/js/prayer-cities.js?v=3"></script>
     <script src="assets/js/firebase-config.js"></script>
-    <script src="assets/js/onesignal-service.js?v=4"></script>
+    <script src="assets/js/onesignal-service.js?v=6"></script>
     <script src="assets/js/radio-stations-data.js?v=8"></script>
     <script src="assets/js/radio-stream-urls.js"></script>
-    <script src="assets/js/native-adhan-service.js?v=25"></script>
-    <script src="assets/js/location-service.js?v=2"></script>
-    <script src="assets/js/user-tools.js?v=16"></script>
+    <script src="assets/js/native-adhan-service.js?v=27"></script>
+    <script src="assets/js/location-service.js?v=3"></script>
+    <script src="assets/js/user-tools.js?v=17"></script>
     <script src="assets/js/app-developer.js?v=6"></script>
 
     <!-- سكربت التحكم في إعدادات التنبيهات والأذان والمعاينة الصوتية -->
@@ -1405,22 +1313,49 @@
                 if (!el) return;
                 const key=event?.target?.id==='zad-city' ? event.target.value : (localStorage.getItem('selected_prayer_city') || 'Cairo');
                 const option=Array.from(document.getElementById('zad-city')?.options || []).find(o=>o.value===key);
-                const city=key==='gps'?'موقعك الحالي':(window.ZadPrayerCities?.[key]?.label || option?.textContent || window.ZadPrayerCities?.[key]?.city || key);
+                const gpsResolved = (localStorage.getItem('gps_city_name') || window.ZadLocation?.savedCityName?.() || '').trim();
+                const city=key==='gps'?(gpsResolved || 'موقعك الحالي'):(window.ZadPrayerCities?.[key]?.label || option?.textContent || window.ZadPrayerCities?.[key]?.city || key);
                 el.textContent = 'المدينة الحالية: ' + city;
             }
             updateHeroCity();
             window.addEventListener('storage', updateHeroCity);
+            document.addEventListener('zad:location-updated', updateHeroCity);
             document.addEventListener('DOMContentLoaded', updateHeroCity);
             document.getElementById('zad-city')?.addEventListener('change', updateHeroCity);
 
-            // أزرار فتح وطي الكل
-            document.getElementById('btn-expand-all-settings')?.addEventListener('click', () => {
-                document.querySelectorAll('.settings-section-card details').forEach(d => d.open = true);
-            });
-            document.getElementById('btn-collapse-all-settings')?.addEventListener('click', () => {
-                document.querySelectorAll('.settings-section-card details').forEach(d => {
-                    d.open = d.closest('#notifications-section') !== null;
-                });
+            // تفعيل زر تحديد الموقع السريع (GPS) من الإعدادات
+            async function locateFromSettings(btn) {
+                if (!window.ZadLocation?.get) return;
+                const statusEl = document.getElementById('zad-tools-status');
+                const original = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-gold"></i> <span>جاري التحديد…</span>';
+                try {
+                    const coords = await window.ZadLocation.get({ refresh: true });
+                    localStorage.setItem('selected_prayer_city', 'gps');
+                    localStorage.setItem('user_manually_selected_city', 'true');
+                    const cityName = (await window.ZadLocation.resolveCityName?.(coords)) || window.ZadLocation.savedCityName?.() || '';
+                    const citySelect = document.getElementById('zad-city');
+                    if (citySelect) {
+                        let opt = Array.from(citySelect.options).find(o => o.value === 'gps');
+                        const label = cityName ? `${cityName} (GPS)` : 'الموقع الحالي (GPS)';
+                        if (!opt) { opt = new Option(label, 'gps'); citySelect.add(opt); }
+                        else opt.textContent = label;
+                        citySelect.value = 'gps';
+                        citySelect.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                    updateHeroCity();
+                    if (statusEl) statusEl.textContent = cityName ? `تم تحديد موقعك: ${cityName} ✨` : 'تم تحديد موقعك بنجاح ✨';
+                } catch (err) {
+                    if (statusEl) statusEl.textContent = window.ZadLocation.errorMessage?.(err) || 'تعذّر تحديد الموقع.';
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = original;
+                }
+            }
+            ['btn-settings-quick-gps', 'btn-settings-gps-city'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) btn.addEventListener('click', () => locateFromSettings(btn));
             });
 
             // 1. عناصر الإعدادات والتنبيهات

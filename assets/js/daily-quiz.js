@@ -25,6 +25,25 @@
     let answerKey;
     let answered;
     let rollover;
+    const headingIcon = card.querySelector('.daily-quiz-icon');
+    const dismiss = document.createElement('button');
+    dismiss.type = 'button';
+    dismiss.id = 'daily-quiz-dismiss';
+    dismiss.className = 'daily-quiz-icon';
+    dismiss.textContent = '×';
+    dismiss.style.cssText = 'cursor:pointer;font-size:26px;line-height:1;border:1px solid currentColor;width:44px;height:44px';
+    const label = {en:'Hide until tomorrow', ur:'کل تک چھپائیں'}[document.documentElement.lang] || 'إخفاء سؤال اليوم حتى الغد';
+    dismiss.setAttribute('aria-label', label);
+    dismiss.title = label;
+    const dismissedKey = 'zad_daily_quiz_dismissed_day';
+    let dismissedDay;
+    let activeDay;
+    dismiss.addEventListener('click', () => {
+        if (sharedQuestion || answered === undefined) return;
+        dismissedDay = String(activeDay);
+        try { localStorage.setItem(dismissedKey, dismissedDay); } catch {}
+        refresh();
+    });
 
     function setExpanded(expanded) {
         body.hidden = !expanded;
@@ -59,6 +78,7 @@
             button.classList.toggle('is-incorrect', index === answered && index !== active.correctIndex);
         });
         share.hidden = false;
+        if (!sharedQuestion) headingIcon?.replaceWith(dismiss);
     }
 
     function refresh() {
@@ -73,7 +93,11 @@
         const key = 'zad_daily_quiz_' + (selected === rotation ? day :
             sharedQuestion ? 'shared_' + selected.id : day + '_' + selected.id);
         if (!sharedQuestion) rollover = setTimeout(refresh, dayLength - Date.now() % dayLength + 100);
+        try { dismissedDay = localStorage.getItem(dismissedKey) || dismissedDay; } catch {}
+        card.hidden = !sharedQuestion && dismissedDay === String(day);
         if (key === answerKey) return;
+        activeDay = day;
+        if (headingIcon) dismiss.replaceWith(headingIcon);
         answerKey = key;
         active = selected;
         answered = answers.get(key);
@@ -112,7 +136,6 @@
             return button;
         }));
         if (answered !== undefined) renderAnswer();
-        card.hidden = false;
     }
 
     async function loadManagedQuestion() {
@@ -187,7 +210,7 @@
     loadManagedQuestion();
     if (sharedQuestion || location.hash === '#daily-quiz') {
         setExpanded(true);
-        requestAnimationFrame(() => card.scrollIntoView({ block: 'start' }));
+        requestAnimationFrame(() => { if (!card.hidden) card.scrollIntoView({ block: 'start' }); });
     }
     const refreshHome = () => { refresh(); loadManagedQuestion(); };
     window.addEventListener('pageshow', refreshHome);

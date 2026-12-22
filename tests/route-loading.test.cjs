@@ -45,11 +45,30 @@ test('prefetches internal pages on touch intent and switches active mobilebar ta
  const prefetches=[...h.d.head.querySelectorAll('link[rel="prefetch"]')];
  assert.equal(prefetches.length,1);
  assert.equal(prefetches[0].getAttribute('href'),'/services.html');
+ assert.equal(h.d.getElementById('m-home').classList.contains('active'),true,'touch intent alone must not select a tab');
  h.d.getElementById('external').dispatchEvent(new h.w.Event('touchstart',{bubbles:true}));
  assert.equal(h.d.head.querySelectorAll('link[rel="prefetch"]').length,1);
  h.d.addEventListener('click',ev=>ev.preventDefault(),{once:true});
  h.d.getElementById('m-srv').dispatchEvent(new h.w.MouseEvent('click',{bubbles:true,cancelable:true,button:0}));
  assert.equal(h.d.getElementById('m-srv').classList.contains('active'),true);
  assert.equal(h.d.getElementById('m-home').classList.contains('active'),false);
+ h.w.dispatchEvent(new h.w.PageTransitionEvent('pagehide',{persisted:true}));
+ h.w.dispatchEvent(new h.w.PageTransitionEvent('pageshow',{persisted:true}));
+ assert.equal(h.d.getElementById('m-home').classList.contains('active'),true,'Back must restore the source tab highlight');
+ assert.equal(h.d.getElementById('m-srv').classList.contains('active'),false);
+ }finally{h.dom.window.close();}
+});
+
+test('reselecting the current mobile tab does not reload and query prefetches stay distinct',()=>{
+ const h=setup();try{
+ let scrolls=0;h.w.scrollTo=()=>scrolls++;
+ h.d.body.insertAdjacentHTML('beforeend','<nav class="mobilebar"><a id="same-home" href="index.html">home</a></nav>');
+ const event=new h.w.MouseEvent('click',{bubbles:true,cancelable:true,button:0});
+ h.d.getElementById('same-home').dispatchEvent(event);
+ assert.equal(event.defaultPrevented,true);assert.equal(scrolls,1);
+ assert.equal(h.d.getElementById('same-home').getAttribute('aria-current'),'page');
+ h.w.ZadRouteLoading.prefetch('services.html?panel=one');
+ h.w.ZadRouteLoading.prefetch('services.html?panel=two');
+ assert.deepEqual([...h.d.querySelectorAll('link[rel="prefetch"]')].map(n=>n.getAttribute('href')),['/services.html?panel=one','/services.html?panel=two']);
  }finally{h.dom.window.close();}
 });

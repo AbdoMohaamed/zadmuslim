@@ -8,9 +8,10 @@
         const now = new Date();
         const today = now.toLocaleDateString('en-CA');
         try {
-            const verified = JSON.parse(localStorage.getItem('zad_prayer_verified') || 'null');
+            const verified = JSON.parse((window.zadVolatileVerification || localStorage.getItem('zad_prayer_verified')) || 'null');
             if (valid(window.prayerTimings) && verified?.date === today &&
                 verified.city === (localStorage.getItem('selected_prayer_city') || 'Cairo') &&
+                (!verified.gpsCoords || verified.gpsCoords === localStorage.getItem('gps_prayer_coords')) &&
                 verified.method === (localStorage.getItem('zad_prayer_method') || '') &&
                 verified.school === (localStorage.getItem('zad_prayer_school') === '1' ? '1' : '0') &&
                 verified.offset === now.getTimezoneOffset() &&
@@ -226,6 +227,28 @@
         }
 
 
+    function updateHomeCityPill() {
+        const cityPill = document.getElementById('home-prayer-city');
+        const cityNameEl = document.getElementById('home-prayer-city-name');
+        if (!cityPill || !cityNameEl) return;
+        try {
+            const rawCity = localStorage.getItem('selected_prayer_city') || 'Cairo';
+            let label = '';
+            if (rawCity === 'gps') {
+                const gpsName = (localStorage.getItem('gps_city_name') || window.ZadLocation?.savedCityName?.() || '').trim();
+                label = gpsName ? gpsName : 'موقعي';
+            } else {
+                const found = window.ZadPrayerCities?.[rawCity];
+                if (!found) return; // The city catalogue loads after the early prayer card.
+                label = found.label || found.city || rawCity;
+            }
+            if (label) {
+                cityNameEl.textContent = window.ZadI18n?.t(label) || label;
+                cityPill.hidden = false;
+            }
+        } catch (_) {}
+    }
+
     window.updateHomePrayerCard = updateHomePrayerCard;
     document.getElementById('home-prayer-retry')?.addEventListener('click', () => {
         const city = localStorage.getItem('selected_prayer_city') || 'Cairo';
@@ -249,8 +272,19 @@
             } catch (_) {}
         }
         updateHomePrayerCard();
+        updateHomeCityPill();
     });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) updateHomePrayerCard(); });
+    document.addEventListener('DOMContentLoaded', updateHomeCityPill);
+    document.addEventListener('zad:location-updated', updateHomeCityPill);
+    window.addEventListener('pageshow', updateHomeCityPill);
+    window.addEventListener('zad:language-change', updateHomeCityPill);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            updateHomePrayerCard();
+            updateHomeCityPill();
+        }
+    });
     updateHomePrayerCard();
+    updateHomeCityPill();
     setInterval(updateHomePrayerCard, 2000);
 })();

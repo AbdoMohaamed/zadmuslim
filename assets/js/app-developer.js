@@ -6,12 +6,20 @@
         root.ZadAppDeveloper=api;
         const container=root.document.querySelector('[data-developer-contacts]');
         if(container){
+            const iconFor=label=>label==='واتساب'?'fa-brands fa-whatsapp':label==='فيسبوك'?'fa-brands fa-facebook':label==='X'?'fa-brands fa-x-twitter':'fa-solid fa-globe';
+            const clsFor=label=>label==='واتساب'?'is-whatsapp':label==='فيسبوك'?'is-facebook':label==='X'?'is-x':'is-web';
             for(const contact of api.contacts()){
                 const link=root.document.createElement('a');
                 link.href=contact.href;
-                link.textContent=contact.label;
+                link.className='settings-footer-pill '+clsFor(contact.label);
                 link.target=root.Capacitor?.isNativePlatform?.() ? '_self' : '_blank';
                 link.rel='noopener noreferrer';
+                const icon=root.document.createElement('i');
+                icon.className=iconFor(contact.label);
+                icon.setAttribute('aria-hidden','true');
+                const span=root.document.createElement('span');
+                span.textContent=contact.label;
+                link.append(icon,span);
                 container.appendChild(link);
             }
         }

@@ -3,12 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="assets/css/loading-indicator.css?v=2">
-    <script src="assets/js/route-loading.js?v=3"></script>
+    <link rel="preload" href="assets/css/style.css?v=137" as="style">
+    <link rel="preload" href="assets/js/app.js?v=60" as="script">
+    <link rel="preload" href="assets/js/extended-modules.js?v=56" as="script">
+    <script src="assets/js/route-loading.js?v=5"></script>
     <link rel="prefetch" href="services.html" as="document">
-    <script type="speculationrules">{"prefetch":[{"urls":["services.html","settings.html"],"eagerness":"moderate"}]}</script>
+    <script type="speculationrules">{"prefetch":[{"urls":["services.html","settings.html"],"eagerness":"eager"}]}</script>
 
-    <script src="assets/js/i18n-dictionary.js?v=23"></script>
-    <script src="assets/js/i18n.js?v=20"></script>
+    <script>(function(){try{var l=localStorage.getItem("zad_language");if(l==="en"||l==="ur"){document.write('<script src="assets/js/i18n-dictionary.js?v=25"><\/script>');}}catch(e){}})();</script>
+    <script src="assets/js/i18n.js?v=22"></script>
     <link rel="stylesheet" href="assets/css/i18n.css?v=10">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -21,10 +24,10 @@
     <!-- Schema.org JSON-LD Structured Data for Google Rich Results -->
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",  
+      "@context": "https://schema.org",
       "@type": "WebApplication",
       "name": "زاد المسلم | تطبيق إسلامي شامل وصدقة جارية",
-      "url": "https://zadmuslim-zeta.vercel.app/", 
+      "url": "https://zadmuslim-zeta.vercel.app/",
       "description": "تطبيق إسلامي مجاني لوجه الله تعالى يحتوي على القرآن الكريم كاملاً، مواقيت الصلاة، الأذكار اليومية، إذاعات القرآن 24/7، الأربعون النووية، أسماء الله الحسنى، وقصص الأنبياء.",
       "applicationCategory": "LifestyleApplication",
       "operatingSystem": "All",
@@ -34,8 +37,8 @@
         "priceCurrency": "USD"
       }
     }
-    </script> 
-     
+    </script>
+
     <!-- وسوم المشاركة (Open Graph / WhatsApp / Facebook / Twitter) -->
     <meta property="og:title" content="زاد المسلم | القرآن الكريم، مواقيت الصلاة، الأذكار والسبحة">
     <meta property="og:description" content="تطبيق إسلامي شامل للقرآن الكريم ومواقيت الصلاة والأذكار والسبحة الإلكترونية • صدقة جارية لوجه الله تعالى.">
@@ -100,19 +103,20 @@
     </script>
 
     <!-- تنسيقات الموقع -->
-    <link rel="stylesheet" href="assets/css/style.css?v=136">
+    <link rel="stylesheet" href="assets/css/style.css?v=137">
 
     <!-- نظام المظهر الموحد لمنع الوميض ومزامنة المظهر -->
     <script src="assets/js/theme-controller.js"></script>
     <link rel="stylesheet" href="assets/css/user-tools.css?v=7">
-<link rel="stylesheet" href="assets/css/radio-player.css?v=6">
+<link rel="stylesheet" href="assets/css/radio-player.css?v=7">
 <link rel="stylesheet" href="assets/css/offline-audio.css?v=1">
-<script src="assets/js/radio-navigation.js?v=6"></script>
+<script src="assets/js/radio-navigation.js?v=7"></script>
 <link rel="stylesheet" href="assets/css/brand-intro.css?v=1">
-<script defer src="assets/js/brand-intro.js?v=1"></script>
-<link rel="stylesheet" href="assets/css/ask-zad.css?v=12">
+<script defer src="assets/js/brand-intro.js?v=2"></script>
+<link rel="stylesheet" href="assets/css/ask-zad.css?v=13">
     <link rel="stylesheet" href="assets/css/reading-font.css?v=4">
     <script defer src="assets/js/reading-font.js?v=7"></script>
+    <link rel="stylesheet" href="assets/css/mobile-layout.css?v=5">
 </head>
 <body>
 
@@ -157,7 +161,7 @@
     </audio>
 
     <!-- مشغل صوتي لأذان مواقيت الصلاة (محلي وبأصوات متعددة) -->
-    <audio id="audio-adhan" preload="auto">
+    <audio id="audio-adhan" preload="none">
         <source src="assets/audio/adhan/qatami.mp3" type="audio/mpeg">
     </audio>
     <!-- مشغل صوتي لمعاينة أصوات المؤذنين -->
@@ -192,13 +196,9 @@
                                     <stop offset="70%" stop-color="#dfa72b" />
                                     <stop offset="100%" stop-color="#996c14" />
                                 </linearGradient>
-                                <filter id="crescentFilterGlow" x="-30%" y="-30%" width="160%" height="160%">
-                                    <feGaussianBlur stdDeviation="3.2" result="blur" />
-                                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                                </filter>
                             </defs>
-                            <path class="crescent-body" d="M52 14 C30 14 14 31 14 53 C14 74 31 90 53 90 C68 90 80 82 87 70 C83.5 71.5 79.5 72.5 75.5 72.5 C56 72.5 40 56.5 40 37 C40 25 46 14.5 56 8 C54.5 8 53.2 8 52 14 Z" fill="url(#goldCrescentGrad)" filter="url(#crescentFilterGlow)" />
-                            <path class="star-nested" d="M72 40 L74.2 45.8 L80 46.4 L75.8 50.2 L77 56 L72 52.8 L67 56 L68.2 50.2 L64 46.4 L69.8 45.8 Z" fill="url(#goldCrescentGrad)" filter="url(#crescentFilterGlow)" />
+                            <path class="crescent-body" d="M52 14 C30 14 14 31 14 53 C14 74 31 90 53 90 C68 90 80 82 87 70 C83.5 71.5 79.5 72.5 75.5 72.5 C56 72.5 40 56.5 40 37 C40 25 46 14.5 56 8 C54.5 8 53.2 8 52 14 Z" fill="url(#goldCrescentGrad)" />
+                            <path class="star-nested" d="M72 40 L74.2 45.8 L80 46.4 L75.8 50.2 L77 56 L72 52.8 L67 56 L68.2 50.2 L64 46.4 L69.8 45.8 Z" fill="url(#goldCrescentGrad)" />
                         </svg>
                     </div>
                 </div>
@@ -252,19 +252,28 @@
                 </div>
             </div>
         </section>
+
         <!-- البطاقة الأولى: بطاقة الصلاة القادمة الكبرى (Hero Next Prayer Card) -->
         <div class="prayer panel home-next-prayer home-prayer-hero-card" id="home-next-prayer">
-            <div class="home-prayer-header">
-                <span class="home-prayer-badge">الصلاة القادمة</span>
+            <div class="home-prayer-summary">
+                <div class="home-prayer-header">
+                    <div class="home-prayer-header-start">
+                        <span class="home-prayer-badge">الصلاة القادمة</span>
+                        <span class="home-prayer-city-pill" id="home-prayer-city" hidden>
+                            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                            <span id="home-prayer-city-name"></span>
+                        </span>
+                    </div>
+                </div>
+                <div class="home-prayer-main-row">
+                    <strong class="home-prayer-name" id="daily-next-prayer-name">صلاتك في وقتها</strong>
+                    <span class="home-prayer-exact-time" id="home-prayer-time">--:--</span>
+                </div>
+                <div class="small" id="daily-next-prayer-time" style="display:none;" aria-hidden="true">تختلف المواقيت حسب مدينتك</div>
                 <span class="home-prayer-countdown" id="home-prayer-remaining">جارٍ تحميل مواقيت مدينتك…</span>
-            </div>
-            <div class="home-prayer-main-row">
-                <strong class="home-prayer-name" id="daily-next-prayer-name">صلاتك في وقتها</strong>
-                <span class="home-prayer-exact-time" id="home-prayer-time">--:--</span>
-            </div>
-            <div class="small" id="daily-next-prayer-time" style="display:none;" aria-hidden="true">تختلف المواقيت حسب مدينتك</div>
-            <div class="home-prayer-progress-track" aria-hidden="true">
-                <div class="home-prayer-progress-fill" id="home-prayer-progress-bar" style="width: 0%;"></div>
+                <div class="home-prayer-progress-track" aria-hidden="true">
+                    <div class="home-prayer-progress-fill" id="home-prayer-progress-bar" style="width: 0%;"></div>
+                </div>
             </div>
             <!-- شريط مواقيت الصلوات الخمس اليومية (Today's 5 Prayers Strip) -->
             <div class="home-prayers-strip-card" id="home-prayers-strip">
@@ -291,13 +300,19 @@
             </div>
 
             <button type="button" class="btn outline" id="home-prayer-retry" hidden>إعادة المحاولة</button>
-            <a class="home-prayer-action-btn" href="services.html#prayer-times">
-                <span>عرض التفاصيل</span>
-                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-            </a>
+            <div class="home-prayer-footer-actions">
+                <a class="home-prayer-action-btn" href="services.html#prayer-times">
+                    <span>عرض التفاصيل</span>
+                    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                </a>
+                <a class="home-prayer-qibla-btn" href="services.html#qibla-section">
+                    <i class="fa-solid fa-compass" aria-hidden="true"></i>
+                    <span>القبلة</span>
+                </a>
+            </div>
         </div>
         <script src="assets/js/home-daily-verse.js?v=1"></script>
-        <script src="assets/js/home-prayer-display.js?v=4"></script>
+        <script src="assets/js/home-prayer-display.js?v=7"></script>
 
         <!-- الوصول السريع لأهم العبادات اليومية -->
         <div id="home-services-section">
@@ -366,7 +381,7 @@
         <section class="container daily-quiz" id="daily-quiz" aria-labelledby="daily-quiz-title" hidden>
             <div class="daily-quiz-card">
                 <div class="daily-quiz-heading">
-                    <span class="daily-quiz-icon"><i class="fa-solid fa-bolt" aria-hidden="true"></i></span>
+                    <span class="daily-quiz-icon"><i class="fa-solid fa-circle-question" aria-hidden="true"></i></span>
                     <div class="daily-quiz-heading-copy">
                         <h2 id="daily-quiz-title">سؤال اليوم</h2>
                         <p id="daily-quiz-question"></p>
@@ -415,7 +430,7 @@
         <!-- كارت موعظة اليوم المرئية (Daily Featured Clip) -->
         <article class="daily-featured-media-card" id="daily-featured-media-card" style="margin-top: 1.5rem; margin-bottom: 2rem;">
             <div class="daily-featured-header">
-                <span class="daily-featured-badge"><i class="fa-solid fa-sparkles text-gold"></i> نور يومك • موعظة اليوم المرئية 🌿</span>
+                <span class="daily-featured-badge"><i class="fa-solid fa-circle-play text-gold"></i> نور يومك • موعظة اليوم المرئية 🌿</span>
                 <span class="daily-featured-cat-tag" id="daily-clip-cat-tag">موعظة</span>
             </div>
             <div class="daily-featured-body">
@@ -439,50 +454,13 @@
                         <button type="button" class="btn-audio-daily-clip" id="btn-audio-daily-clip" title="استماع بالصوت فقط">
                             <i class="fa-solid fa-headphones"></i> <span>صوت فقط</span>
                         </button>
-                        <button type="button" class="btn-bookmark-daily-clip" id="btn-bookmark-daily-clip" title="حفظ في محفوظاتي">
+                        <button type="button" class="btn-bookmark-daily-clip" id="btn-bookmark-daily-clip" aria-label="حفظ في محفوظاتي" title="حفظ في محفوظاتي">
                             <i class="fa-regular fa-bookmark"></i>
                         </button>
                     </div>
                 </div>
             </div>
         </article>
-
-        <!-- القسم 5: بطاقة الصدقة الجارية والتحدي المميزة -->
-        <section class="bottom" id="sadaqa" aria-labelledby="home-sadaqa-title">
-            <article class="panel sadaqa">
-                <div class="sadaqa-top-row">
-                    <span class="sadaqa-badge"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> أثرٌ طيب لا ينقطع</span>
-                </div>
-
-                <div class="sadaqa-header">
-                    <div class="sadaqa-icon-aura" aria-hidden="true">
-                        <i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i>
-                    </div>
-                    <div class="sadaqa-header-text">
-                        <h2 id="home-sadaqa-title">صدقة جارية لمن تحب 🤍</h2>
-                        <p>جهّز دعاءً باسم من تحب، وشاركه مع رابط زاد المسلم.</p>
-                    </div>
-                </div>
-
-                <div class="sadaqa-hadith-card" lang="ar" dir="rtl" translate="no">
-                    <p class="sadaqa-hadith-text">«إِذَا مَاتَ الإِنْسَانُ انْقَطَعَ عَنْهُ عَمَلُهُ إِلَّا مِنْ ثَلَاثَةٍ: إِلَّا مِنْ صَدَقَةٍ جَارِيَةٍ، أَوْ عِلْمٍ يُنْتَفَعُ بِهِ، أَوْ وَلَدٍ صَالِحٍ يَدْعُو لَهُ»</p>
-                    <span class="sadaqa-hadith-ref"><i class="fa-solid fa-book-bookmark" aria-hidden="true"></i> رواه مسلم</span>
-                </div>
-                <div class="sadaqa-actions">
-                    <button type="button" class="btn solid sadaqa-cta-btn" aria-haspopup="dialog" onclick="showModal('sadaqa')">
-                        <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
-                        <span>جهّز دعاءً ورابط مشاركة</span>
-                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-                    </button>
-                    <a href="services.html#islamic-guide" class="sadaqa-secondary-link">
-                        <i class="fa-solid fa-book-open-reader" aria-hidden="true"></i>
-                        <span>دليل ما ينفع المتوفى والأدعية المأثورة</span>
-                    </a>
-                </div>
-            </article>
-
-
-        </section>
 
         <!-- تنبيه عند إخفاء جميع الأقسام -->
         <div id="home-empty-sections-notice" style="display: none; text-align: center; padding: 40px 20px; background: rgba(0,0,0,0.15); border: 1.5px dashed var(--border-color, #315346); border-radius: 18px; margin: 30px auto; max-width: 600px;">
@@ -495,7 +473,7 @@
         </div>
     </main>
     <!-- تذييل الصفحة الأنيق (Minimal Clean & Meaningful Footer) -->
-    <footer class="footer site-footer">
+    <footer class="footer site-footer home-footer">
         <div class="shell site-footer-inner">
             <div class="site-footer-brand">
                 <span class="logo-icon site-footer-logo">
@@ -504,14 +482,8 @@
                 <span class="site-footer-brand-name">زاد المسلم</span>
             </div>
 
-            <p class="site-footer-tagline">
-                منصة إسلامية شاملة خالية من الإعلانات • رفيقك اليومي إلى الله • صدقة جارية بإذن الله.
-            </p>
-
             <nav class="site-footer-nav" aria-label="روابط التذييل">
-                <a href="index.html" class="site-footer-link is-current"><i class="fa-solid fa-house" aria-hidden="true"></i> الرئيسية</a>
                 <a href="settings.html" class="site-footer-link"><i class="fa-solid fa-sliders text-gold" aria-hidden="true"></i> الإعدادات والتخصيص</a>
-                <a href="services.html" class="site-footer-link"><i class="fa-solid fa-shapes text-gold" aria-hidden="true"></i> فهرس الخدمات والعبادات</a>
                 <a href="privacy.html" class="site-footer-link is-muted"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> الخصوصية</a>
                 <a class="site-footer-link is-muted" role="button" tabindex="0" onclick="showModal('about')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showModal('about');}"><i class="fa-solid fa-circle-info text-gold" aria-hidden="true"></i> عن المنصة</a>
             </nav>
@@ -521,13 +493,10 @@
                     "اللهم اغفر لموتانا وموتى المسلمين، وارحمنا إذا صرنا إلى ما صاروا إليه"
                 </div>
                 <p class="footer-text">
-                    صدقة جارية بإذن الله عن
+
                     <strong class="site-footer-honored">
                         جدي الغالي عبدالمعبود أمين سعيد، وجدتي الغالية حكم عبدالصمد
-                    </strong>،
-                    رحمهما الله وأسكنهما فسيح جناته.
-                    <br>
-                    جزاكم الله خيرًا على زيارتكم وصالح دعواتكم لهما.
+                    </strong>، رحمهما الله وأسكنهما فسيح جناته.
                 </p>
                 <p class="footer-text site-footer-author-row">
                     لا تنسونا من صالح دعائكم <a class="footer-author" href="https://abdomohaamed.github.io/ABDELMABOUD27/">— عبده محمد</a>
@@ -564,41 +533,40 @@
             </div>
         </div>
     </footer>
-    <!-- مكتبات Firebase للتزامن الفوري للأدعية بين جميع الزوار -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 
-    <!-- ملف البيانات وإعدادات السحابة والمنطق البرمجي وقارئ القرآن والمكتبة الإسلامية -->
+    <!-- شريط التنقل السفلي للهاتف (يُرسم فوراً قبل تحميل السكريبتات الثقيلة) -->
+    <nav class="mobilebar" aria-label="التنقل السفلي">
+        <a href="#home" class="active"><i class="fa-solid fa-house" aria-hidden="true"></i><span>الرئيسية</span></a>
+        <a href="services.html#daily-wird"><i class="fa-solid fa-leaf" aria-hidden="true"></i><span>يومي</span></a>
+        <a href="services.html#islamic-media"><i class="fa-solid fa-circle-play" aria-hidden="true"></i><span>مقتطفات</span></a>
+        <a href="services.html"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>الخدمات</span></a>
+        <button type="button" id="btn-ask-zad-mobile" class="ask-zad-nav-button" aria-haspopup="dialog" aria-controls="ask-zad-modal"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i><span>اسأل زاد</span></button>
+    </nav>
+
+    <!-- ملف البيانات وإعدادات السحابة والمنطق البرمجي للصفحة الرئيسية (Firebase يُحمَّل بشكل غير معطّل بعد الرسم) -->
     <script src="assets/js/data.js"></script>
-    <script src="assets/js/azkar-data.js?v=10"></script>
-    <script src="assets/js/asmaa-allah-data.js?v=1"></script>
-    <script src="assets/js/islamic-guide-data.js?v=1"></script>
     <script src="assets/js/daily-message-data.js?v=2"></script>
     <script src="assets/js/radio-stations-data.js?v=8"></script>
     <script src="assets/js/quiz-data.js?v=3"></script>
-    <script src="assets/js/daily-quiz.js?v=4" defer></script>
-    <script src="assets/js/islamic-stories-data.js?v=3"></script>
+    <script src="assets/js/daily-quiz.js?v=5" defer></script>
     <script src="assets/js/media-data.js?v=2"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="assets/js/firebase-config.js"></script>
-    <script src="assets/js/native-adhan-service.js?v=25"></script>
-    <script src="assets/js/onesignal-service.js?v=4"></script>
-    <script src="assets/js/location-service.js?v=2"></script>
+    <script src="assets/js/native-adhan-service.js?v=27"></script>
+    <script src="assets/js/onesignal-service.js?v=6"></script>
+    <script src="assets/js/location-service.js?v=3"></script>
     <script src="assets/js/prayer-cities.js?v=3"></script>
-    <script src="assets/js/app.js?v=56"></script>
-    <script src="assets/js/quran.js?v=31"></script>
+    <script src="assets/js/adhan-4.4.3/adhan.umd.min.js"></script>
+    <script src="assets/js/offline-prayers.js?v=1"></script>
+    <script src="assets/js/app.js?v=60"></script>
     <script src="assets/js/offline-audio-catalog.js?v=2"></script>
     <script src="assets/js/offline-audio.js?v=4"></script>
     <script src="assets/js/radio-stream-urls.js"></script>
     <script src="assets/js/radio-player.js?v=7"></script>
-    <script src="assets/js/extended-modules.js?v=52"></script>
-    <script src="assets/js/smart-khatma.js?v=4"></script>
-    <script src="assets/js/share-card-generator.js?v=7"></script>
-    <script src="assets/js/smart-tasbih.js?v=3"></script>
-    <script src="assets/js/prayer-guide.js?v=1"></script>
-    <script src="assets/js/app-developer.js?v=6"></script>
-    <script src="assets/js/ask-zad-knowledge.js?v=4"></script>
-    <script src="assets/js/ask-zad.js?v=13"></script>
+    <script src="assets/js/extended-modules.js?v=56"></script>
+    <script defer src="assets/js/share-card-generator.js?v=7"></script>
+    <script defer src="assets/js/app-developer.js?v=6"></script>
+    <script defer src="assets/js/ask-zad-knowledge.js?v=4"></script>
+    <script defer src="assets/js/ask-zad.js?v=14"></script>
 
     <!-- ==========================================
     نافذة التنبيهات والإشعارات الذكية (Smart Push Notifications Modal)
@@ -815,16 +783,9 @@
     <!-- ==========================================
     ويدجت إذاعة القرآن الكريم المباشرة (24/7 Live Radio)
     ========================================== -->
-    <script src="assets/js/radio-widget.js?v=4"></script>
+    <script src="assets/js/radio-widget.js?v=6"></script>
 
     <!-- شريط التنقل السفلي للهواتف (Mobile Bar) -->
-    <nav class="mobilebar" aria-label="التنقل السفلي">
-        <a href="#home" class="active"><i class="fa-solid fa-house" aria-hidden="true"></i><span>الرئيسية</span></a>
-        <a href="services.html#daily-wird"><i class="fa-solid fa-leaf" aria-hidden="true"></i><span>يومي</span></a>
-        <a href="services.html#islamic-media"><i class="fa-solid fa-circle-play" aria-hidden="true"></i><span>مقتطفات</span></a>
-        <a href="services.html"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>الخدمات</span></a>
-    </nav>
-
     <!-- نافذة مشغل المرئيات والبودكاست (Islamic Media Video Modal) -->
     <div class="modal-overlay" id="media-player-modal" role="dialog" aria-modal="true">
         <div class="modal-card modal-card-media-player">
@@ -1049,7 +1010,7 @@
             prayer.setAttribute('translate', 'no');
             prayer.textContent = 'اللهم اغفر لـ ' + name + ' وارحمه، وعافه واعف عنه، وأكرم نزله ووسّع مدخله، واجعل قبره روضة من رياض الجنة.';
             div.append(title, prayer);
-            
+
             const btnGroup = document.createElement('div');
             btnGroup.style.display = 'flex';
             btnGroup.style.gap = '8px';
@@ -1115,13 +1076,15 @@
         (function() {
             const sections = [
                 { id: 'home', hash: '#home' },
-                { id: 'services', hash: '#services' },
-                { id: 'sadaqa', hash: '#sadaqa' }
+                { id: 'services', hash: '#services' }
             ];
             const deskLinks = document.querySelectorAll('.links a');
             const mobLinks = document.querySelectorAll('.mobilebar a');
 
+            let navScrollRaf = 0;
             function updateActiveNav() {
+                navScrollRaf = 0;
+                if (window.innerWidth <= 900) return;
                 let currentId = 'home';
                 for (let i = sections.length - 1; i >= 0; i--) {
                     const el = document.getElementById(sections[i].id);
@@ -1136,12 +1099,16 @@
                 });
                 mobLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#home'));
             }
-            window.addEventListener('scroll', updateActiveNav, { passive: true });
+            function scheduleActiveNav() {
+                if (window.innerWidth <= 900 || navScrollRaf) return;
+                navScrollRaf = requestAnimationFrame(updateActiveNav);
+            }
+            window.addEventListener('scroll', scheduleActiveNav, { passive: true });
             window.addEventListener('hashchange', updateActiveNav);
             updateActiveNav();
         })();
     </script>
 
-    <script src="assets/js/user-tools.js?v=16"></script>
+    <script src="assets/js/user-tools.js?v=17"></script>
 </body>
 </html>
