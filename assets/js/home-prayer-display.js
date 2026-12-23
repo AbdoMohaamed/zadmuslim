@@ -44,12 +44,39 @@
         return null;
     }
     window.readHomePrayerTimings = readHomePrayerTimings;
+    const visual = document.querySelector('.home-hero-visual');
+    const tagline = document.querySelector('.home-hero-brand .brand-tagline');
+    function updateGreeting(timings) {
+        if (!visual || !tagline) return;
+        const now = new Date();
+        const minutes = now.getHours() * 60 + now.getMinutes();
+        function reached(key, fallback) {
+            const stamp = homeCalendar.instants?.[key];
+            if (stamp?.includes('T') && Number.isFinite(Date.parse(stamp))) return now >= new Date(stamp);
+            const time = timings?.[key];
+            if (!time) return minutes >= fallback;
+            const [h, m] = time.slice(0, 5).split(':').map(Number);
+            return minutes >= h * 60 + m;
+        }
+        const phase = reached('Isha', 20 * 60) ? 'night'
+            : reached('Asr', 15 * 60) ? 'sunset'
+            : reached('Sunrise', 7 * 60) ? 'day'
+            : reached('Fajr', 5 * 60) ? 'dawn' : 'night';
+        const message = now.getDay() === 5 ? 'أكثروا من الصلاة على النبي ﷺ'
+            : phase === 'dawn' || phase === 'day' ? 'صباحٌ عامرٌ بذكر الله'
+            : 'مساءٌ مطمئنٌ بذكر الله';
+        const label = window.ZadI18n?.t(message) || message;
+        if (visual.dataset.phase !== phase) visual.dataset.phase = phase;
+        if (tagline.textContent !== label) tagline.textContent = label;
+    }
+    window.addEventListener('zad:language-change', () => updateGreeting(readHomePrayerTimings()));
         function updateHomePrayerCard() {
             const prayerNameEl = document.getElementById("daily-next-prayer-name");
             const prayerTimeEl = document.getElementById("daily-next-prayer-time");
             if (!prayerNameEl || !prayerTimeEl) return;
 
             const timings = readHomePrayerTimings();
+            updateGreeting(timings);
             const retry = document.getElementById('home-prayer-retry');
             if (retry) retry.hidden = !!timings || !window.zadPrayerLoadFailed;
 

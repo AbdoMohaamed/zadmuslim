@@ -4,10 +4,10 @@
  * يمنع أخطاء التوجيه "Response served by service worker has redirections"
  */
 
-const CACHE_NAME = "zad-muslim-v302";
+const CACHE_NAME = "zad-muslim-v303";
 const QURAN_CACHE_NAME = "sadqah-quran-cache-v1";
 const ASSETS_TO_CACHE = [
-  "./assets/css/mobile-layout.css?v=5",
+  "./assets/css/mobile-layout.css?v=6",
   "./assets/css/prayer-view.css?v=6",
   "./assets/js/prayer-view.js?v=3",
   "./assets/js/service-translations.js?v=3",
@@ -20,7 +20,7 @@ const ASSETS_TO_CACHE = [
   "./assets/js/app.js?v=61",
   "./assets/css/loading-indicator.css?v=2",
   "./assets/js/route-loading.js?v=5",
-  "./assets/js/i18n-dictionary.js?v=25",
+  "./assets/js/i18n-dictionary.js?v=26",
   "./assets/css/quran-reading.css?v=4",
   "./assets/js/app-developer.js?v=6",
   "./assets/js/offline-audio-catalog.js?v=2",
@@ -90,7 +90,7 @@ const ASSETS_TO_CACHE = [
   "./assets/js/onesignal-service.js?v=6",
   "./assets/js/quran.js?v=33",
   "./assets/js/home-daily-verse.js?v=1",
-  "./assets/js/home-prayer-display.js?v=7",
+  "./assets/js/home-prayer-display.js?v=8",
   "./assets/js/smart-khatma.js?v=4",
   "./assets/js/share-card-generator.js?v=7",
   "./assets/branding/app-logo.png",

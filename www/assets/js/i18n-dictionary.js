@@ -675,6 +675,9 @@
 استعادة الافتراضي|Restore defaults|طے شدہ ترتیبات بحال کریں
 تم حفظ إعدادات القراءة وتطبيقها.|Reading preferences saved and applied.|مطالعے کی ترتیبات محفوظ اور لاگو ہو گئیں۔
 السلام عليكم|Assalamu alaikum|السلام علیکم
+صباحٌ عامرٌ بذكر الله|May your morning be filled with remembrance of Allah|آپ کی صبح اللہ کے ذکر سے معمور ہو
+مساءٌ مطمئنٌ بذكر الله|May you find peace this evening in remembering Allah|اللہ کے ذکر سے آپ کی شام پُرسکون ہو
+أكثروا من الصلاة على النبي ﷺ|Send abundant blessings upon the Prophet ﷺ|نبی کریم ﷺ پر کثرت سے درود بھیجیں
 نُورٌ لِقَلْبِكَ وَضِيَاءٌ لِيَوْمِك|Light for your heart and your day|آپ کے دل اور دن کے لیے روشنی
 آيَـةُ الـيَـوْمِ|Verse of the day|آج کی آیت
 تتجدد تلقائياً كل يوم|Updated automatically each day|ہر روز خود تازہ ہوتا ہے

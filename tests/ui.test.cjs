@@ -1213,7 +1213,7 @@ test('native Android settings hide web-only clutter and keep admin push diagnost
   assert.equal(helpDetails.contains(d.getElementById('zad-admin-push-status')), true);
   d.getElementById('hero-city-link').click();
   assert.equal(d.querySelector('#settings-prayer-timing-section > details').open, true);
-  assert.match(d.querySelector('.settings-footer-copy').textContent, /3\.6\.31/);
+  assert.match(d.querySelector('.settings-footer-copy').textContent, /3\.6\.32/);
   assert.deepEqual(errors, []);
  } finally { w.close(); }
 });

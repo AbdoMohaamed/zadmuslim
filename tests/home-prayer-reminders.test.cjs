@@ -191,3 +191,38 @@ test('home card renders saved same-day city timings before the rest of the app l
         assert.match(w.document.getElementById('home-prayer-remaining').textContent,/جارٍ تحديث/);
     } finally {w.close();}
 });
+test('home greeting follows city timings, Friday and language changes', () => {
+    const dom = new JSDOM(fs.readFileSync('index.html', 'utf8'), { url:'https://home.test', runScripts:'outside-only' });
+    const w = dom.window;
+    try {
+        w.localStorage.setItem('zad_language', 'ar');
+        const clock = new Date(2026, 11, 24, 4, 59);
+        w.Date = class extends Date {
+            constructor(...args) { super(...(args.length ? args : [clock.getTime()])); }
+        };
+        const zone = w.Intl.DateTimeFormat().resolvedOptions().timeZone;
+        w.localStorage.setItem('zad_home_prayer_snapshot', JSON.stringify({
+            signature: JSON.stringify([null, '', '0', null, zone, clock.getTimezoneOffset()]),
+            date: clock.toLocaleDateString('en-CA'), timings
+        }));
+        for (const file of ['i18n-dictionary', 'i18n']) w.eval(fs.readFileSync('assets/js/' + file + '.js', 'utf8'));
+        w.eval(strip);
+        const visual = w.document.querySelector('.home-hero-visual');
+        const tagline = w.document.querySelector('.home-hero-brand .brand-tagline');
+        for (const [hour, minute, phase] of [[4,59,'night'],[5,0,'dawn'],[6,30,'day'],[15,0,'sunset'],[20,0,'night']]) {
+            clock.setHours(hour, minute);
+            w.updateHomePrayerCard();
+            assert.equal(visual.dataset.phase, phase);
+            assert.match(tagline.textContent, ['day','dawn'].includes(phase) ? /صباح/ : /مساء/);
+        }
+        clock.setDate(25);
+        clock.setHours(10);
+        w.updateHomePrayerCard();
+        assert.equal(visual.dataset.phase, 'day');
+        assert.match(tagline.textContent, /النبي/);
+        w.ZadI18n.set('en');
+        assert.match(tagline.textContent, /Prophet/);
+        w.ZadI18n.set('ur');
+        assert.match(tagline.textContent, /درود/);
+    } finally { w.close(); }
+});

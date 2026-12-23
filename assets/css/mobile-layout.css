@@ -49,9 +49,6 @@ html[data-theme=dark] body.single-service-mode #serviceFocusHeader.service-focus
   #services-directory .category-filter-pills > .cat-pill-btn i {display:none}
   #services-directory #services-extra-categories {grid-column:1/-1}
   #home .home-hero-greeting-card {padding:10px 14px !important; min-height:0 !important; border-radius:18px !important}
-  #home .home-hero-brand .brand-tagline {display:none}
-  #home .home-hero-visual {width:36px !important;height:36px !important}
-  #home .hero-crescent-svg {width:28px !important;height:28px !important}
   #home .greeting-card-date {padding:0 !important; margin:5px 0 0 !important; border:0 !important}
   #home #home-services-section .quick-access-grid {display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:7px !important}
   #home #home-services-section .home-quick-card {min-width:0 !important;min-height:84px !important;padding:8px 2px !important;gap:5px !important;border-radius:16px !important}
@@ -64,7 +61,6 @@ html[data-theme=dark] body.single-service-mode #serviceFocusHeader.service-focus
     padding:4px 0 !important;background:none !important;border:0 !important;box-shadow:none !important;
   }
   #home .hero.home-hero-compact .home-hero-greeting-card .greeting-card-date {margin:4px 0 0 !important;padding:0 !important;border:0 !important}
-  #home .hero.home-hero-compact .home-hero-greeting-card .home-hero-visual {width:36px !important;height:36px !important;border:0 !important;background:transparent !important}
   body.single-service-mode .service-view-section.active-service-view {animation:none !important}
   #services-directory button, #services-directory a, #serviceFocusHeader button, .mobilebar a, .home-quick-card {touch-action:manipulation}
   #serviceFocusHeader button:active, #services-directory .service-card:active {opacity:.78}
@@ -206,8 +202,26 @@ html[data-theme=dark] #home {
 }
 #home .hero.home-hero-compact .home-hero-greeting-card .greeting-card-main {align-items:center;gap:8px}
 #home .hero.home-hero-compact .home-hero-greeting-card .home-hero-visual {
-  min-width:36px !important;max-width:36px !important;background:var(--hc-sand) !important;border-radius:50% !important;box-shadow:none !important;
+  --sky-highlight:#fff7ce; --sky-gold:#ffcf64; --sky-shadow:#d68a21;
+  --sky-size:clamp(48px,13vw,62px);
+  width:var(--sky-size) !important;height:var(--sky-size) !important;flex:0 0 var(--sky-size) !important;
+  border:0 !important;background:radial-gradient(circle,#ffc14d26,transparent 70%) !important;
+  box-shadow:none !important;
 }
+html[data-theme=light] #home .hero.home-hero-compact .home-hero-greeting-card .home-hero-visual {
+  --sky-highlight:#ffdc72; --sky-gold:#cb8014; --sky-shadow:#995008;
+}
+html #home .hero.home-hero-compact .home-hero-greeting-card .home-hero-visual[data-phase=sunset] {--sky-gold:#ed8737; --sky-shadow:#bc4820}
+.home-hero-visual svg {width:100%;height:100%}
+.home-hero-visual svg > g {display:none}
+.home-hero-visual[data-phase=night] .sky-night,
+.home-hero-visual[data-phase=day] .sky-day,
+.home-hero-visual:is([data-phase=dawn],[data-phase=sunset]) .sky-horizon {display:inline}
+.home-hero-visual[data-phase=sunset] .sky-horizon use {opacity:.55}
+@media (prefers-reduced-motion:no-preference) {
+  .home-hero-visual .sky-stars {animation:hero-twinkle 3.6s ease-in-out infinite alternate}
+}
+@keyframes hero-twinkle {to {opacity:.55}}
 #home #today .home-date-pill {display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px}
 #home #today .date-chip {
   background:none !important;color:var(--hc-muted) !important;border:0 !important;
