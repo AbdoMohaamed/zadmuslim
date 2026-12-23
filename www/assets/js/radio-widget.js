@@ -138,7 +138,8 @@
   const fabH=rect.height||fab.offsetHeight||48;
   const margin=8;
   const topMin=12;
-  const bottomSafe=vw<=900?64:12;
+  const safeBottom=parseFloat(getComputedStyle(widget).getPropertyValue('--radio-safe-bottom'))||0;
+  const bottomSafe=vw<=900?84+safeBottom:12;
   const maxLeft=Math.max(margin,vw-fabW-margin);
   const maxTop=Math.max(topMin,vh-fabH-bottomSafe);
   return {

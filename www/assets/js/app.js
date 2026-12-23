@@ -2544,6 +2544,8 @@ async function fetchPrayerTimes(cityKey) {
     prayerFetchController?.abort();
     window.zadPrayerLoadFailed = false;
     window.zadPrayerVerified = false;
+    window.zadPrayerContext = null;
+    document.dispatchEvent(new Event('zad:prayer-loading'));
     if (window.Capacitor?.isNativePlatform?.()) window.NativeAdhanService?.showPrayerStatus?.('جاري تحديث المواقيت…');
     window.zadPrayerApiSource = null;
     window.zadPrayerCalendarZone = null;
@@ -2685,6 +2687,7 @@ async function fetchPrayerTimes(cityKey) {
     window.zadPrayerApiSource = url;
     window.zadPrayerCalendarZone = cityZone || null;
     const markVerified = () => {
+        window.zadPrayerContext = localContext;
         window.zadPrayerVerified = true;
         const record = JSON.stringify({ date: new Date().toLocaleDateString('en-CA'), city: cityKey, method: methodOverride, school, gpsCoords, offset: new Date().getTimezoneOffset(), zone: userTz, calendarDate: calendarDate.toDateString() });
         window.zadVolatileVerification = savePrayerData('zad_prayer_verified', record) ? null : record;
@@ -3225,7 +3228,9 @@ function startPrayerCountdown() {
         if (timerEl) {
             timerEl.textContent = nextPrayerDate ? `${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}` : "--:--";
         }
-        renderPrayerClock(exactTimeEl, nextPrayer.time);
+        const nextClock = nextIndex === -1 && window.zadTomorrowPrayer?.Fajr
+            ? window.zadTomorrowPrayer.Fajr.split('T').pop().slice(0, 5) : nextPrayer.time;
+        renderPrayerClock(exactTimeEl, nextClock);
         if (progressEl && nextPrayerDate && prevPrayerDate) {
             const spanMs = nextPrayerDate.getTime() - prevPrayerDate.getTime();
             const pct = spanMs > 0 ? Math.max(0, Math.min(100, ((now.getTime() - prevPrayerDate.getTime()) / spanMs) * 100)) : 0;
@@ -6004,6 +6009,8 @@ function playTasbeehClickTone() {
    ========================================================================== */
 function initAndroidBackButton() {
     function handleBackNavigation() {
+        const prayerSheet = document.getElementById('pt-sheet');
+        if (prayerSheet?.open) { prayerSheet.close(); return true; }
         const radioPage = document.getElementById("zad-radio-page")?.contentWindow;
         if (radioPage?.__zadHandleBack?.()) return true;
 

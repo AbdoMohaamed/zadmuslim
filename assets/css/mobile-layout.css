@@ -293,11 +293,13 @@ html[data-theme] body #home #home-daily-verse-card :is(.daily-verse-badge,.daily
 /* Compact radio control with a larger touch target. */
 @media(max-width:900px){
   #live-radio-widget #radio-fab-btn {
-    width:34px !important;height:34px !important;min-width:34px;min-height:34px;padding:0;
+    width:52px !important;height:52px !important;min-width:52px;min-height:52px;padding:0;
     background:linear-gradient(145deg,#126957,#073d35) !important;color:#ffe5a2 !important;
     border:1px solid #dab976 !important;box-shadow:0 3px 9px #052d2440 !important;
   }
   #live-radio-widget #radio-fab-btn::before {content:"";position:absolute;inset:-5px;border-radius:50%}
-  #live-radio-widget #radio-fab-btn i {font-size:15px !important}
+  #live-radio-widget #radio-fab-btn i {font-size:23px !important}
   #live-radio-widget #radio-fab-btn:focus-visible {outline:3px solid #d8ae52;outline-offset:2px}
 }
+
+@media(max-width:900px){#live-radio-widget:not(.is-positioned){bottom:calc(65px + env(safe-area-inset-bottom, 0px)) !important;}#radio-panel{--radio-bottom:calc(148px + env(safe-area-inset-bottom, 0px));}}

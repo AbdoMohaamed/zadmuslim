@@ -1066,6 +1066,75 @@ for (const platform of ['ios', 'android']) test(`${platform} backup export waits
  }finally{h.dom.window.close();}
 });
 
+test('every local service card opens its section and returns focus to its launcher', async () => {
+ const {dom,errors}=await load('services.html');
+ const w=dom.window,d=w.document;
+ try {
+  const cards=[...d.querySelectorAll('.service-card[href^="#"]:not([data-open-radio])')];
+  for(const card of cards){
+   const route=card.getAttribute('href');
+   const id=route.slice(1).split('?')[0];
+   card.focus();card.click();
+   const active=d.querySelectorAll('.active-service-view');
+   assert.equal(active.length,1,route);
+   assert.equal(active[0].id,['islamic-quiz','seven-day-challenge'].includes(id)?'challenges':id,route);
+   assert.equal(d.activeElement.id,'btnServiceFocusBack',route);
+   const returned=new Promise(resolve=>w.addEventListener('popstate',resolve,{once:true}));
+   d.getElementById('btnServiceFocusBack').click();await returned;
+   assert.equal(d.body.classList.contains('single-service-mode'),false,route);
+   assert.equal(d.activeElement,card,route);
+  }
+  assert.deepEqual(errors,[]);
+ }finally{w.close();}
+});
+
+test('prayer view keeps the schedule first, secondary controls folded and radio reachable', async () => {
+ const {dom,errors}=await load('services.html');
+ const w=dom.window,d=w.document;
+ try {
+  const radio=d.getElementById('radio-fab-btn'), home=radio.parentElement;
+  d.querySelector('.service-card[href="#prayer-times"]').click();
+  const section=d.querySelector('#prayer-times.active-service-view');
+  assert.equal(section.querySelectorAll('#prayer-times-grid .prayer-time-item').length,6);
+  assert.equal(section.querySelector('.prayer-hero-stage #next-prayer-timer').getAttribute('role'),'timer');
+  for(const id of ['prayer-alert-options','fasting-tracker-banner','response-hour-banner']){
+   const fold=section.querySelector('details#'+id);
+   assert.equal(fold.open,false);
+   assert.ok(section.querySelector('#prayer-times-grid').compareDocumentPosition(fold) & w.Node.DOCUMENT_POSITION_FOLLOWING);
+  }
+  assert.equal(radio.parentElement.id,'live-radio-widget');
+  assert.equal(d.querySelectorAll('#radio-fab-btn, #btn-toggle-radio-nav').length,1);
+  radio.click();
+  assert.ok(d.getElementById('radio-panel').classList.contains('open'));
+  d.getElementById('btn-close-radio').click();
+  w.closeServiceFocusView(false);
+  assert.equal(radio.parentElement,home);
+  assert.deepEqual(errors,[]);
+ }finally{w.close();}
+});
+
+test('service titles follow the selected tab and language, including offline direct links', async () => {
+ const {dom,errors}=await load('services.html',{url:'http://localhost:4173/services.html#azkar?tab=roqya'});
+ const w=dom.window,d=w.document;
+ try{
+  const title=d.getElementById('serviceFocusTitle');
+  assert.equal(title.textContent,'الرقية الشرعية');
+  d.getElementById('tab-sleep').click();assert.equal(title.textContent,'أذكار النوم');
+  w.ZadI18n.set('en');await new Promise(resolve=>setTimeout(resolve,20));
+  assert.equal(title.textContent,w.ZadI18n.t('أذكار النوم'));
+  w.ZadI18n.set('ar');
+  w.openServiceView('#quran-khatma?tab=mushaf');assert.equal(title.textContent,'المصحف');
+  d.querySelector('.quran-tab-btn[data-tab="khatma"]').click();assert.equal(title.textContent,'الختمة الجماعية');
+  assert.equal(w.location.hash,'#quran-khatma?tab=khatma');
+  const fav=d.getElementById('btnServiceFocusFav');
+  fav.click();
+  assert.deepEqual(JSON.parse(w.localStorage.getItem('zad_services_favorites')),['#quran-khatma?tab=khatma']);
+  d.querySelector('.quran-tab-btn[data-tab="mushaf"]').click();
+  assert.equal(fav.getAttribute('aria-pressed'),'false');
+  assert.deepEqual(errors,[]);
+ }finally{w.close();}
+});
+
 test('Hisn al-Muslim opens sleep adhkar and the daily card returns to morning', async () => {
  const {dom,errors}=await load('services.html');
  const w=dom.window,d=w.document;
@@ -1074,13 +1143,15 @@ test('Hisn al-Muslim opens sleep adhkar and the daily card returns to morning', 
   assert.equal(d.querySelector('.azkar-tab-btn.active').dataset.mode,'sleep');
   const situations = d.querySelector('#azkar-tab-controls #tab-hisn-situations');
   situations.click();
+  assert.equal(d.getElementById('serviceFocusTitle').textContent,'أذكار حسب الموقف');
+  assert.equal(w.location.hash,'#azkar?tab=situations');
   assert.equal(d.getElementById('hisn-situations').hidden,false);
   assert.equal(d.getElementById('azkar-standard-content').hidden,true);
   assert.equal(d.querySelectorAll('#hisn-situation-groups button').length,5);
   d.getElementById('tab-sleep').click();
   assert.equal(d.getElementById('hisn-situations').hidden,true);
   assert.equal(d.getElementById('azkar-standard-content').hidden,false);
-  assert.equal(d.getElementById('serviceFocusTitle').textContent,'\u062d\u0635\u0646 \u0627\u0644\u0645\u0633\u0644\u0645');
+  assert.equal(d.getElementById('serviceFocusTitle').textContent,'أذكار النوم');
   const returned=new Promise(resolve=>w.addEventListener('popstate',resolve,{once:true}));
   d.getElementById('btnServiceFocusBack').click();
   await returned;

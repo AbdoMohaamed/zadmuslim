@@ -1,6 +1,7 @@
 // Use the calendar provider's parameters. Return ISO times in the prayer
 // location's zone, including its actual UTC offset on each prayer date.
-window.calculateOfflinePrayers = function (config, today) {
+window.calculateOfflinePrayers = function (config, today, dayCount = 14) {
+    if (!Number.isInteger(dayCount) || dayCount < 1 || dayCount > 31) return null;
     const a = window.adhan;
     const { latitude, longitude, timeZone, params, methodId, offset, school } = config;
     if (!a || !timeZone || !Number.isFinite(latitude) || !Number.isFinite(longitude) ||
@@ -22,7 +23,7 @@ window.calculateOfflinePrayers = function (config, today) {
     const hijri = +methodId === 4 && new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric'});
     if (hijri && hijri.resolvedOptions().calendar !== 'islamic-umalqura') return null;
     const days = [];
-    for (let i=0; i<14; i++) {
+    for (let i=0; i<dayCount; i++) {
         const day = new Date(today.getFullYear(),today.getMonth(),today.getDate()+i,12);
         const minutes = hijri ? (+hijri.format(day) === 9 ? 120 : 90) : Number(interval?.[1] || 0);
         const rules = +methodId === 15 ? a.CalculationMethod.MoonsightingCommittee()

@@ -40,8 +40,12 @@ public class NavigationDeviceTest {
     }
 
     private void tap(String href) throws Exception {
-        // Read the rendered link's position, then send an actual Android touch.
-        String selector = ".mobilebar a[href=\"" + href + "\"]";
+        tapSelector(".mobilebar a[href=\"" + href + "\"]");
+    }
+
+    private void tapSelector(String selector) throws Exception {
+        // Read the rendered control's position, then send an actual Android touch.
+        until("document.querySelector(" + JSONObject.quote(selector) + ")?.getClientRects().length");
         Object raw = new JSONTokener(evaluate("JSON.stringify((()=>{const el=document.querySelector(" +
             JSONObject.quote(selector) + ");const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,width:innerWidth};})())")).nextValue();
         JSONObject point = new JSONObject((String) raw);
@@ -55,6 +59,83 @@ public class NavigationDeviceTest {
         MotionEvent up = MotionEvent.obtain(now, now + 35, MotionEvent.ACTION_UP, x, y, 0);
         try { instrumentation.sendPointerSync(down); instrumentation.sendPointerSync(up); }
         finally { down.recycle(); up.recycle(); }
+    }
+
+    private void checkDirectory() throws Exception {
+        evaluate("window.scrollTo({top:0,behavior:'instant'})");
+        SystemClock.sleep(350);
+        until("document.querySelector('link[href*=\"services-personal.css?v=\"]')");
+        Log.i("ZadNavTest", "Viewport " + evaluate("[innerWidth,innerHeight,devicePixelRatio,document.documentElement.lang]"));
+        assertEquals("true", evaluate("document.documentElement.scrollWidth<=innerWidth && document.querySelector('#radio-fab-btn').getClientRects().length===1"));
+        assertEquals("6", evaluate("[...document.querySelectorAll('.services-quick-chip')].filter(b=>{const r=b.getBoundingClientRect();return r.width>=44 && r.height>=44 && r.left>=0 && r.right<=innerWidth}).length"));
+        tapSelector("#radio-fab-btn");
+        until("document.querySelector('#radio-panel.open')");
+        tapSelector("#btn-close-radio");
+        until("!document.querySelector('#radio-panel.open')");
+        evaluate("const field=document.getElementById('servicesSearch');field.value='القبلة';field.dispatchEvent(new Event('input',{bubbles:true}))");
+        until("document.querySelector('.service-card[href=\"#qibla-section\"]').offsetWidth && !document.querySelector('.service-card[href=\"#azkar\"]').offsetWidth");
+        tapSelector("#services-clear-search");
+        until("!document.getElementById('servicesSearch').value");
+        evaluate("document.activeElement.blur();window.scrollTo({top:0,behavior:'instant'})");
+        SystemClock.sleep(500);
+        tapSelector("[data-quick-target='#quran-khatma?tab=mushaf']");
+        until("document.querySelector('#quran-khatma.active-service-view .quran-tab-btn.active[data-tab=mushaf]')");
+        SystemClock.sleep(350);
+        tapSelector(".quran-tab-btn[data-tab=khatma]");
+        until("location.hash==='#quran-khatma?tab=khatma' && document.querySelector('.quran-tab-btn.active[data-tab=khatma]')");
+        String fav = "#btnServiceFocusFav";
+        String pinned = "document.querySelector('.service-card[href=\"#quran-khatma?tab=khatma\"]').parentElement.querySelector('.service-favorite').getAttribute('aria-pressed')";
+        String before = evaluate(pinned);
+        if ("\"false\"".equals(before) && "true".equals(evaluate("document.querySelectorAll('.service-favorite[aria-pressed=true]').length<4"))) {
+            try {
+                tapSelector(fav);
+                until(pinned + "==='true'");
+                Log.i("ZadNavTest", "Khatma favorite verified");
+            } finally {
+                if (!before.equals(evaluate(pinned))) tapSelector(fav);
+                until(pinned + "==='false'");
+            }
+        }
+        tapSelector("#btnServiceFocusBack");
+        until("!location.hash && document.body.classList.contains('services-hub-mode')");
+        SystemClock.sleep(400);
+        tapSelector("[data-quick-target='#azkar?tab=sleep']");
+        until("document.querySelector('#tab-sleep.active')");
+        evaluate("document.getElementById('tab-hisn-situations').scrollIntoView({block:'nearest',inline:'center',behavior:'instant'})");
+        SystemClock.sleep(400);
+        tapSelector("#tab-hisn-situations");
+        until("location.hash==='#azkar?tab=situations' && document.getElementById('serviceFocusTitle').textContent===document.querySelector('#tab-hisn-situations span').textContent");
+        instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);
+        until("!location.hash && document.body.classList.contains('services-hub-mode')");
+        Log.i("ZadNavTest", "Directory checks passed");
+    }
+
+    private void checkRadioContinuity() throws Exception {
+        // Use the real web transport and a bundled file even on an offline handset.
+        evaluate("window.probeAudio=document.getElementById('live-radio-audio');" +
+            "probeAudio.muted=true;window.probePlayer=new ZadRadioPlayer(probeAudio);" +
+            "ZadRadioHost.attach(probePlayer);probePlayer.select({offline:true,url:new URL('assets/audio/adhan/qatami.mp3',location.href).href},true)");
+        try {
+            until("probeAudio.currentTime>0.4 && !probeAudio.paused");
+            evaluate("window.probeBreaks=[];for(const type of ['pause','emptied','loadstart','ended'])probeAudio.addEventListener(type,()=>probeBreaks.push(type))");
+            double before=Double.parseDouble(evaluate("probeAudio.currentTime"));
+            tap("services.html");
+            until("document.getElementById('zad-radio-page')?.contentDocument?.querySelector('#services-directory') && document.getElementById('zad-radio-page').contentDocument.readyState==='complete'");
+            assertEquals("true", evaluate("document.getElementById('zad-radio-page').contentWindow.ZadRadioEmbedded && !document.getElementById('zad-radio-page').contentDocument.querySelector('#live-radio-widget')"));
+            tapSelector("#radio-fab-btn");
+            until("document.querySelector('#radio-panel.open')");
+            tapSelector("#btn-close-radio");
+            until("!document.querySelector('#radio-panel.open')");
+            evaluate("document.getElementById('zad-radio-page').contentDocument.querySelector('.mobilebar a[href=\"index.html#home\"]').click()");
+            until("!document.getElementById('zad-radio-page')");
+            double after=Double.parseDouble(evaluate("probeAudio.currentTime"));
+            Log.i("ZadNavTest","Radio seconds "+before+" -> "+after+" breaks="+evaluate("probeBreaks"));
+            assertTrue(after>before);
+            assertEquals("[]",evaluate("probeBreaks"));
+            assertEquals("true",evaluate("probeAudio===document.getElementById('live-radio-audio') && !probeAudio.paused"));
+        } finally {
+            evaluate("window.probePlayer?.stop()");
+        }
     }
 
     private void tab(String href, String condition) throws Exception {
@@ -73,16 +154,30 @@ public class NavigationDeviceTest {
         Intent intent = new Intent(instrumentation.getTargetContext(), MainActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         MainActivity activity = (MainActivity) instrumentation.startActivitySync(intent);
-        instrumentation.runOnMainSync(() -> webView = activity.getBridge().getWebView());
+        instrumentation.runOnMainSync(() -> {
+            activity.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            webView = activity.getBridge().getWebView();
+        });
         until("document.readyState==='complete' && document.querySelector('.mobilebar a[href=\"services.html\"]')");
         assertEquals("true", evaluate("Boolean(document.querySelector('script[src=\"assets/js/route-loading.js?v=5\"]'))"));
 
         long started = SystemClock.elapsedRealtime();
+        evaluate("document.querySelector('.brand-intro-close')?.click()");
+        SystemClock.sleep(400);
+        if ("true".equals(InstrumentationRegistry.getArguments().getString("radio"))) {
+            checkRadioContinuity();
+            return;
+        }
         tap("services.html");
+        SystemClock.sleep(350); // Allow the old JS context to detach before polling the new page.
         until("location.pathname.endsWith('/services.html') && document.readyState==='complete' && document.body.classList.contains('services-hub-mode')");
         Log.i("ZadNavTest", "home-to-services-ready=" + (SystemClock.elapsedRealtime() - started) + "ms (includes instrumentation polling)");
         SystemClock.sleep(500);
         assertEquals("0", evaluate("document.querySelectorAll('#azkar-cards-container .azkar-card').length"));
+        if ("true".equals(InstrumentationRegistry.getArguments().getString("directory"))) {
+            checkDirectory();
+            return;
+        }
         evaluate("window.__zadDocumentMarker='navigation-device-test'");
         String historyLength = evaluate("history.length");
         tab("#daily-wird", "location.hash==='#daily-wird' && document.querySelector('#daily-wird.active-service-view')");
@@ -98,6 +193,7 @@ public class NavigationDeviceTest {
         until("document.body.classList.contains('services-hub-mode') && !location.hash");
         started = SystemClock.elapsedRealtime();
         tap("index.html#home");
+        SystemClock.sleep(350);
         until("location.pathname.endsWith('/index.html') && document.readyState==='complete'");
         Log.i("ZadNavTest", "services-to-home-ready=" + (SystemClock.elapsedRealtime() - started) + "ms (includes instrumentation polling)");
         assertEquals("true", evaluate("document.querySelector('.mobilebar a[href=\"#home\"]').classList.contains('active')"));

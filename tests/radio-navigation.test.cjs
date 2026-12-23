@@ -20,7 +20,23 @@ test('embedded pages reuse parent radio controls and never create a second playe
  child.eval(fs.readFileSync('assets/js/radio-navigation.js','utf8'));child.document.dispatchEvent(new child.Event('DOMContentLoaded'));
  assert.equal(child.ZadRadioEmbedded,true);assert.equal(child.document.getElementById('live-radio-widget'),null);
  child.document.getElementById('btn-toggle-radio-nav').click();assert.equal(w.document.getElementById('radio-panel').classList.contains('open'),true);
- child.document.querySelector('audio').dispatchEvent(new child.Event('play'));assert.equal(stops,1);dom.window.close();
+ const other=child.document.querySelector('audio');
+ other.muted=true;other.dispatchEvent(new child.Event('play'));assert.equal(stops,0);
+ other.muted=false;other.dispatchEvent(new child.Event('play'));assert.equal(stops,1);dom.window.close();
+});
+
+test('Capacitor root keeps one player when returning from services via index.html',()=>{
+ const root=new JSDOM('<audio id="live-radio-audio"></audio>',{url:'https://localhost/',runScripts:'outside-only'});
+ try {
+  const win=root.window, audio=win.document.querySelector('audio');
+  win.eval(fs.readFileSync('assets/js/radio-navigation.js','utf8'));
+  win.ZadRadioHost.attach({wanted:false,switching:true});
+  win.zadNavigate('services.html');
+  assert.ok(win.document.querySelector('iframe'));
+  win.zadNavigate('index.html#home');
+  assert.equal(win.document.querySelector('iframe'),null);
+  assert.strictEqual(win.document.querySelector('audio'),audio);
+ } finally {root.window.close();}
 });
 
 test('Android web fallback preserves its audio document even when native plugin is installed',()=>{
@@ -34,7 +50,7 @@ test('Android web fallback preserves its audio document even when native plugin 
  w.zadNavigate('settings.html');assert.ok(d.querySelector('iframe').src.endsWith('settings.html'));
  assert.strictEqual(d.querySelector('audio'),audio);dom.window.close();
 });
-test('active native playback permits normal navigation without mounting a second player',()=>{
+test('active native playback preserves its host',()=>{
  const dom=setup(),w=dom.window,d=w.document;
  w.Capacitor={getPlatform:()=> 'android',isPluginAvailable:()=>true};
  w.ZadRadioHost.attach({wanted:true,survivesNavigation:true});
@@ -42,7 +58,7 @@ test('active native playback permits normal navigation without mounting a second
  // Cancel the browser default after checking our listener, avoiding jsdom navigation.
  let intercepted;d.addEventListener('click',e=>{intercepted=e.defaultPrevented;e.preventDefault();});
  d.getElementById('services').dispatchEvent(click);
- assert.equal(intercepted,false);assert.equal(d.querySelector('iframe'),null);dom.window.close();
+ assert.equal(intercepted,true);assert.ok(d.querySelector('iframe'));dom.window.close();
 });
 
 test('service back through the radio host returns to its source without stopping audio', async () => {
@@ -56,5 +72,18 @@ test('service back through the radio host returns to its source without stopping
  assert.equal(w.location.pathname, '/index.html');
  assert.equal(w.document.querySelector('iframe'), null);
  assert.equal(stops, 0);
+ dom.window.close();
+});
+
+test('switching hosted service tabs preserves the loaded document',()=>{
+ const dom=setup(),w=dom.window;
+ w.ZadRadioHost.attach({wanted:true});
+ w.ZadRadioHost.navigate('services.html#daily-wird');
+ const frame=w.document.querySelector('iframe'),doc=frame.contentDocument;
+ doc.__navigationMarker=true;
+ w.ZadRadioHost.navigate('services.html#islamic-media');
+ assert.strictEqual(frame.contentDocument,doc);
+ assert.equal(frame.contentDocument.__navigationMarker,true);
+ assert.equal(frame.contentWindow.location.hash,'#islamic-media');
  dom.window.close();
 });

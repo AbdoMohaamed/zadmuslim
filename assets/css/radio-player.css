@@ -1049,3 +1049,5 @@ body.light-theme #radio-panel .radio-timer-countdown,
   color: #073f35 !important;
   font-weight: 700 !important;
 }
+
+#live-radio-widget { --radio-safe-bottom: env(safe-area-inset-bottom, 0px); }

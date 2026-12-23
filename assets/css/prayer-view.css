@@ -1,0 +1,327 @@
+/* Daily timetable. The existing clock marks the next row once per second. */
+#prayer-times > .container {
+  --line: #93b7a634;
+  --tile: #112e26;
+  --highlight: #ffda80;
+  --selected: #343a25;
+  max-width: 960px;
+  padding-bottom: calc(154px + env(safe-area-inset-bottom, 0px));
+}
+html[data-theme="light"] #prayer-times > .container,
+body.light-theme #prayer-times > .container {
+  --line: #d7e5dc;
+  --tile: #fff;
+  --highlight: #855500;
+  --selected: #fff6d9;
+}
+#prayer-times .prayer-times-card {
+  padding: 0 !important;
+  margin: 0;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  gap: 10px;
+  overflow: visible;
+}
+#prayer-times .prayer-page-topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  padding: 0;
+  gap: 8px;
+  border: 0;
+}
+#prayer-times :is(.prayer-location-hub, .prayer-location-selector, .prayer-hijri-controls) {
+  min-width: 0;
+  width: 100%;
+}
+#prayer-times .prayer-city-trigger {
+  min-height: 46px;
+  padding: 6px 9px;
+  gap: 7px;
+  background: var(--tile);
+}
+#prayer-times .prayer-city-trigger-label { white-space: normal; line-height: 1.35; }
+/* The city sheet already includes a GPS action. Keep location warnings visible. */
+#prayer-times .prayer-city-trigger-meta,
+#prayer-times .prayer-location-hub:has(.has-custom-city-picker) #btn-gps-location:not(.is-locating) { display: none; }
+#prayer-times .prayer-hijri-badge {
+  background: none !important;
+  border: 0 !important;
+  padding: 0;
+  justify-content: flex-end;
+  text-align: end;
+  line-height: 1.6;
+  white-space: normal;
+  color: var(--pt-ink);
+}
+#prayer-times .prayer-hijri-badge i { color: var(--highlight); }
+#prayer-times .prayer-times-layout { gap: 10px; }
+#prayer-times .prayer-times-layout:has(#prayer-fajr.is-next) { --sky: #433d76; --horizon: #9c707c; }
+#prayer-times .prayer-times-layout:has(#prayer-sunrise.is-next) { --sky: #824425; --horizon: #e3ac45; }
+#prayer-times .prayer-times-layout:has(#prayer-dhuhr.is-next) { --sky: #075877; --horizon: #439b9e; }
+#prayer-times .prayer-times-layout:has(#prayer-asr.is-next) { --sky: #0b5548; --horizon: #ae934a; }
+#prayer-times .prayer-times-layout:has(#prayer-maghrib.is-next) { --sky: #70373b; --horizon: #dd7b40; }
+#prayer-times .prayer-times-layout:has(#prayer-isha.is-next) { --sky: #19284c; --horizon: #4366a0; }
+#prayer-times .prayer-hero-stage {
+  background: radial-gradient(ellipse 44% 90% at 50% 105%,var(--horizon,#4e977a),transparent),
+    linear-gradient(140deg,#07282e,var(--sky,#0a5145) 55%,#092f30) !important;
+  padding: 15px 17px !important;
+  gap: 13px;
+  justify-content: center;
+  border: 1px solid #e6c37663 !important;
+  box-shadow: none !important;
+}
+#prayer-times .prayer-skyline {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28%;
+  max-height: 88%;
+  color: #ffe5a9;
+  opacity: .32;
+  pointer-events: none;
+}
+#prayer-times .prayer-hero-stage::before { content: none; }
+#prayer-times .prayer-hero-body { flex-flow: row wrap; align-items: center; gap: 8px; }
+#prayer-times :is(.prayer-hero-main,.prayer-remaining) {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  color: #fff;
+  font-size: .84rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+#prayer-times .prayer-remaining { justify-items: center; }
+#prayer-times .prayer-hero-eyebrow { color: #ecfff7 !important; }
+#prayer-times .prayer-hero-name {
+  font-size: 1.45rem;
+  color: #fff !important;
+  white-space: normal;
+  line-height: 1.4;
+}
+#prayer-times :is(#next-prayer-timer,#next-prayer-exact-time) {
+  background: none !important;
+  padding: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  font-size: 1.12rem !important;
+}
+#prayer-times #next-prayer-timer {
+  color: #ffdc89 !important;
+  font-size: clamp(1.36rem,6vw,1.95rem) !important;
+  letter-spacing: 0;
+}
+#prayer-times .prayer-hero-progress-track { position: relative; height: 5px; background: #ffffff36; }
+#prayer-times :is(#prayer-times-grid,#pt-other-grid) {
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--tile);
+}
+#prayer-times :is(#prayer-times-grid,#pt-other-grid) .prayer-time-item {
+  opacity: 1;
+  min-height: 45px;
+  border: none !important;
+  border-radius: 0;
+  padding: 6px 13px;
+  box-shadow: none !important;
+  background: transparent !important;
+  gap: 6px;
+}
+#prayer-times :is(#prayer-times-grid,#pt-other-grid) .prayer-time-item + .prayer-time-item {
+  border-top: 1px solid var(--line) !important;
+}
+#prayer-times :is(#prayer-times-grid,#pt-other-grid) .prayer-time-item.is-next {
+  background: var(--selected) !important;
+  border-inline-start: 4px solid #daa943 !important;
+  padding-inline-start: 9px;
+}
+#prayer-times .prayer-time-item.is-next :is(.prayer-name,.prayer-time) { color: var(--highlight) !important; }
+#prayer-times .prayer-row-info { flex-flow: row wrap; align-items: center; gap: 6px; }
+#prayer-times .prayer-time-item .prayer-phase-icon { width: 30px; height: 30px; font-size: .88rem; }
+#prayer-times .prayer-time-item .prayer-name { font-size: .96rem; }
+#prayer-times .prayer-time-item .prayer-time { font-size: 1.08rem; }
+#prayer-times .prayer-tools { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; }
+#prayer-times .prayer-fold {
+  flex-direction: column;
+  align-items: stretch;
+  scroll-margin-block: 68px 92px;
+  flex: 1;
+  min-width: 0;
+  background: var(--tile);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+#prayer-times .prayer-fold + .prayer-fold,
+#prayer-times .prayer-tools + .prayer-fold { margin-top: 8px; }
+#prayer-times summary {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  min-height: 46px;
+  font-size: .92rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+#prayer-times summary::-webkit-details-marker { display: none; }
+#prayer-times summary i { color: var(--highlight); }
+#prayer-times summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin-inline-start: auto;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+#prayer-times details[open] > summary::after { transform: rotate(225deg); }
+#prayer-times .prayer-note, #prayer-alert-options .prayer-controls-dock { padding: 0 12px 12px; line-height: 1.8; }
+#prayer-times .prayer-note > * { margin: 6px 0; }
+#prayer-times .prayer-note { text-align: center; }
+#prayer-times .prayer-note .fasting-countdown-box {
+  color: var(--ink);
+  background: var(--line);
+  width: 100%;
+  text-align: center;
+}
+#prayer-times .prayer-note #fasting-timer-value { color: var(--highlight); }
+#prayer-alert-options .prayer-action-buttons { display: grid; grid-template-columns: 1fr; gap: 6px; }
+#prayer-alert-options .prayer-action-buttons .btn { min-height: 44px; white-space: normal; width: 100%; flex-direction: row; }
+@media (min-width: 901px) {
+  #prayer-times .prayer-skyline { width: 55%; left: 72%; }
+  html[dir="rtl"] #prayer-times .prayer-skyline { left: 28%; }
+  #prayer-times .prayer-times-layout { align-items: stretch; }
+  #prayer-times .prayer-hero-stage { flex: 1; padding: 26px !important; }
+  #prayer-times .prayer-hero-body { flex-direction: column; align-items: start; gap: 22px; }
+  #prayer-times .prayer-remaining { justify-items: start; }
+  #prayer-alert-options .prayer-action-buttons { grid-template-columns: repeat(3,1fr); }
+}
+
+/* Day selection, calendar, iqama and sharing */
+#prayer-times .pt-days, #prayer-times .pt-actions, #prayer-times .pt-image-actions {
+  display: flex;
+  gap: 6px;
+}
+#prayer-times .pt-days {
+  background: var(--tile);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 3px;
+}
+#prayer-times :is(.pt-days, .pt-actions, .pt-dialog) button,
+#pt-iqama-count {
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  min-height: 44px;
+  cursor: pointer;
+  padding: 5px;
+}
+#prayer-times :is(.pt-days,.pt-actions,.pt-image-actions) button { flex: 1; min-width: 0; }
+#prayer-times .pt-days [aria-pressed=true], #prayer-times .pt-dialog .pt-primary,
+#prayer-times .pt-image-actions button:first-child {
+  background: linear-gradient(135deg,#ffe190,#dfae43);
+  color: #152c22;
+}
+#prayer-times :is(button,summary,input,select):focus-visible { outline: 3px solid #dbad4e; outline-offset: 2px; }
+#prayer-times.pt-browsing :is(.prayer-times-layout, .prayer-hijri-controls, #fasting-tracker-banner, #response-hour-banner),
+#prayer-times :is(#pt-other,#pt-iqama-count)[hidden],
+#pt-feedback:empty, #pt-day-status:empty { display: none !important; }
+#prayer-times.pt-browsing .prayer-page-topbar { grid-template-columns: 1fr; }
+#pt-date { color: var(--pt-ink); text-align: center; font-size: 1rem; margin: 3px 0 10px; }
+#pt-day-status { font-size: .84rem; text-align: center; color: var(--pt-ink); }
+#prayer-times #pt-iqama-count {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  background: #03211fd6; color: white; position: relative; padding: 7px 10px;
+}
+#pt-iqama-count b { color: #ffdf8e; font-variant-numeric: tabular-nums; }
+#prayer-times .pt-actions { margin-top: 10px; }
+#prayer-times .pt-actions button {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  background: var(--tile);
+  border: 1px solid var(--line);
+  font-size: .82rem;
+}
+#prayer-times .pt-actions i { color: var(--highlight); }
+#pt-sheet {
+  color: var(--ink);
+  background: var(--tile);
+  padding: 0;
+  margin: auto;
+  width: min(96vw, 620px);
+  max-width: 96vw;
+  max-height: 89vh;
+  max-height: 89dvh;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 20px 60px #001c1770;
+  overflow: hidden;
+}
+#pt-sheet[open] { display: flex; flex-direction: column; }
+#pt-sheet::backdrop { background: #001411b8; }
+#pt-content { overflow: auto; overscroll-behavior: contain; padding: 0 8px 8px; }
+#pt-sheet header, .pt-month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 14px;
+  border-bottom: 1px solid var(--line);
+  gap: 8px;
+}
+#pt-heading { font-size: 1.08rem; margin: 0; color: inherit; }
+#prayer-times :is(#pt-close,.pt-month-nav button) {
+  min-width: 44px;
+  font-size: 1.5rem;
+  line-height: 1;
+  background: var(--line);
+}
+.pt-month-nav { position: sticky; top: 0; background: var(--tile); z-index: 2; }
+#pt-feedback { font-size: .8rem; padding: 8px 12px; margin: 0; text-align: center; }
+.pt-table { width: 100%; border-spacing: 0; font-size: clamp(.7rem,3.1vw,.93rem); font-variant-numeric: tabular-nums; }
+.pt-table :is(td,th) { padding: 4px 1px; text-align: center; border-bottom: 1px solid var(--line); }
+.pt-table td { direction: ltr; white-space: nowrap; }
+.pt-table th { background: var(--tile); position: sticky; top: 54px; z-index: 1; height: 36px; }
+.pt-table tr[aria-current=date] { background: var(--selected); font-weight: 800; color: var(--highlight); }
+#prayer-times .pt-table button { width: 100%; min-width: 36px; color: var(--highlight); background: var(--line); }
+#prayer-times .pt-table .pt-friday button { background: #17624e; color: #fff; }
+.pt-iqama-form { padding: 4px 10px 10px; }
+.pt-iqama-form p { font-size: .9rem; line-height: 1.7; }
+.pt-iqama-form label {
+  display: grid; grid-template-columns: 1fr 85px 50px;
+  align-items: center; gap: 8px; padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.pt-iqama-form input, #prayer-alert-options #zad-prayer-overrides select {
+  font: inherit; font-size: 1rem; text-align: center; border-radius: 10px;
+  color: var(--ink); background: var(--tile); border: 1px solid var(--line); min-height: 44px;
+}
+.pt-iqama-form .pt-primary { margin-top: 10px; width: 100%; }
+.pt-preview { display: block; width: min(100%, 49vh); margin: 8px auto; border-radius: 15px; }
+#prayer-times .pt-image-actions button { border: 1px solid var(--line); }
+#prayer-alert-options #zad-prayer-overrides { margin: 0 8px 8px; scroll-margin-top: 66px; }
+#prayer-alert-options #zad-prayer-overrides fieldset { border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+#prayer-alert-options #zad-prayer-overrides label { flex: 1 1 140px; display: grid; gap: 4px; min-width: 0; font-size: .83rem; }
+#prayer-alert-options #zad-prayer-overrides legend { color: var(--highlight); font-weight: bold; }
+@media(max-width: 540px) {
+  #prayer-times .prayer-hero-stage { padding: 12px 14px !important; gap: 9px; }
+  #prayer-times .pt-actions button { flex-direction: column; min-height: 54px; line-height: 1.3; }
+  #prayer-times .pt-actions i { font-size: 1rem; }
+}

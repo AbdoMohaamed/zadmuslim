@@ -4,18 +4,20 @@
  * يمنع أخطاء التوجيه "Response served by service worker has redirections"
  */
 
-const CACHE_NAME = "zad-muslim-v292";
+const CACHE_NAME = "zad-muslim-v302";
 const QURAN_CACHE_NAME = "sadqah-quran-cache-v1";
 const ASSETS_TO_CACHE = [
   "./assets/css/mobile-layout.css?v=5",
+  "./assets/css/prayer-view.css?v=6",
+  "./assets/js/prayer-view.js?v=3",
   "./assets/js/service-translations.js?v=3",
   "./assets/js/extended-modules.js?v=56",
   "./assets/js/reading-font.js?v=7",
   "./assets/js/i18n.js?v=22",
   "./assets/css/i18n.css?v=10",
   "./assets/js/adhan-4.4.3/adhan.umd.min.js",
-  "./assets/js/offline-prayers.js?v=1",
-  "./assets/js/app.js?v=60",
+  "./assets/js/offline-prayers.js?v=2",
+  "./assets/js/app.js?v=61",
   "./assets/css/loading-indicator.css?v=2",
   "./assets/js/route-loading.js?v=5",
   "./assets/js/i18n-dictionary.js?v=25",
@@ -54,8 +56,8 @@ const ASSETS_TO_CACHE = [
   "./assets/js/ask-zad.js?v=14",
   "./assets/js/ask-zad-knowledge.js?v=4",
   "./assets/css/ask-zad.css?v=13",
-  "./assets/js/services-personal.js?v=7",
-  "./assets/css/services-personal.css?v=35",
+  "./assets/js/services-personal.js?v=8",
+  "./assets/css/services-personal.css?v=39",
   "./assets/js/hisn-data.js?v=2",
   "./assets/js/hisn-situations.js?v=3",
   "./assets/js/brand-intro.js?v=2",
@@ -65,7 +67,7 @@ const ASSETS_TO_CACHE = [
   "./assets/icon-512.png?v=2",
   "./assets/icon.svg?v=2",
   "./assets/js/radio-widget.js?v=6",
-  "./assets/js/radio-navigation.js?v=7",
+  "./assets/js/radio-navigation.js?v=8",
   "./assets/js/radio-stream-urls.js",
   "./assets/css/radio-player.css?v=7",
   "./assets/js/radio-player.js?v=7",
