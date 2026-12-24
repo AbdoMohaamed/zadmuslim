@@ -391,6 +391,7 @@ android/build/
 android/captures/
 android/local.properties
 *.apk
+*.apks
 *.aab
 
 # iOS Build Outputs & Caches
