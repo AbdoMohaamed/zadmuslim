@@ -9,6 +9,13 @@ on:
         description: Build an unsigned iOS test IPA without publishing a release
         type: boolean
         default: false
+      ios_runner:
+        description: macOS runner for the iOS build
+        type: choice
+        options:
+          - macos-15-intel
+          - macos-latest
+        default: macos-15-intel
 
 jobs:
   build-android:
@@ -102,7 +109,7 @@ jobs:
 
   build-ios:
     name: Build iOS IPA
-    runs-on: macos-latest
+    runs-on: ${{ inputs.ios_runner || 'macos-15-intel' }}
     permissions:
       contents: read
     steps:
