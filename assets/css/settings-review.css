@@ -961,7 +961,7 @@ body.light-theme textarea:focus {
   box-shadow: 0 0 0 3px rgba(14, 122, 91, 0.14);
 }
 
-#slider-adhan-volume {
+:is(#slider-adhan-volume, #slider-pre-prayer-volume) {
   appearance: none;
   -webkit-appearance: none;
   direction: ltr;
@@ -973,21 +973,21 @@ body.light-theme textarea:focus {
   --volume-fill: 100%;
 }
 
-#slider-adhan-volume::-webkit-slider-runnable-track {
+:is(#slider-adhan-volume, #slider-pre-prayer-volume)::-webkit-slider-runnable-track {
   height: 8px;
   border: 0;
   border-radius: var(--settings-radius-pill);
   background: linear-gradient(to right, var(--settings-accent-gold) 0%, var(--settings-accent-gold) var(--volume-fill), var(--settings-border-subtle) var(--volume-fill), var(--settings-border-subtle) 100%);
 }
 
-#slider-adhan-volume::-moz-range-track {
+:is(#slider-adhan-volume, #slider-pre-prayer-volume)::-moz-range-track {
   height: 8px;
   border: 0;
   border-radius: var(--settings-radius-pill);
   background: linear-gradient(to right, var(--settings-accent-gold) 0%, var(--settings-accent-gold) var(--volume-fill), var(--settings-border-subtle) var(--volume-fill), var(--settings-border-subtle) 100%);
 }
 
-#slider-adhan-volume::-webkit-slider-thumb {
+:is(#slider-adhan-volume, #slider-pre-prayer-volume)::-webkit-slider-thumb {
   appearance: none;
   -webkit-appearance: none;
   width: 20px;
@@ -1000,7 +1000,7 @@ body.light-theme textarea:focus {
   cursor: pointer;
 }
 
-#slider-adhan-volume::-moz-range-thumb {
+:is(#slider-adhan-volume, #slider-pre-prayer-volume)::-moz-range-thumb {
   width: 20px;
   height: 20px;
   border: 2px solid #ffffff;
@@ -1010,7 +1010,7 @@ body.light-theme textarea:focus {
   cursor: pointer;
 }
 
-#adhan-volume-label {
+#adhan-volume-label, #pre-prayer-volume-label {
   direction: ltr;
   text-align: center;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;

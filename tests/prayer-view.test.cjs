@@ -29,6 +29,7 @@ async function setup(t) {
     $('prayer-times').classList.add('active-service-view');
     $('pt-sheet').showModal=function(){this.open=true;};
     $('pt-sheet').close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
+    w.eval(read('assets/js/iqama.js'));
     w.eval(read('assets/js/prayer-view.js'));
     await flush();
     return {w,d,$};
@@ -65,17 +66,20 @@ test('a different city or disabled local calculation cannot reuse old times',asy
     assert.ok($('pt-day-status').textContent);
 });
 
-test('iqama remains opt-in and uses the configured offset even after adhan',async t=>{
+test('iqama defaults can be overridden and individual prayers disabled',async t=>{
     const {w,d,$}=await setup(t);
-    w.zadPrayerInstants={Asr:new Date(Date.now()-120000).toISOString()};
+    const now = new Date(2028,1,29,15,12);
+    w.Date = class extends Date { constructor(...args){super(...(args.length ? args : [now]));} static now(){return +now;} };
+    w.zadPrayerInstants={Asr:new Date(+now-120000).toISOString()};
     $('pt-iqama').click();
     assert.equal(d.querySelectorAll('.pt-iqama-form input').length,5);
-    assert.equal($('pt-iqama-count').hidden,true);
+    assert.deepEqual([...d.querySelectorAll('.pt-iqama-form input')].map(el=>el.value),['25','20','20','5','20']);
+    d.querySelector('[name="Maghrib"]').value='';
     d.querySelector('[name="Asr"]').value='12';
     d.querySelector('.pt-iqama-form').dispatchEvent(new w.Event('submit',{cancelable:true}));
     assert.equal($('pt-iqama-count').hidden,false);
     assert.match($('pt-iqama-count').textContent,/العصر.*00:(10:00|09:59)/);
-    assert.deepEqual(JSON.parse(w.localStorage.getItem('zad_iqama_minutes_v1')),{Asr:12});
+    assert.deepEqual(JSON.parse(w.localStorage.getItem('zad_iqama_minutes_v1')),{Fajr:25,Dhuhr:20,Asr:12,Isha:20});
     assert.equal(w.localStorage.getItem('zad_prayer_overrides'),null);
 });
 

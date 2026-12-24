@@ -105,6 +105,16 @@ test('Daily Wird updates circular progress ring and exposes direct service short
         firstCb.checked = true;
         firstCb.dispatchEvent(new w.Event('change', { bubbles: true }));
         assert.equal(d.getElementById('wird-ring-pct').textContent, '13%');
+        const options = [...d.querySelectorAll('#wird-selection input')];
+        assert.equal(options.length,8);
+        options[0].click();
+        assert.equal(d.getElementById('wird-ring-pct').textContent,'0%');
+        assert.equal(firstCb.closest('.wird-task-item').hidden,true);
+        options[0].click();
+        assert.equal(firstCb.checked,true);
+        options.slice(1).forEach(o=>o.click());
+        assert.equal(options[0].disabled,true);
+        assert.equal(d.getElementById('wird-ring-pct').textContent,'100%');
         assert.ok(parseFloat(d.getElementById('wird-ring-fill').style.strokeDashoffset) < 163.36);
     } finally {
         dom.window.close();
@@ -161,11 +171,11 @@ test('Settings sticky nav & semantic delivery status, Privacy topbar, and unifie
     for (const page of ['index.html', 'services.html', 'settings.html']) {
         const html = fs.readFileSync(page, 'utf8');
         assert.match(html, /style\.css\?v=137/, page);
-        assert.match(html, /i18n-dictionary\.js\?v=25/, page);
+        assert.match(html, /i18n-dictionary\.js\?v=27/, page);
     }
     const sw = fs.readFileSync('sw.js', 'utf8');
     assert.match(sw, /style\.css\?v=137/);
-    assert.match(sw, /i18n-dictionary\.js\?v=25/);
+    assert.match(sw, /i18n-dictionary\.js\?v=27/);
     assert.doesNotMatch(sw, /style\.css\?v=122/);
     assert.match(css, /#daily-wird \.wird-task-item\s*\{[^}]*flex-direction:\s*row\s*!important/);
     assert.match(css, /#daily-wird \.wird-task-reward\s*\{[^}]*padding-inline-start:\s*0\s*!important/);

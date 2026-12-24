@@ -107,6 +107,35 @@ struct PrayerTimelineProvider: TimelineProvider {
         guard parsedTimes.count == 5 else { return emptyEntry(date: date) }
 
         var nextClock: String?
+        var isIqama = false
+        if let plan = json["iqama"] as? [String: Int] {
+            var city = calendar
+            if let zone = json["iqamaZone"] as? String, let tz = TimeZone(identifier: zone) { city.timeZone = tz }
+            var nextAdhan = Date.distantFuture
+            for key in prayerKeys.reversed() {
+                guard let info = parsedTimes[key] else { continue }
+                let start = instants?[key].map { Date(timeIntervalSince1970: $0 / 1000) }
+                    ?? city.date(bySettingHour: info.hour, minute: info.minute, second: 0, of: date)
+                guard let adhan = start else { continue }
+                if adhan > date {
+                    nextAdhan = adhan
+                    continue
+                }
+                guard let offset = plan[key], (1...120).contains(offset),
+                      !(key == "Dhuhr" && city.component(.weekday, from: adhan) == 6) else { break }
+                let end = adhan.addingTimeInterval(Double(offset * 60))
+                guard end < nextAdhan else { break }
+                let left = end.timeIntervalSince(date)
+                if left > 0 {
+                    isIqama = true
+                    nextKey = key
+                    diffMinutes = Int(ceil(left / 60))
+                    let clock = (info.hour * 60 + info.minute + offset) % 1440
+                    nextClock = formatTo12HourArabic(hour: clock / 60, minute: clock % 60)
+                }
+                break
+            }
+        }
         if diffMinutes == Int.max, let fajr = instants?["TomorrowFajr"], fajr / 1000 > date.timeIntervalSince1970 {
             diffMinutes = Int(ceil((fajr / 1000 - date.timeIntervalSince1970) / 60))
             nextKey = "Fajr"
@@ -151,7 +180,7 @@ struct PrayerTimelineProvider: TimelineProvider {
         return PrayerWidgetEntry(
             date: date,
             hijriDate: hijriDate,
-            nextPrayerName: nextName,
+            nextPrayerName: isIqama ? "إقامة " + nextName : nextName,
             nextPrayerTime: nextTime,
             countdownText: countdownStr,
             prayers: items,

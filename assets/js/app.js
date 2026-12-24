@@ -1422,7 +1422,8 @@ function renderKhatmaGrid() {
             reader: ""
         };
 
-        if (activeKhatmaFilter !== "all" && partState.status !== activeKhatmaFilter) {
+        if (activeKhatmaFilter === 'mine' ? !(myReserved[partInfo.id] && partState.status === 'reading') :
+            activeKhatmaFilter !== "all" && partState.status !== activeKhatmaFilter) {
             return;
         }
 
@@ -1483,6 +1484,11 @@ function renderKhatmaGrid() {
 
         container.appendChild(card);
     });
+    if (activeKhatmaFilter === 'mine' && !container.childElementCount) {
+        const empty = document.createElement('p');
+        empty.textContent = 'لا توجد أجزاء محجوزة لك على هذا الجهاز.';
+        container.append(empty);
+    }
 }
 
 function initKhatmaFilters() {
@@ -1493,6 +1499,7 @@ function initKhatmaFilters() {
             btn.classList.add("active");
             activeKhatmaFilter = btn.dataset.filter || "all";
             renderKhatmaGrid();
+            document.getElementById('khatma-grid-container').scrollLeft = 0;
         });
     });
 }
@@ -4035,7 +4042,8 @@ function initQiblaCompass() {
  const number=value=>new Intl.NumberFormat(window.ZadI18n?.language||'ar').format(Math.round(value));
  const normalize=n=>(n%360+360)%360;
  const valid=(lat,lng)=>typeof lat==='number'&&typeof lng==='number'&&Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180;
- const reset=()=>{filtered=null;aligned=false;stableSamples=0;dial.style.transform='rotate(0deg)';dial.style.borderColor='';dial.style.boxShadow='';modal.dataset.qiblaAligned='false';delete modal.dataset.qiblaTracking;if(viewfinder)viewfinder.style.removeProperty('--qibla-position');if(guidance)guidance.hidden=true;};
+ const sensorQuality=$('qibla-sensor-quality');
+ const reset=()=>{filtered=null;aligned=false;stableSamples=0;dial.style.transform='rotate(0deg)';dial.style.borderColor='';dial.style.boxShadow='';modal.dataset.qiblaAligned='false';delete modal.dataset.qiblaTracking;if(viewfinder)viewfinder.style.removeProperty('--qibla-position');if(guidance)guidance.hidden=true;if(sensorQuality)sensorQuality.hidden=true;};
  function refresh(){
   let coords=null,city;try{city=localStorage.getItem('selected_prayer_city');if(city==='gps'){const p=JSON.parse(localStorage.getItem('gps_prayer_coords')||'null');if(p&&valid(p.lat,p.lng))coords={...p,name:'الموقع المحفوظ — حدّثه إذا انتقلت'};}else if(typeof QIBLA_CITIES_COORDS!=='undefined')coords=QIBLA_CITIES_COORDS[city];}catch{}
   if(compassLocation)coords=compassLocation;
@@ -4081,6 +4089,11 @@ function initQiblaCompass() {
    heading=normalize(e.webkitCompassHeading);
   }else if((e.absolute===true||e.type==='deviceorientationabsolute')&&Number.isFinite(e.alpha))heading=normalize(360-e.alpha);
   if(heading===null){invalid('الحساس لم يوفّر اتجاه الشمال. الزاوية المعروضة للموقع فقط؛ استخدم بوصلة موثوقة لتوجيهها.');return;}
+  if(sensorQuality){
+   const reading=Number.isFinite(e.webkitCompassAccuracy)?label('دقة البوصلة')+' ±'+number(e.webkitCompassAccuracy)+'°':label('الهاتف لا يعرض دقة البوصلة');
+   if(sensorQuality.textContent!==reading)sensorQuality.textContent=reading;
+   sensorQuality.hidden=false;
+  }
   clearTimeout(timer);timer=setTimeout(()=>{if(active)invalid('توقفت قراءة الحساس. اضغط تفعيل الحساس لإعادة المحاولة.');},6000);
   filtered=filtered===null?heading:filtered+(normalize(heading-filtered+180)-180)*.35;
   dial.style.transform='rotate('+(-filtered)+'deg)';
@@ -4267,6 +4280,36 @@ function initDailyWird() {
     let todayStr = dateKey(new Date());
     let todayKey = 'daily_wird_' + todayStr;
     const validTasks = new Set([...checkboxes].map(cb => cb.dataset.task));
+    const selectionKey = 'daily_wird_selection';
+    const selection = document.getElementById('wird-selection');
+    let activeTasks = validTasks;
+    const visibleCount = () => completedTasks.filter(id => activeTasks.has(id)).length;
+    function loadSelection() {
+        let saved;
+        try { saved = JSON.parse(localStorage.getItem(selectionKey)); } catch {}
+        const selected = new Set(Array.isArray(saved) ? saved.filter(id=>validTasks.has(id)) : []);
+        activeTasks = selected.size ? selected : validTasks;
+        selection?.querySelectorAll('input').forEach(input=>{
+            input.checked = activeTasks.has(input.value);
+            input.disabled = input.checked && activeTasks.size === 1;
+        });
+    }
+    if (selection) {
+        checkboxes.forEach(cb=>{
+            const option = document.createElement('label');
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            input.value = cb.dataset.task;
+            option.append(input, cb.closest('.wird-task-item').querySelector('.wird-task-text').textContent.trim());
+            selection.append(option);
+            input.onchange = () => {
+                const ids = [...selection.querySelectorAll('input:checked')].map(el=>el.value);
+                try { if (ids.length) localStorage.setItem(selectionKey,JSON.stringify(ids)); }
+                finally { loadSelection(); refreshDay(); updateUI(); }
+            };
+        });
+    }
+    loadSelection();
     let completedTasks = [];
 
     function loadTasks() {
@@ -4304,7 +4347,7 @@ function initDailyWird() {
             history = {};
         }
 
-        const isTodayDone = completedTasks.length >= 4; // يُعتبر اليوم منجزاً عند إتمام 4 مهام فأكثر
+        const isTodayDone = visibleCount() >= Math.min(4, activeTasks.size);
         if (isTodayDone) {
             history[todayStr] = true;
         } else {
@@ -4339,10 +4382,15 @@ function initDailyWird() {
             }
         }
 
-        // إذا لم يكن هناك أيام سابقة، ضع 1 كبداية تشجيعية إذا كان هناك أي مهمة منجزة اليوم
-        const displayStreak = Math.max(streak, completedTasks.length > 0 ? 1 : 0);
         if (streakCountEl) {
-            streakCountEl.textContent = displayStreak;
+            streakCountEl.textContent = streak;
+            const start = document.getElementById('wird-streak-start');
+            const total = document.getElementById('wird-streak-total');
+            if (total) total.hidden = !streak;
+            if (start) {
+                start.hidden = streak > 0;
+                start.textContent = visibleCount() ? 'واصل وردك اليوم' : 'ابدأ وردك اليوم';
+            }
         }
 
         // 2. رسم شريط الإنجاز الأسبوعي (السبت إلى الجمعة)
@@ -4379,8 +4427,8 @@ function initDailyWird() {
     }
 
     function updateUI() {
-        const total = checkboxes.length || 8;
-        const count = completedTasks.length;
+        const total = activeTasks.size || 8;
+        const count = visibleCount();
         const pct = Math.round((count / total) * 100);
 
         checkboxes.forEach(cb => {
@@ -4390,6 +4438,7 @@ function initDailyWird() {
             cb.checked = isDone;
             if (item) {
                 item.classList.toggle("is-completed", isDone);
+                item.hidden = !activeTasks.has(taskId);
             }
         });
 
@@ -4425,7 +4474,7 @@ function initDailyWird() {
                 if (!completedTasks.includes(taskId)) {
                     completedTasks.push(taskId);
                 }
-                const isAllDone = completedTasks.length === checkboxes.length;
+                const isAllDone = visibleCount() === activeTasks.size;
                 playWirdAudio(isAllDone);
                 if (isAllDone) {
                     showToast("ما شاء الله تبارك الله! أتممت جميع مهام وردك اليومي 🌟 تقبل الله طاعاتكم");
@@ -4445,14 +4494,14 @@ function initDailyWird() {
     if (resetBtn) {
         resetBtn.addEventListener("click", () => {
             refreshDay();
-            if (completedTasks.length === 0) {
+            if (visibleCount() === 0) {
                 showToast("الجدول فارغ بالفعل لليوم 🌿");
                 return;
             }
             if (confirm("هل تريد إعادة ضبط مهام الورد اليومي والبدء من جديد؟")) {
-                completedTasks = [];
+                completedTasks = completedTasks.filter(id=>!activeTasks.has(id));
                 try {
-                    localStorage.setItem(todayKey, "[]");
+                    localStorage.setItem(todayKey, JSON.stringify(completedTasks));
                 } catch(e) {}
                 updateUI();
                 showToast("تمت إعادة ضبط جدول الورد لليوم 🌿");
@@ -4460,7 +4509,7 @@ function initDailyWird() {
         });
     }
 
-    const syncTasks = () => { refreshDay(); updateUI(); };
+    const syncTasks = () => { loadSelection(); refreshDay(); updateUI(); };
     window.addEventListener('storage', event => {
         if (event.key === null || event.key?.startsWith('daily_wird_')) syncTasks();
     });
@@ -4948,6 +4997,7 @@ function playPrePrayerAudio(prayerKey) {
     const key = (prayerKey || "prayer").toLowerCase();
     const sourceFile = `assets/audio/pre/pre_${key}.mp3`;
     audioEl.src = sourceFile;
+    audioEl.volume = window.NativeAdhanService?.getPrePrayerVolume?.() ?? 1;
     audioEl.currentTime = 0;
     const playPromise = audioEl.play();
     if (playPromise !== undefined) {
@@ -5820,7 +5870,7 @@ function updateServicesDirectoryBadges() {
             const d = new Date();
             const todayKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
             const savedDate = localStorage.getItem("zad_tasbih_today_date");
-            const todayTotal = savedDate === todayKey ? parseInt(localStorage.getItem("zad_tasbih_today") || "0", 10) : 0;
+            const todayTotal = savedDate === todayKey ? parseInt(localStorage.getItem("zad_tasbih_today_count") ?? localStorage.getItem("zad_tasbih_today") ?? "0", 10) : 0;
             if (todayTotal > 0) {
                 tasbihBadge.hidden = false;
                 tasbihBadge.textContent = `اليوم: ${todayTotal} تسبيحة`;
@@ -5872,11 +5922,13 @@ function updateServicesDirectoryBadges() {
     const prayerBadge = document.getElementById("services-prayer-badge");
     if (prayerBadge) {
         try {
-            const timings = window.prayerTimings || JSON.parse(localStorage.getItem("last_active_prayer_timings") || "null");
+            const timings = window.zadPrayerVerified ? window.prayerTimings : null;
             const names = { Fajr: "الفجر", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" };
             if (timings && ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"].every(k => timings[k])) {
                 const now = new Date();
-                const nowMin = now.getHours() * 60 + now.getMinutes();
+                const iqama = window.ZadIqama?.active(timings,window.zadPrayerInstants,now,window.zadPrayerCalendarZone);
+                const local = window.zadPrayerCalendarZone ? new Intl.DateTimeFormat('en-GB',{timeZone:window.zadPrayerCalendarZone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now).split(':').map(Number) : [now.getHours(),now.getMinutes()];
+                const nowMin = local[0] * 60 + local[1];
                 let nextKey = "Fajr";
                 let diffMin = 0;
                 for (const key of ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]) {
@@ -5895,7 +5947,7 @@ function updateServicesDirectoryBadges() {
                 const mins = diffMin % 60;
                 const rem = hrs > 0 ? `${hrs} س ${mins} د` : `${Math.max(1, mins)} د`;
                 prayerBadge.hidden = false;
-                prayerBadge.textContent = `${names[nextKey]} · بعد ${rem}`;
+                prayerBadge.textContent = iqama ? [window.ZadI18n?.t('الإقامة') || 'الإقامة', window.ZadI18n?.t(names[iqama.prayer]) || names[iqama.prayer],iqama.time].join(' · ') : `${names[nextKey]} · بعد ${rem}`;
             } else {
                 prayerBadge.hidden = true;
             }
@@ -6009,6 +6061,8 @@ function playTasbeehClickTone() {
    ========================================================================== */
 function initAndroidBackButton() {
     function handleBackNavigation() {
+        const shortcuts = document.getElementById('shortcut-editor');
+        if (shortcuts?.open) { shortcuts.close(); return true; }
         const prayerSheet = document.getElementById('pt-sheet');
         if (prayerSheet?.open) { prayerSheet.close(); return true; }
         const radioPage = document.getElementById("zad-radio-page")?.contentWindow;

@@ -31,6 +31,19 @@ public class AdhanNativePlugin extends Plugin {
     public static final String STICKY_CHANNEL_ID = "zad_sticky_prayer_channel";
     public static final int STICKY_NOTIF_ID = 10099;
 
+    @Override public void load() {
+        if (android.os.Build.VERSION.SDK_INT < 26) return;
+        NotificationManager manager = getContext().getSystemService(NotificationManager.class);
+        for (boolean vibrate : new boolean[]{false,true}) {
+            NotificationChannel channel = new NotificationChannel(vibrate ? "iqama_vibrate" : "iqama_silent",
+                vibrate ? "الإقامة · اهتزاز" : "الإقامة · صامت",
+                vibrate ? NotificationManager.IMPORTANCE_DEFAULT : NotificationManager.IMPORTANCE_LOW);
+            channel.setSound(null, null);
+            channel.enableVibration(vibrate);
+            manager.createNotificationChannel(channel);
+        }
+    }
+
     @PluginMethod
     public void setLanguage(PluginCall call) {
         String language = call.getString("language", "ar");
@@ -53,7 +66,13 @@ public class AdhanNativePlugin extends Plugin {
     public void setAdhanVolume(PluginCall call) {
         Double value=call.getDouble("volume",1.0);
         float volume=(float)Math.max(0.1,Math.min(1.0,Double.isFinite(value)?value:1.0));
-        getContext().getSharedPreferences(PREFS_NAME,0).edit().putFloat("adhan_volume",volume).apply();
+        android.content.SharedPreferences.Editor editor = getContext().getSharedPreferences(PREFS_NAME,0).edit();
+        editor.putFloat("adhan_volume", volume);
+        Double preVolume = call.getDouble("prePrayerVolume");
+        if (preVolume != null && Double.isFinite(preVolume)) {
+            editor.putFloat("pre_prayer_volume", (float) Math.max(0.1, Math.min(1.0, preVolume)));
+        }
+        editor.apply();
         JSObject result=new JSObject();result.put("success",true);call.resolve(result);
     }
 
@@ -173,6 +192,8 @@ public class AdhanNativePlugin extends Plugin {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         SharedPreferences.Editor editor = prefs.edit()
                 .putString("last_timings_json", timingsObj.toString())
+                .putString("iqama_minutes", timingsObj.optString("iqama", "{}"))
+                .putString("iqama_zone", timingsObj.optString("iqamaZone", ""))
                 .putString("timings_date", timingsDate)
                 .putString("selected_muazzin", muazzin)
                 .putInt("pre_alert_interval", preAlertInterval)
@@ -356,6 +377,10 @@ public class AdhanNativePlugin extends Plugin {
         boolean hasChanges = false;
         if (timingsObj != null) {
             editor.putString("last_timings_json", timingsObj.toString());
+            if (timingsObj.has("iqama")) {
+                editor.putString("iqama_minutes", timingsObj.optString("iqama"));
+                editor.putString("iqama_zone", timingsObj.optString("iqamaZone"));
+            }
             hasChanges = true;
         }
         if (hijriDate != null && !hijriDate.isEmpty()) {
@@ -417,6 +442,7 @@ public class AdhanNativePlugin extends Plugin {
             if (jsonStr == null || jsonStr.isEmpty()) return;
 
             JSONObject json = new JSONObject(jsonStr);
+            PrayerWidgetProvider.attachIqama(json, prefs);
             PrayerWidgetProvider.PrayerCalculation calc = PrayerWidgetProvider.calculateNextPrayer(json);
 
             NotificationManager notificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);

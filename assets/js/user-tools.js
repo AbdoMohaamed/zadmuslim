@@ -2,6 +2,11 @@
    GPS coordinates, shared records and cached network responses. */
 (function (root) {
     'use strict';
+    const homeSlots = {
+        hero: 'section.hero', verse: '.home-verse-section', daily_journey: '#home-next-prayer', today: '#home-today',
+        quick_services: '#home-services-section', quiz: '#daily-quiz',
+        smart_reminder: '#smart-reminder-banner', daily_clip: '#daily-featured-media-card'
+    };
     const EXACT = new Set([
         'zad_services_favorites', 'zad_services_recent', 'zad_services_recent_hidden', 'zad_services_reading', 'zad_services_personal_seen',
         'zad_quran_last_read', 'zad_quran_bookmarks', 'mushaf_last_page', 'mushaf_saved_bookmark',
@@ -13,7 +18,7 @@
         'zadTasks', 'zad_setup_done', 'spiritual_garden_streak', 'wird_streak_history', 'counter', 'total_dhikr_count',
         'zad_selected_muazzin', 'adhan_sound_enabled', 'smart_notify_configured', 'zad_hijri_offset',
         'zad_zakat_currency', 'zad_zakat_nisab_basis', 'zad_sticky_prayer_notification', 'zad_media_bookmarks', 'zad_media_progress',
-        'zad_home_sections', 'zad_adhan_volume', 'zad_show_prayer_images',
+        'zad_home_sections', 'zad_home_order', 'zad_adhan_volume', 'zad_pre_prayer_volume', 'zad_show_prayer_images',
         'zadmuslim_active_radio_station', 'zadmuslim_radio_volume', 'zadmuslim_radio_favorites'
     ]);
     const allowed = key => EXACT.has(key) || /^(zad_note_p[1-9]\d{0,2}|zad_memorized_[1-9]\d{0,3}|zad_tasbih_(lifetime_count|today_count|today_date|sound_enabled|haptic_enabled)|azkar_progress_[\w -]+|zad_daily_tasks_[\w-]+|daily_wird_[\w-]+|spiritual_garden_[\w-]+|zad_quran_pages_read_[\w-]+)$/.test(key);
@@ -32,14 +37,14 @@
         if (entries.length > 12000 || JSON.stringify(value).length > 5 * 1024 * 1024) throw Error('حجم النسخة أكبر من الحد المسموح.');
         for (const [key, val] of entries) {
             if (!allowed(key) || typeof val !== 'string' || val.length > 200000) throw Error('الملف يحتوي على بيانات غير مسموح بها.');
-            if (['zad_adhan_volume', 'zadmuslim_radio_volume'].includes(key) && (val.trim() === '' || !Number.isFinite(Number(val)) || Number(val) < 0 || Number(val) > 1)) throw Error('مستوى الصوت غير صالح.');
+            if (['zad_adhan_volume', 'zad_pre_prayer_volume', 'zadmuslim_radio_volume'].includes(key) && (val.trim() === '' || !Number.isFinite(Number(val)) || Number(val) < 0 || Number(val) > 1)) throw Error('مستوى الصوت غير صالح.');
             if (key === 'zad_language' && !['ar','en','ur'].includes(val)) throw Error('لغة غير صالحة.');
             if (key === 'zad_show_prayer_images' && !['0', '1'].includes(val)) throw Error('إعداد صور الصلاة غير صالح.');
             if (/^daily_wird_home_import_\d{4}-\d{2}-\d{2}$/.test(key)) {
                 if (!['true', 'false'].includes(val)) throw Error('علامة ورد يومي غير صالحة.');
                 continue;
             }
-            if (/bookmarks|progress|plan|badges|streak_data|streak_history|last_read|settings|enabled_prayers|favorites|daily_tasks|daily_wird|zadTasks|zad_home_sections/.test(key)) {
+            if (/bookmarks|progress|plan|badges|streak_data|streak_history|last_read|settings|enabled_prayers|favorites|daily_tasks|daily_wird|zadTasks|zad_home_sections|zad_home_order/.test(key)) {
                 try {
                     const parsed = JSON.parse(val); if (!parsed || typeof parsed !== 'object') throw Error();
                     if (['zad_quran_bookmarks', 'zad_user_badges_unlocked', 'zad_favorites', 'zadmuslim_radio_favorites'].includes(key) || key.startsWith('daily_wird_')) {
@@ -47,6 +52,8 @@
                     }
                     if (key === 'zad_quran_bookmarks' && !parsed.every(b => Number.isInteger(b.page) && b.page >= 1 && b.page <= 604 && typeof b.surahName === 'string')) throw Error();
                     if (key === 'zad_quran_last_read' && (!Number.isInteger(parsed.pageNumber) || parsed.pageNumber < 1 || parsed.pageNumber > 604)) throw Error();
+                    if (key === 'zad_home_order' && (!Array.isArray(parsed) || parsed.length !== new Set(parsed).size ||
+                        !parsed.every(id => typeof id === 'string' && Object.hasOwn(homeSlots,id)))) throw Error();
                     if (key === 'zad_home_sections' && (Array.isArray(parsed) || !Object.values(parsed).every(item => typeof item === 'boolean'))) throw Error();
                 }
                 catch { throw Error('بيانات غير صالحة في النسخة: ' + key); }
@@ -96,7 +103,41 @@
         'sadaqa': { fi: '🤍', icon: 'heart', shortTitle: 'الصدقة', title: 'الصدقة الجارية', desc: 'بطاقات دعاء للمتوفى ومشاركة الدعاء' }
     };
 
+    // Routes include tab parameters so related services can be pinned separately.
+    const moreShortcuts = [
+        ["radio-panel","إذاعات القرآن","radio","استمع لإذاعة القاهرة وباقي المحطات."],
+        ["quran-khatma?tab=mushaf&panel=wird","ختمتي ووردي","book-open","حدّد مدة الختمة وتابع صفحات اليوم."],
+        ["quran-khatma?tab=khatma","الختمة الجماعية","users","احجز جزءًا وشارك في الختمة."],
+        ["qibla-section","بوصلة القبلة","compass","حدّد اتجاه الكعبة بدقة حسب موقعك."],
+        ["prayer-guide-section","دليل الصلاة","person-praying","تعلّم الصلاة خطوة بخطوة."],
+        ["nearby-mosques-section","المساجد القريبة","location-dot","اعثر على أقرب المساجد من موقعك الحالي."],
+        ["azkar?tab=sleep","حصن المسلم","shield-halved","أذكار النوم وبعد الصلاة والرقية الشرعية."],
+        ["categorized-duas","الأدعية النبوية والقرآنية","hands-praying","أدعية مصنفة للنسخ والمشاركة."],
+        ["mood-compass-section","بوصلة القلوب","heart-pulse","اختر شعورك واقرأ ذكرًا وآيةً تناسب قلبك."],
+        ["wall-of-duas","ادعُ لغيرك","hand-holding-heart","اطلب الدعاء لنفسك أو لغيرك، وادعُ لأصحاب الطلبات."],
+        ["daily-wird","الورد اليومي","list-check","تابع عباداتك اليومية."],
+        ["spiritual-garden","حديقة الحسنات","seedling","شاهد شجرتك تنمو مع الذكر وتلاوة القرآن."],
+        ["asmaa-allah","أسماء الله الحسنى","star-and-crescent","تعرّف على الأسماء ومعانيها."],
+        ["islamic-stories","قصص الأنبياء والصحابة","scroll","قصص وعِبر مختارة من سير الأنبياء والصحابة."],
+        ["islamic-quiz","المسابقة الإسلامية","trophy","٥ أسئلة يومية في القرآن والسنة والسيرة."],
+        ["seven-day-challenge","تحدي 7 أيام","fire-flame-curved","خطوة إيمانية بسيطة كل يوم."],
+        ["prayers","أدعية الزوار","heart","اكتب دعاءً للمتوفى أو رسالة مواساة لأهله."],
+        ["islamic-guide","دليل الجنائز","scale-balanced","دليل أحكام الجنائز والصدقة."]
+    ];
+    for (const [id,title,icon,desc] of moreShortcuts) {
+        services.push([id,title,icon]);
+        serviceMeta[id] = {title,shortTitle:title,icon,desc};
+    }
+    function openRadioShortcut(event) {
+        event?.preventDefault();
+        event?.stopPropagation();
+        const host = window.ZadRadioEmbedded ? parent.ZadRadioHost : window.ZadRadioHost;
+        if (host) host.openPanel();
+        else document.getElementById('radio-fab-btn')?.click();
+    }
+
     function go(id) {
+        if (id === 'radio-panel') { close(); openRadioShortcut(); return; }
         close();
         if (id === 'tasbeeh') {
             (window.zadNavigate || location.assign.bind(location))('services.html#smart-dhikr-panel');
@@ -354,23 +395,107 @@
         }
     }
 
+    function initShortcutEditor() {
+        const editor = $('shortcut-editor');
+        if (!editor) return;
+        const list = $('shortcut-list');
+        const search = $('shortcut-search');
+        const normalize = str => str.trim().toLowerCase().replace(/[أإآ]/g,'ا').replace(/[ًٌٍَُِّْـ]/g,'');
+        function filterOptions() {
+            const query = normalize(search.value);
+            for (const row of list.querySelectorAll('[data-shortcut]')) {
+                row.hidden = !normalize(row.textContent+' '+serviceMeta[row.dataset.shortcut].title).includes(query);
+            }
+            for(const h of list.querySelectorAll('h3')) h.hidden=!!query;
+            list.querySelector('[role=status]')?.remove();
+            if (!list.querySelector('[data-shortcut]:not([hidden])')) {
+                const status=document.createElement('p');
+                status.setAttribute('role','status');
+                status.textContent='لا توجد نتائج مطابقة';
+                list.append(status);
+            }
+        }
+        search.oninput=filterOptions;
+        const trigger = document.querySelector('.home-shortcuts-customize-link');
+        const text = (ar,en,ur) => document.documentElement.lang === 'en' ? en : document.documentElement.lang === 'ur' ? ur : ar;
+        let draft;
+        function draw(focusId, action) {
+            const available = services.map(([id]) => id).filter(id => !draft.includes(id));
+            list.replaceChildren();
+            function heading(title) {
+                const h = document.createElement('h3');
+                h.textContent = title;
+                list.append(h);
+            }
+            heading(text('على الرئيسية','On your home page','ہوم پر'));
+            for (const id of [...draft, ...available]) {
+                if (id === available[0]) heading(text('اختصارات أخرى','More shortcuts','مزید شارٹ کٹس'));
+                const index = draft.indexOf(id);
+                const meta = serviceMeta[id];
+                const row = document.createElement('div');
+                row.dataset.shortcut = id;
+                const name = root.ZadI18n?.t(meta.shortTitle) || meta.shortTitle;
+                row.innerHTML = '<i aria-hidden="true" class="fa-solid fa-' + meta.icon + '"></i><span></span>';
+                row.querySelector('span').textContent = name;
+                function control(key,icon,label,disabled,change) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.action = key;
+                    btn.disabled = disabled;
+                    btn.setAttribute('aria-label', label + ' ' + name);
+                    btn.innerHTML = '<i aria-hidden="true" class="fa-solid fa-' + icon + '"></i>';
+                    btn.onclick = () => { change(); search.value=''; draw(id,key); };
+                    row.append(btn);
+                }
+                if (index >= 0) {
+                    const move = to => { draft.splice(index,1); draft.splice(to,0,id); };
+                    control('up','arrow-up',text('تقديم','Move up','اوپر کریں'),index === 0,()=>move(index-1));
+                    control('down','arrow-down',text('تأخير','Move down','نیچے کریں'),index === draft.length-1,()=>move(index+1));
+                    control('remove','minus',text('إزالة','Remove','ہٹائیں'),draft.length === 1,()=>draft.splice(index,1));
+                } else {
+                    control('add','plus',text('إضافة','Add','شامل کریں'),false,()=>draft.push(id));
+                }
+                list.append(row);
+                if (id === focusId) {
+                    const btn = row.querySelector('[data-action="'+action+'"]:enabled') || row.querySelector('button:enabled');
+                    btn?.focus({preventScroll:true});
+                    row.scrollIntoView?.({block:'nearest'});
+                }
+            }
+        }
+        trigger.onclick = () => {
+            search.value='';
+            draft = [...getFavorites()];
+            draw();
+            editor.showModal();
+            list.scrollTop = 0;
+        };
+        $('shortcut-reset').onclick = () => { search.value=''; draft = [...defaultFavorites]; draw(); list.scrollTop = 0; };
+        $('shortcut-cancel').onclick = () => editor.close();
+        $('shortcut-save').onclick = () => { if (setFavorites(draft)) editor.close(); };
+        editor.addEventListener('close',()=>trigger.focus({preventScroll:true}));
+    }
     function renderFavorites() {
         renderSettingsShortcuts();
         const favoriteIds = getFavorites();
-        const activeServices = services.filter(s => favoriteIds.includes(s[0]));
-        const listToRender = activeServices.length ? activeServices : services.slice(0, 4);
+        const listToRender = favoriteIds.map(id => services.find(s => s[0] === id));
 
         // 1. تحديث شبكة اختصارات الصفحة الرئيسية في التطبيق
         const webGrid = document.querySelector('.features.quick-access-grid');
         if (webGrid) {
             webGrid.replaceChildren();
-            webGrid.style.setProperty('--shortcut-columns', Math.min(listToRender.length, 4));
+            const count = listToRender.length;
+            webGrid.style.setProperty('--shortcut-columns', count === 5 || count === 6 ? 3 : Math.min(count, 4));
             listToRender.forEach(([id, name, iconClass]) => {
                 const meta = serviceMeta[id] || { fi: '✨', icon: iconClass || 'star', shortTitle: name, title: name, desc: 'الوصول السريع إلى قسم ' + name };
                 const card = document.createElement('a');
                 card.className = 'feature home-quick-card';
                 card.href = id === 'tasbeeh' ? 'services.html#smart-dhikr-panel' : (id === 'sadaqa' ? '#sadaqa' : 'services.html#' + id + (id === 'quran-khatma' ? '?tab=mushaf' : ''));
                 card.dataset.service = id;
+                if (id === 'radio-panel') {
+                    card.href = '#radio-panel';
+                    card.onclick = openRadioShortcut;
+                }
                 const iconName = meta.icon || iconClass || 'star';
                 const tasbihSvg = '<svg class="tasbih-vector-icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="12" cy="4" r="2"/><circle cx="16.4" cy="5.8" r="1.85"/><circle cx="18.8" cy="9.8" r="1.85"/><circle cx="17.6" cy="14.3" r="1.85"/><circle cx="14.5" cy="17.2" r="1.7"/><circle cx="9.5" cy="17.2" r="1.7"/><circle cx="6.4" cy="14.3" r="1.85"/><circle cx="5.2" cy="9.8" r="1.85"/><circle cx="7.6" cy="5.8" r="1.85"/><rect x="11.15" y="17.8" width="1.7" height="3.2" rx="0.85"/><path d="M10.4 22.3c.5-1.1 1.1-1.6 1.6-1.6s1.1.5 1.6 1.6h-3.2z"/></svg>';
                 const iconHtml = (iconName === 'ring' || id === 'tasbeeh') ? tasbihSvg : `<i class="fa-solid fa-${iconName}" aria-hidden="true"></i>`;
@@ -412,8 +537,17 @@
         {
             id: 'hero',
             name: 'بنر الترحيب الرئيسي',
-            desc: 'واجهة البداية الترحيبية "زادٌ لقلبك، ونورٌ ليومك" وأزرار البدء السريع',
+            desc: 'التحية والتاريخ الهجري والميلادي',
             icon: 'fa-sun'
+        },
+        {
+            id: 'today', name: 'ملخص اليوم', desc: 'آخر صفحة في المصحف وتقدم ورد اليوم', icon: 'fa-book-open'
+        },
+        {
+            id: 'verse', name: 'آية اليوم', desc: 'آية متجددة مع التلاوة والمشاركة', icon: 'fa-book-quran'
+        },
+        {
+            id: 'quiz', name: 'سؤال اليوم', desc: 'سؤال يومي لاختبار معلوماتك', icon: 'fa-circle-question'
         },
         {
             id: 'smart_reminder',
@@ -470,6 +604,7 @@
     function resetAllHomeSections() {
         try {
             store.removeItem('zad_home_sections');
+            store.removeItem('zad_home_order');
         } catch (_) {}
         applyHomeSectionsVisibility();
         try {
@@ -477,7 +612,68 @@
         } catch (_) {}
     }
 
+    const todayTasks = ['fajr','quran','morning_azkar','evening_azkar','dhuha_witr','sleep_azkar','prophet_salawat','charity_good'];
+    let todayTimer;
+    function refreshToday() {
+        if (!$('home-today')) return;
+        const now = new Date();
+        const day = [now.getFullYear(), now.getMonth()+1, now.getDate()].map(n => String(n).padStart(2,'0')).join('-');
+        const tasks = read('daily_wird_' + day);
+        const done = new Set(Array.isArray(tasks) ? tasks : []);
+        const legacy = read('zadTasks');
+        if (legacy?.date === day && !store.getItem('daily_wird_home_import_' + day)) {
+            if (legacy.tasks?.morning) done.add('morning_azkar');
+            if (legacy.tasks?.evening) done.add('evening_azkar');
+            if (legacy.tasks?.quran) done.add('quran');
+        }
+        const selection = read('daily_wird_selection');
+        const chosen = todayTasks.filter(task => Array.isArray(selection) && selection.includes(task));
+        const active = chosen.length ? chosen : todayTasks;
+        const count = active.filter(task => done.has(task)).length;
+        const pct = Math.round(count * 100 / active.length);
+        const last = read('zad_quran_last_read');
+        const page = last?.pageNumber;
+        const valid = Number.isInteger(page) && page > 0 && page <= 604;
+        const lang = document.documentElement.lang;
+        const t = (ar,en,ur) => lang === 'en' ? en : lang === 'ur' ? ur : ar;
+        const number = n => n.toLocaleString(lang || 'ar');
+        const reading = $('today-reading');
+        reading.href = 'services.html#quran-khatma?tab=mushaf' + (valid ? '&page=' + page : '');
+        reading.querySelector('strong').textContent = valid ? t('تابع القراءة','Continue reading','پڑھنا جاری رکھیں') : t('قراءة القرآن','Read Quran','قرآن پڑھیں');
+        const name = typeof last?.surahName === 'string' && lang !== 'en' ? last.surahName + ' · ' : '';
+        $('today-page').textContent = valid ? name + t('ص ','Page ','صفحہ ') + number(page) : t('افتح المصحف','Open Mushaf','مصحف کھولیں');
+        $('today-tasks').querySelector('strong').textContent = t('وردي اليومي','Daily goals','روزانہ کے اعمال');
+        $('today-count').textContent = count === active.length ? t('اكتمل ورد اليوم','All done','مکمل') :
+            number(count) + t(' من ',' of ',' / ') + number(active.length) + t(' مهام',' tasks',' اعمال');
+        $('today-ring').textContent = pct + '%';
+        $('today-ring').style.setProperty('--done', pct + '%');
+        clearTimeout(todayTimer);
+        todayTimer = setTimeout(refreshToday, new Date(now.getFullYear(), now.getMonth(), now.getDate()+1) - now + 100);
+    }
+
+    function homeOrder() {
+        const saved = read('zad_home_order', []);
+        const ids = Object.keys(homeSlots);
+        return [...new Set([...(Array.isArray(saved) ? saved.filter(id => ids.includes(id)) : []), ...ids])];
+    }
+
     function applyHomeSectionsVisibility() {
+        const home = $('home');
+        if (home) {
+            const order = homeOrder();
+            if (home.dataset.order !== order.join(',')) {
+                let anchor = $('home-empty-sections-notice');
+                for (const id of order.slice().reverse()) {
+                    const node = home.querySelector(homeSlots[id]);
+                    if (!node) continue;
+                    let next = node.nextElementSibling;
+                    while (next?.tagName === 'SCRIPT') next = next.nextElementSibling;
+                    if (next !== anchor) home.insertBefore(node, anchor);
+                    anchor = node;
+                }
+                home.dataset.order = order.join(',');
+            }
+        }
         const config = getHomeSectionsConfig();
         const isVisible = id => config[id] !== false;
 
@@ -485,7 +681,14 @@
         const heroEl = document.querySelector('section.hero');
         if (heroEl) heroEl.style.setProperty('display', isVisible('hero') ? 'flex' : 'none', 'important');
         const verseSection = document.querySelector('.home-verse-section');
-        if (verseSection) verseSection.style.setProperty('display', isVisible('hero') ? 'flex' : 'none', 'important');
+        if (verseSection) verseSection.style.setProperty('display', isVisible('verse') ? 'flex' : 'none', 'important');
+        const today = $('home-today');
+        if (today) {
+            today.hidden = !isVisible('today');
+            if (!today.hidden) refreshToday();
+        }
+        const quiz = $('daily-quiz');
+        if (quiz) quiz.classList.toggle('home-disabled', !isVisible('quiz') && location.hash !== '#daily-quiz' && !new URLSearchParams(location.search).has('quiz'));
 
         // 2. Smart Reminder
         const reminderEl = $('smart-reminder-banner');
@@ -538,7 +741,8 @@
         if (!grid) return;
         const config = getHomeSectionsConfig();
 
-        if (grid.children.length === HOME_SECTIONS.length) {
+        const order = homeOrder();
+        if (grid.dataset.order === order.join(',') && grid.children.length === HOME_SECTIONS.length) {
             grid.querySelectorAll('.settings-home-section-card').forEach(card => {
                 const id = card.dataset.sectionId;
                 const visible = config[id] !== false;
@@ -554,7 +758,17 @@
 
         grid.replaceChildren();
 
-        HOME_SECTIONS.forEach(sec => {
+        grid.dataset.order = order.join(',');
+        function move(id, position) {
+            const updated = order.filter(key => key !== id);
+            updated.splice(position, 0, id);
+            store.setItem('zad_home_order', JSON.stringify(updated));
+            renderHomeSectionsSettings();
+            grid.querySelector('[data-section-id="' + id + '"]')?.focus({preventScroll:true});
+        }
+
+        order.forEach((id, index) => {
+            const sec = HOME_SECTIONS.find(item => item.id === id);
             const visible = config[sec.id] !== false;
             const card = document.createElement('button');
             card.type = 'button';
@@ -595,7 +809,32 @@
                 }
             };
 
-            grid.append(card);
+            const row = document.createElement('div');
+            row.className = 'home-sort-row';
+            row.draggable = true;
+            row.dataset.slot = id;
+            row.ondragstart = event => event.dataTransfer.setData('text/plain', id);
+            row.ondragover = event => event.preventDefault();
+            row.ondrop = event => {
+                event.preventDefault();
+                const source = event.dataTransfer.getData('text/plain');
+                if (order.includes(source) && source !== id) move(source, index);
+            };
+            const controls = document.createElement('div');
+            controls.className = 'home-sort-controls';
+            for (const step of [-1, 1]) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.disabled = !order[index + step];
+                const lang = document.documentElement.lang;
+                const label = lang === 'en' ? ['Move up','Move down'] : lang === 'ur' ? ['اوپر','نیچے'] : ['نقل لأعلى','نقل لأسفل'];
+                button.setAttribute('aria-label', label[step < 0 ? 0 : 1] + ' · ' + sec.name);
+                button.innerHTML = '<i aria-hidden="true" class="fa-solid fa-chevron-' + (step < 0 ? 'up' : 'down') + '"></i>';
+                button.onclick = () => move(id, index + step);
+                controls.append(button);
+            }
+            row.append(card, controls);
+            grid.append(row);
         });
 
         const resetBtn = $('btn-reset-home-sections');
@@ -616,6 +855,7 @@
     }
 
     function init() {
+        initShortcutEditor();
         applyFont();
         const tapSound = $('zad-tap-sound');
         if (tapSound) {
@@ -1212,10 +1452,15 @@
             renderHomeSectionsSettings();
         });
 
+        if ($('home-today')) {
+            window.addEventListener('zad:language-change', refreshToday);
+            window.addEventListener('focus', refreshToday);
+        }
         window.addEventListener('storage', (e) => {
+            if (!e.key || e.key === 'zad_quran_last_read' || e.key === 'zadTasks' || e.key.startsWith('daily_wird_')) refreshToday();
             if (e.key === 'zad_favorites') { renderFavorites(); syncFavoriteCheckboxes(); }
             if (e.key === 'zad_font_size') applyFont();
-            if (e.key === 'zad_home_sections') { applyHomeSectionsVisibility(); renderHomeSectionsSettings(); }
+            if (e.key === 'zad_home_sections' || e.key === 'zad_home_order') { applyHomeSectionsVisibility(); renderHomeSectionsSettings(); }
             if (['selected_prayer_city','zad_prayer_method','zad_prayer_school'].includes(e.key) && typeof root.fetchPrayerTimes === 'function') root.fetchPrayerTimes(store.getItem('selected_prayer_city') || 'Cairo');
         });
     }

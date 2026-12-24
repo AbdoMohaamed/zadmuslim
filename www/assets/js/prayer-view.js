@@ -194,39 +194,20 @@
         feedback.textContent = [t('بنظام 24 ساعة · اضغط رقم اليوم لعرضه','24-hour times · Tap a day number','24 گھنٹے · دن منتخب کریں'),local && localNote(),rows.includes(null) && empty()].filter(Boolean).join(' · ');
     }
     $('pt-month').onclick = () => openMonth(monthStart(browse || today()));
-    const iqamaKey = 'zad_iqama_minutes_v1';
+    const {key:iqamaKey, alertsKey} = window.ZadIqama;
     const counter = $('pt-iqama-count');
     function updateIqama() {
-        if (!validToday()) { counter.hidden = true; return; }
-        const now = Date.now(), date = today();
-        const events = [];
-        for (const key of prayers) {
-            const minutes = iqama[key];
-            if (!Number.isInteger(minutes) || minutes < 1 || minutes > 120) continue;
-            const current = window.zadPrayerInstants?.[key];
-            const instant = Date.parse(current);
-            const hhmm = clock(window.prayerTimings[key]);
-            let ms = instant;
-            if (!Number.isFinite(ms) && hhmm && (!window.zadPrayerCalendarZone ||
-                window.zadPrayerCalendarZone === Intl.DateTimeFormat().resolvedOptions().timeZone)) {
-                ms = Date.parse(stamp(date)+'T'+hhmm+':00');
-            }
-            for (const at of [ms,Date.parse(window.zadTomorrowPrayer?.[key])]) {
-                const target = at + minutes*60000;
-                if (target > now) events.push({key,target});
-            }
-        }
-        const upcoming = events.sort((a,b)=>a.target-b.target)[0];
-        if (!upcoming) { counter.hidden = true; return; }
-        const seconds = Math.ceil((upcoming.target-now)/1000);
-        const name = t('متبقي لإقامة ','Iqama in · ','اقامت تک · ')+label(upcoming.key);
+        const current = !browse && validToday() && window.ZadIqama.active(window.prayerTimings,
+            window.zadPrayerInstants, new Date(), window.zadPrayerCalendarZone, iqama);
+        counter.hidden = !current;
+        if (!current) return;
+        const name = t('الإقامة · ','Iqama · ','اقامت · ')+label(current.prayer)+' · '+current.time;
         if (counter.firstElementChild.textContent !== name) counter.firstElementChild.textContent = name;
-        counter.lastElementChild.textContent = [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(pad).join(':');
-        counter.hidden = false;
+        counter.lastElementChild.textContent = current.countdown;
     }
     function refreshIqama() {
         clearInterval(interval);
-        iqama = get(iqamaKey) || {};
+        iqama = window.ZadIqama.minutes();
         counter.hidden = true;
         if (!root.classList.contains('active-service-view') || !Object.keys(iqama).length || document.hidden) return;
         updateIqama();
@@ -235,7 +216,9 @@
     function openIqama() {
         showSheet(t('مواعيد الإقامة','Iqama times','اقامت کے اوقات'));
         const form = make('form',null,'pt-iqama-form');
-        form.append(make('p',t('اكتب عدد الدقائق بعد الأذان حسب مسجدك. اترك الخانة فارغة لإيقاف العدّاد لهذه الصلاة.','Enter minutes after adhan for your mosque. Leave blank to disable a prayer.','اپنی مسجد کے مطابق اذان کے بعد منٹ درج کریں۔ بند کرنے کے لیے خالی چھوڑیں۔')));
+        form.append(make('p',t('اضبط عدد الدقائق بعد الأذان حسب مسجدك، واترك الخانة فارغة لإيقافها. يُستثنى ظهر الجمعة.',
+            'Set the minutes after adhan for your mosque. Leave blank to disable. Friday Dhuhr is excluded.',
+            'اپنی مسجد کے مطابق اذان کے بعد کے منٹ مقرر کریں۔ بند کرنے کے لیے خالی چھوڑیں۔ جمعہ کا ظہر شامل نہیں۔')));
         for (const key of prayers) {
             const row = make('label'), field = make('input');
             field.type = 'number';
@@ -248,19 +231,78 @@
             row.append(make('strong',label(key)),field,make('span',t('دقيقة','min','منٹ')));
             form.append(row);
         }
-        form.append(make('button',t('حفظ','Save','محفوظ کریں'),'pt-primary'));
-        form.onsubmit = event => {
+        const reset = button(t('استعادة الدقائق الافتراضية','Restore default minutes','اصل منٹ بحال کریں'), () => {
+            for (const key of prayers) form.elements.namedItem(key).value = window.ZadIqama.defaults[key];
+        });
+        reset.className = 'iqama-reset';
+        form.append(reset);
+        form.append(make('small',t(
+            'إذا وافقت الإقامة أذان الصلاة التالية أو تأخرت عنه، فلن يظهر العدّاد ولن يصلك تنبيه لتلك الإقامة.',
+            'If iqama falls at or after the next adhan, its countdown and reminders are skipped.',
+            'اگر اقامت اگلی اذان کے وقت یا اس کے بعد ہو تو اس کا کاؤنٹ ڈاؤن اور یاد دہانیاں بند رہیں گی۔'
+        )));
+        const native = window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.LocalNotifications;
+        const android = window.Capacitor?.getPlatform?.() === 'android';
+        const prefs = window.ZadIqama.alerts();
+        const controls = {};
+        if (native) {
+            const fieldset = make('fieldset',null,'iqama-alerts');
+            fieldset.append(make('legend',t('تنبيهات اختيارية','Optional reminders','اختیاری یاد دہانیاں')));
+            function option(key, text) {
+                const row = make('label'), input = make('input');
+                input.type = 'checkbox';
+                input.checked = prefs[key];
+                controls[key] = input;
+                row.append(input,make('span',text));
+                fieldset.append(row);
+            }
+            option('before',t('قبل الإقامة بخمس دقائق','5 minutes before iqama','اقامت سے ۵ منٹ پہلے'));
+            option('at',t('عند الإقامة','At iqama','اقامت کے وقت'));
+            if (android) option('vibrate',t('اهتزاز بدل التنبيه الصامت','Vibrate instead of silent','خاموشی کے بجائے وائبریشن'));
+            fieldset.append(make('small',t('التنبيه المسبق متاح للمدد من ٥ دقائق. عند ٥ دقائق يصلك مع الأذان.',
+                'Advance reminders require at least 5 minutes. At 5 minutes they coincide with adhan.',
+                'پیشگی یاد دہانی کم از کم ۵ منٹ کے لیے ہے۔ ۵ منٹ پر یہ اذان کے ساتھ آتی ہے۔')));
+            form.append(fieldset);
+        }
+        const save = make('button',t('حفظ','Save','محفوظ کریں'),'pt-primary');
+        const status = make('p');
+        status.setAttribute('role','status');
+        form.append(save,status);
+        form.onsubmit = async event => {
             event.preventDefault();
             const values = {};
             for (const [key,value] of new FormData(form)) if (value) values[key] = Number(value);
-            try { localStorage.setItem(iqamaKey,JSON.stringify(values)); }
-            catch { feedback.textContent = t('تعذّر الحفظ','Unable to save','محفوظ نہیں ہوا'); return; }
-            refreshIqama();
-            sheet.close();
+            save.disabled = true;
+            try {
+                localStorage.setItem(iqamaKey,JSON.stringify(values));
+                refreshIqama();
+                window.NativeAdhanService?.updateWidget?.(window.prayerTimings);
+                if (native) {
+                    const requested = Object.fromEntries(Object.entries(controls).map(([key,input])=>[key,input.checked]));
+                    localStorage.setItem(alertsKey, JSON.stringify(requested));
+                    if (prefs.before || prefs.at || requested.before || requested.at) {
+                        const ok = await window.NativeAdhanService.syncIqamaAlerts();
+                        if (!ok) {
+                            status.textContent = t('حُفظت الدقائق. تعذّرت جدولة التنبيهات، راجع الإذن والمواقيت.',
+                                'Minutes saved. Check notification permissions and prayer times.',
+                                'منٹ محفوظ ہوئے۔ اجازت اور نماز کے اوقات دیکھیں۔');
+                            return;
+                        }
+                    }
+                }
+                if (form.isConnected) sheet.close();
+            } catch {
+                status.textContent = t('تعذّر حفظ الإعدادات أو جدولة التنبيهات','Could not save or schedule alerts','محفوظ نہیں ہوا');
+            } finally { save.disabled = false; }
         };
         content.append(form);
     }
     $('pt-iqama').onclick = counter.onclick = openIqama;
+    function openLinkedIqama() {
+        if (!root.classList.contains('active-service-view') || location.hash !== '#prayer-times?iqama=1') return;
+        history.replaceState(history.state, '', '#prayer-times');
+        openIqama();
+    }
 
     function imageCard(values,date,place) {
         const canvas = make('canvas');
@@ -361,6 +403,7 @@
         }
         translate();
         refreshIqama();
+        openLinkedIqama();
     }
     document.addEventListener('zad:prayer-loading',refresh);
     document.addEventListener('zad:prayer-updated',refresh);
@@ -370,6 +413,7 @@
             if (browse) selectDate(today());
         }
         refreshIqama();
+        openLinkedIqama();
     });
     document.addEventListener('visibilitychange',refreshIqama);
     window.addEventListener('zad:language-change',()=>{translate();refresh();});

@@ -233,12 +233,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (current === 'quran-khatma') runQuranInit();
     };
     document.addEventListener('zad:service-view-change', onQuranViewChange);
-    if (window.ZadRouteLoading?.onDemandServices?.()) return;
-    if (typeof window.requestIdleCallback === 'function') {
-        window.requestIdleCallback(runQuranInit, { timeout: 1400 });
-    } else {
-        setTimeout(runQuranInit, 220);
-    }
+    // Initializing a hidden reader would save page 1 as the user's last reading.
 });
 
 function initGoldenQuran() {
@@ -455,6 +450,9 @@ function goToMushafPage(pageNumber) {
     // 7. تسجيل قراءة الصفحة في حديقة الحسنات والمهام اليومية
     if (window._mushafPageReadTimer) clearTimeout(window._mushafPageReadTimer);
     window._mushafPageReadTimer = setTimeout(() => {
+        if (document.hidden || !document.querySelector('#quran-khatma.active-service-view') ||
+            document.getElementById('subpart-mushaf')?.classList.contains('is-hidden') ||
+            document.getElementById('golden-index-modal')?.classList.contains('open')) return;
         recordMushafPageRead(pageNumber);
         if (dual && leftPage) {
             recordMushafPageRead(leftPage);
@@ -1035,6 +1033,7 @@ let goldenLastDualMode = isDualPageMode();
 window.addEventListener("resize", () => {
     clearTimeout(goldenResizeDebounce);
     goldenResizeDebounce = setTimeout(() => {
+        if (!document.querySelector('#quran-khatma.active-service-view')) return;
         if (goldenLastDualMode !== isDualPageMode() && typeof currentPageNumber === "number" && currentPageNumber >= 1) {
             goldenLastDualMode = isDualPageMode();
             goToMushafPage(currentPageNumber);
@@ -1446,7 +1445,9 @@ function updateMemorizeCounterUI() {
     }
 }
 
+let memorizeRequest = 0;
 async function openGoldenMemorizeStudio(pageNumber) {
+    const request = ++memorizeRequest;
     const modal = document.getElementById("golden-memorize-modal");
     const pageRefEl = document.getElementById("memorize-page-ref");
     const listEl = document.getElementById("memorize-ayahs-list");
@@ -1472,16 +1473,21 @@ async function openGoldenMemorizeStudio(pageNumber) {
     }
 
     try {
-        currentMemorizeAyahs = await fetchPageAyahsForMemorization(page);
+        const verses = await fetchPageAyahsForMemorization(page);
+        if (request !== memorizeRequest) return;
+        currentMemorizeAyahs = verses;
         renderMemorizeAyahsList(currentMemorizeAyahs);
     } catch (err) {
+        if (request !== memorizeRequest) return;
         if (listEl) {
             listEl.innerHTML = `
                 <div style="text-align: center; padding: 25px; color: #ef4444;">
                     <i class="fa-solid fa-circle-exclamation" style="font-size: 1.8rem; margin-bottom: 8px;"></i>
                     <div>تعذر تحميل بيانات الآيات، يرجى التحقق من اتصال الإنترنت.</div>
+                    <button type="button" class="btn outline">إعادة المحاولة</button>
                 </div>
             `;
+            listEl.querySelector('button').onclick=()=>openGoldenMemorizeStudio(page);
         }
     }
 }
@@ -1549,6 +1555,22 @@ function renderMemorizeAyahsList(ayahs) {
 
     // مستمعات زر تم الحفظ
     const memBtns = listEl.querySelectorAll(".btn-memorized-toggle");
+    const summary = document.createElement('div');
+    summary.className = 'memorize-summary';
+    summary.innerHTML = '<span>آيات حفظتها في الصفحة</span> <bdi dir="ltr" role="status"></bdi> <button class="btn outline" type="button">تابع الحفظ</button>';
+    listEl.prepend(summary);
+    const resume = summary.querySelector('button');
+    resume.onclick = () => {
+        const next = listEl.querySelector('.btn-memorized-toggle:not(.active)');
+        next?.closest('.memorize-ayah-card')?.scrollIntoView({block:'center'});
+        next?.focus({preventScroll:true});
+    };
+    function updateMemoryCount() {
+        const done = listEl.querySelectorAll('.btn-memorized-toggle.active').length;
+        summary.querySelector('bdi').textContent = done+' / '+memBtns.length;
+        resume.hidden = done === memBtns.length;
+    }
+    updateMemoryCount();
     memBtns.forEach(btn => {
         btn.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -1557,6 +1579,7 @@ function renderMemorizeAyahsList(ayahs) {
             const newVal = !current;
             localStorage.setItem(`zad_memorized_${aNum}`, newVal ? "true" : "false");
             btn.classList.toggle("active", newVal);
+            updateMemoryCount();
             btn.innerHTML = `<i class="${newVal ? 'fa-solid fa-check-double text-success' : 'fa-regular fa-circle-check'}"></i> <span>${newVal ? 'تم الحفظ' : 'حفظ'}</span>`;
             if (typeof showToast === "function") {
                 showToast(newVal ? "ما شاء الله! مبارك حفظك لهذه الآية الكريمة 🌿✓" : "تم إلغاء علامة الحفظ.");

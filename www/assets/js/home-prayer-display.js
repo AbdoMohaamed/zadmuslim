@@ -36,7 +36,7 @@
             if (day) {
                 const timings = Object.fromEntries(Object.entries(day.timings).map(([k,v]) => [k, v.includes('T') ? v.slice(11,16) : v]));
                 if (valid(timings)) {
-                    homeCalendar = { instants: day.timings };
+                    homeCalendar = { instants: day.timings, cityZone: calendar.cityZone };
                     return timings;
                 }
             }
@@ -45,9 +45,8 @@
     }
     window.readHomePrayerTimings = readHomePrayerTimings;
     const visual = document.querySelector('.home-hero-visual');
-    const tagline = document.querySelector('.home-hero-brand .brand-tagline');
-    function updateGreeting(timings) {
-        if (!visual || !tagline) return;
+    function updateHeroPhase(timings) {
+        if (!visual) return;
         const now = new Date();
         const minutes = now.getHours() * 60 + now.getMinutes();
         function reached(key, fallback) {
@@ -62,21 +61,22 @@
             : reached('Asr', 15 * 60) ? 'sunset'
             : reached('Sunrise', 7 * 60) ? 'day'
             : reached('Fajr', 5 * 60) ? 'dawn' : 'night';
-        const message = now.getDay() === 5 ? 'أكثروا من الصلاة على النبي ﷺ'
-            : phase === 'dawn' || phase === 'day' ? 'صباحٌ عامرٌ بذكر الله'
-            : 'مساءٌ مطمئنٌ بذكر الله';
-        const label = window.ZadI18n?.t(message) || message;
         if (visual.dataset.phase !== phase) visual.dataset.phase = phase;
-        if (tagline.textContent !== label) tagline.textContent = label;
     }
-    window.addEventListener('zad:language-change', () => updateGreeting(readHomePrayerTimings()));
         function updateHomePrayerCard() {
             const prayerNameEl = document.getElementById("daily-next-prayer-name");
             const prayerTimeEl = document.getElementById("daily-next-prayer-time");
             if (!prayerNameEl || !prayerTimeEl) return;
 
             const timings = readHomePrayerTimings();
-            updateGreeting(timings);
+            updateHeroPhase(timings);
+            const iqama = timings && window.ZadIqama?.active(timings, homeCalendar.instants, new Date(),
+                homeCalendar.cityZone || window.zadPrayerCalendarZone);
+            const badge = document.querySelector('.home-prayer-badge');
+            const language = document.documentElement.lang;
+            const heading = iqama ? (language === 'en' ? 'Iqama' : language === 'ur' ? 'اقامت' : 'الإقامة')
+                : (window.ZadI18n?.t('الصلاة القادمة') || 'الصلاة القادمة');
+            if (badge && badge.textContent !== heading) badge.textContent = heading;
             const retry = document.getElementById('home-prayer-retry');
             if (retry) retry.hidden = !!timings || !window.zadPrayerLoadFailed;
 
@@ -147,6 +147,11 @@
                 }
 
                 // اسم الصلاة في البطاقة الرئيسية
+                if (iqama) {
+                    nextPIndex = prayersList.findIndex(p => p.key === iqama.prayer.toLowerCase());
+                    nextP = {...prayersList[nextPIndex], time:iqama.time, cleanTime:iqama.time, diffMs:iqama.end-now};
+                    nextPDate = new Date(iqama.end);
+                }
                 prayerNameEl.textContent = nextP.name;
 
                 // حساب الوقت المتبقي
@@ -171,7 +176,7 @@
 
                 // تحديث العداد والموعد في البطاقة الرئيسية
                 const homeRemainingEl = document.getElementById("home-prayer-remaining");
-                if (homeRemainingEl) homeRemainingEl.textContent = remainingBadgeText;
+                if (homeRemainingEl) homeRemainingEl.textContent = iqama ? iqama.countdown : remainingBadgeText;
 
                 const homeTimeEl = document.getElementById("home-prayer-time");
                 if (homeTimeEl) homeTimeEl.textContent = formatPrayerTime12H(nextP.time);
@@ -190,6 +195,7 @@
                         const todayIsha = prayerDate('isha', priorIsha);
                         prevPDate = todayIsha < nextPDate ? todayIsha : priorIsha;
                     }
+                    if (iqama) prevPDate = new Date(iqama.start);
                     let pct = 0;
                     if (prevPDate && nextPDate && nextPDate > prevPDate) {
                         const elapsed = now.getTime() - prevPDate.getTime();
@@ -230,7 +236,7 @@
                 const period = h >= 12 ? "م" : "ص";
                 const formattedHour = h % 12 || 12;
                 const formattedTime = `${formattedHour}:${String(m).padStart(2, "0")} ${period}`;
-                prayerTimeEl.textContent = `موعد الأذان: ${formattedTime}${remainingLegacyText}`;
+                prayerTimeEl.textContent = iqama ? heading + ' ' + formattedTime : `موعد الأذان: ${formattedTime}${remainingLegacyText}`;
                 return;
             }
 
@@ -313,5 +319,7 @@
     });
     updateHomePrayerCard();
     updateHomeCityPill();
-    setInterval(updateHomePrayerCard, 2000);
+    window.addEventListener('pageshow', updateHomePrayerCard);
+    window.addEventListener('storage', event => { if (event.key === window.ZadIqama?.key) updateHomePrayerCard(); });
+    setInterval(() => { if (!document.hidden) updateHomePrayerCard(); }, 1000);
 })();

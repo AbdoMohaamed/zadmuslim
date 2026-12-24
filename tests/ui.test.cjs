@@ -5,6 +5,20 @@ const path = require('node:path');
 const { JSDOM, requestInterceptor, VirtualConsole } = require('jsdom');
 const root = path.resolve(__dirname, '..');
 const backupTools = require('../assets/js/user-tools.js');
+test('home iqama shortcut opens the prayer settings once on entry', async t=>{
+    const home = new JSDOM(fs.readFileSync('index.html','utf8'));
+    t.after(()=>home.window.close());
+    const href = home.window.document.querySelector('.home-iqama-btn').getAttribute('href');
+    const {dom,errors} = await load('services.html',{url:new URL(href,'http://localhost:4173/').href});
+    t.after(()=>dom.window.close());
+    const w=dom.window,d=w.document,sheet=d.getElementById('pt-sheet');
+    assert.deepEqual(errors,[]);
+    assert.equal(sheet.open,true);
+    assert.equal(sheet.querySelectorAll('input[type=number]').length,5);
+    sheet.close();
+    d.dispatchEvent(new w.Event('zad:service-view-change'));
+    assert.equal(sheet.open,false);
+});
 const localResources = { interceptors: [requestInterceptor(request => {
         const target = new URL(request.url);
         if (target.origin !== 'http://localhost:4173' || !target.pathname.endsWith('.js')) return new Response('', { status: 404 });
@@ -48,6 +62,32 @@ async function load(file, options = {}) {
     await new Promise(resolve=>setTimeout(resolve,30));
     return {dom,errors};
 }
+test('service search, reading size, personal filters and offline guidance work together',async t=>{
+ const {dom,errors}=await load('services.html',{storage:{zad_media_progress:JSON.stringify({pod_top_1:{seconds:40,percent:30,updatedAt:2}})}});
+ t.after(()=>dom.window.close());
+ const w=dom.window,d=w.document,$=id=>d.getElementById(id);
+ const search=(input,value)=>{input.value=value;input.dispatchEvent(new w.Event('input',{bubbles:true}));};
+ search($('servicesSearch'),'الإقامة');
+ $('service-match').click();
+ assert.ok($('pt-sheet').open);
+ $('pt-sheet').close();
+ w.openServiceView('#islamic-guide',true);
+ assert.equal($('service-reading-size').hidden,false);
+ $('service-reading-size').click();
+ assert.equal(w.localStorage.getItem('zad_service_large_text'),'true');
+ const faq=d.querySelector('#islamic-guide .service-local-search');
+ search(faq,'qzxy-no-match');
+ assert.ok(d.querySelector('#islamic-faq-list .service-search-hidden'));
+ search(faq,'');
+ assert.equal(d.querySelector('#islamic-faq-list .service-search-hidden'),null);
+ w.openServiceView('#islamic-media',true);
+ d.querySelector('.media-filter-btn[data-category=resume]').click();
+ assert.ok(d.querySelector('.media-card[data-id=pod_top_1]'));
+ Object.defineProperty(w.navigator,'onLine',{value:false,configurable:true});
+ w.dispatchEvent(new w.Event('offline'));
+ assert.ok(d.querySelector('.service-card[href="#daily-wird"] .connection-note'));
+ assert.deepEqual(errors,[]);
+});
 test('generated surah and group completion lists follow language changes without altering selections',async()=>{
  const {dom,errors}=await load('services.html',{storage:{zad_language:'en'}});
  try{
@@ -201,7 +241,7 @@ test('standalone settings persist shortcuts independently of Save, theme, and pr
         assert.deepEqual(errors,[]);
         const ids=[...d.querySelectorAll('[id]')].map(e=>e.id);
         assert.equal(new Set(ids).size,ids.length,'duplicate element IDs');
-        assert.equal(d.querySelectorAll('.settings-fav-card').length,8);
+        assert.equal(d.querySelectorAll('.settings-fav-card').length,26);
         assert.equal(d.documentElement.dataset.theme,'light');
         d.querySelector('.btn-theme-toggle').click();
         assert.equal(w.localStorage.getItem('zadmuslim-theme'),'dark');
@@ -233,6 +273,41 @@ test('standalone settings persist shortcuts independently of Save, theme, and pr
     }finally{again.dom.window.close();}
 });
 
+test('home shortcut editor preserves order, allows cancellation and keeps one shortcut', async t=>{
+    const {dom,errors}=await load('index.html',{storage:{zad_favorites:'["azkar","tasbeeh"]'}});
+    t.after(()=>dom.window.close());
+    const w=dom.window,d=w.document,click=s=>d.querySelector(s).click();
+    const cards=()=>[...d.querySelectorAll('.home-quick-card')].map(el=>el.dataset.service);
+    assert.deepEqual(cards(),['azkar','tasbeeh']);
+    click('.home-shortcuts-customize-link');
+    assert.equal(d.querySelectorAll('[data-shortcut]').length,26);
+    const search=d.querySelector('#shortcut-search');
+    search.value='حصن';
+    search.dispatchEvent(new w.Event('input'));
+    assert.equal(d.querySelector('[data-shortcut]:not([hidden])').dataset.shortcut,'azkar?tab=sleep');
+    search.value='';
+    search.dispatchEvent(new w.Event('input'));
+    click('[data-shortcut="tasbeeh"] [data-action="up"]');
+    click('[data-shortcut="sadaqa"] [data-action="add"]');
+    click('#shortcut-save');
+    assert.deepEqual(cards(),['tasbeeh','azkar','sadaqa']);
+    click('.home-shortcuts-customize-link');
+    click('#shortcut-reset');
+    assert.equal(w.__zadHandleBack(),true);
+    assert.equal(d.querySelector('#shortcut-editor').open,false);
+    click('.home-shortcuts-customize-link');
+    click('[data-action="remove"]');
+    click('#shortcut-cancel');
+    assert.deepEqual(JSON.parse(w.localStorage.getItem('zad_favorites')),cards());
+    click('.home-shortcuts-customize-link');
+    click('[data-action="remove"]');
+    click('[data-action="remove"]');
+    assert.ok(d.querySelector('[data-action="remove"]').disabled);
+    click('#shortcut-save');
+    assert.deepEqual(cards(),['sadaqa']);
+    assert.equal(d.querySelector('.quick-access-grid').style.getPropertyValue('--shortcut-columns'),'1');
+    assert.deepEqual(errors,[]);
+});
 test('home shortcuts resolve to real sections and notifications deep link opens alerts',async()=>{
     const ids=['quran-khatma','azkar','prayer-times','tasbeeh','islamic-media','zakat-calculator-section','sadaqa'];
     const {dom,errors}=await load('index.html',{url:'http://localhost:4173/index.html?panel=notifications',storage:{zad_favorites:JSON.stringify(ids)}});
@@ -454,11 +529,15 @@ test('home section toggles in settings persist and control visibility on index.h
         const w=dom.window,d=w.document;
         assert.deepEqual(errors,[]);
         const cards=d.querySelectorAll('.settings-home-section-card');
-        assert.equal(cards.length,5,'remaining home sections must be controllable');
+        assert.equal(cards.length,8,'remaining home sections must be controllable');
         assert.equal(d.querySelector('[data-section-id="sadaqa_challenge"]'),null);
         
         assert.equal(d.querySelector('[data-section-id="smart_dhikr"]'),null);
         assert.equal(d.querySelector('[data-section-id="smart_khatma"]'),null);
+        assert.equal(d.querySelector('#home-sections-toggle-grid').children[1].dataset.slot,'verse');
+        d.querySelector('[data-slot="daily_journey"] .home-sort-controls button').click();
+        d.querySelector('[data-slot="daily_journey"] .home-sort-controls button').click();
+        assert.equal(d.querySelector('#home-sections-toggle-grid').firstElementChild.dataset.slot, 'daily_journey');
         const clipCard=d.querySelector('[data-section-id="daily_clip"]');
         clipCard.click();
         assert.equal(clipCard.getAttribute('aria-checked'),'false');
@@ -471,6 +550,7 @@ test('home section toggles in settings persist and control visibility on index.h
     const home=await load('index.html',{storage:saved});
     try{
         const hd=home.dom.window.document;
+        assert.equal(hd.querySelector("#home > :not(script)").id,"home-next-prayer");
         assert.deepEqual(home.errors,[]);
         assert.equal(hd.getElementById('smart-dhikr-panel'),null);
         assert.equal(hd.getElementById('daily-featured-media-card').style.display,'none');
@@ -576,10 +656,10 @@ test('phone permission status is translated and refreshed when the interface lan
 });
 
 test('Android settings show actual prayer coverage and synchronize volume before scheduling',async()=>{
- const volumeCalls=[];
+ const volumeCalls=[],preCalls=[];
  const {dom,errors}=await load('settings.html',{setup(w){
   w.Capacitor={isNativePlatform:()=>true,getPlatform:()=> 'android',Plugins:{
-   AdhanNative:{setAdhanVolume:async o=>volumeCalls.push(o.volume),checkAlarmPermissions:async()=>({notificationsGranted:true,exactAlarmsGranted:false,batteryOptimizationsIgnored:false}),getPrayerScheduleStatus:async()=>({count:5,next:Date.now()+60000,until:Date.now()+86400000})},
+   AdhanNative:{setAdhanVolume:async o=>{volumeCalls.push(o.volume);preCalls.push(o.prePrayerVolume);},checkAlarmPermissions:async()=>({notificationsGranted:true,exactAlarmsGranted:false,batteryOptimizationsIgnored:false}),getPrayerScheduleStatus:async()=>({count:5,next:Date.now()+60000,until:Date.now()+86400000})},
    LocalNotifications:{checkPermissions:async()=>({display:'granted'}),getPending:async()=>({notifications:[]}),createChannel:async()=>{},addListener:()=>{}}
   }};
  }});
@@ -589,6 +669,20 @@ test('Android settings show actual prayer coverage and synchronize volume before
   const slider=d.getElementById('slider-adhan-volume');slider.value='0.35';slider.dispatchEvent(new w.Event('change'));
   await new Promise(r=>setTimeout(r,20));
   assert.equal(volumeCalls.at(-1),0.35);
+  assert.equal(preCalls.at(-1),1);
+  const pre=d.getElementById('slider-pre-prayer-volume'),preview=d.getElementById('audio-pre-prayer-preview');
+  pre.value='0.55';
+  pre.dispatchEvent(new w.Event('input'));
+  assert.equal(d.getElementById('pre-prayer-volume-label').textContent,'55%');
+  assert.equal(preview.volume,0.55);
+  pre.dispatchEvent(new w.Event('change'));
+  await new Promise(r=>setTimeout(r,20));
+  assert.equal(preCalls.at(-1),0.55);
+  assert.equal(volumeCalls.at(-1),0.35);
+  assert.equal(w.NativeAdhanService.getPrePrayerVolume(),0.55);
+  preview.load=()=>{};preview.play=async()=>{};preview.volume=1;
+  d.getElementById('btn-test-pre-prayer-sound').click();
+  assert.equal(preview.volume,0.55);
   assert.match(d.querySelector('.settings-delivery-status').textContent,/المواعيد محفوظة حتى/);
   assert.equal(d.getElementById('btn-save-notif-settings').hidden,true);
   assert.deepEqual(errors,[]);
@@ -655,6 +749,48 @@ test('radio starts with Cairo, preserves station on failure, and exposes accessi
  w.pageYOffset=500;w.ZadRadioHost.openPanel();w.dispatchEvent(new w.Event('scroll'));assert.equal(panel.classList.contains('open'),true);
  w.pageYOffset=600;w.dispatchEvent(new w.Event('scroll'));assert.equal(panel.classList.contains('open'),false);
  assert.equal(errors.length,0);dom.window.close();
+});
+
+test('home summary resumes the saved page and counts unique tasks with independent visibility',async()=>{
+ const today=new Date(), day=[today.getFullYear(),today.getMonth()+1,today.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+ const {dom,errors}=await load('index.html',{storage:{zad_home_sections:'{"hero":false,"quiz":false}',zad_quran_last_read:'{"pageNumber":32,"surahName":"البقرة"}',['daily_wird_'+day]:'["quran","fajr","quran","invalid"]'}});
+ const w=dom.window,d=w.document;
+ try {
+  assert.equal(d.querySelector('.home-verse-section').style.display,'flex');
+  assert.ok(d.querySelector('#daily-verse-text').textContent.trim());
+  assert.ok(d.querySelector('#daily-quiz').classList.contains('home-disabled'));
+  assert.equal(d.querySelector('#today-ring').textContent,'25%');
+  assert.match(d.querySelector('#today-reading').href,/page=32$/);
+  for(const section of w.ZadHomeSections.HOME_SECTIONS) w.ZadHomeSections.setHomeSectionVisible(section.id,false);
+  assert.equal(d.querySelector('#home-empty-sections-notice').style.display,'block');
+  assert.ok(d.querySelector('#home-today').hidden);
+  assert.deepEqual(errors,[]);
+ }finally{w.close();}
+});
+
+test('directory opens the requested tab, travel group, surah and personal plan on mobile',async()=>{
+ const {dom,errors}=await load('services.html',{setup(w){w.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',Plugins:{}};}});
+ const w=dom.window,d=w.document,input=d.getElementById('servicesSearch'),link=d.getElementById('service-match');
+ function search(query){input.value=query;w.filterServices();assert.equal(link.hidden,false,query);return link.getAttribute('href');}
+ try {
+  assert.equal(search('صلاة الفجر'),'#prayer-times');
+  assert.equal(search('دعاء للميت'),'index.html#sadaqa');
+  assert.equal(search('الرقية الشرعية'),'#azkar?tab=roqya');
+  link.click();
+  assert.ok(d.querySelector('#tab-roqya').classList.contains('active'));
+  w.closeServiceFocusView();
+  search('دعاء السفر');link.click();
+  assert.equal(d.querySelector('#hisn-situation-groups [aria-pressed="true"]').dataset.group,'travel');
+  w.closeServiceFocusView();
+  assert.equal(search('سُورة البقرة'),'#quran-khatma?tab=mushaf&page=2');
+  link.click();
+  assert.equal(JSON.parse(w.localStorage.getItem('zad_quran_last_read')).pageNumber,2);
+  w.closeServiceFocusView();
+  search('ختمتي');link.click();
+  assert.ok(d.querySelector('#golden-index-modal').classList.contains('open'));
+  assert.equal(d.querySelector('#golden-index-wird').hidden,false);
+  assert.deepEqual(errors,[]);
+ }finally{w.close();}
 });
 
 test('services search resets category and zakat has its own category',async()=>{
@@ -757,6 +893,8 @@ test('personal services resume saved Quran and remember recent visibility',async
 });
 test('personal services do not fabricate resume from hidden reader initialization',async()=>{
  const {dom,errors}=await load('services.html',{storage:{zad_services_personal_seen:'true',zad_quran_last_read:JSON.stringify({pageNumber:562}),zad_services_favorites:'null',zad_services_recent:'{}'}});
+ await new Promise(resolve=>setTimeout(resolve,300));
+ assert.deepEqual(JSON.parse(dom.window.localStorage.getItem('zad_quran_last_read')), {pageNumber:562});
  assert.equal(dom.window.document.getElementById('services-resume').hidden,true);assert.deepEqual(errors,[]);dom.window.close();
 });
 

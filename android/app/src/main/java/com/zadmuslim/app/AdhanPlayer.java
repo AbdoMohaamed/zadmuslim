@@ -303,7 +303,9 @@ public class AdhanPlayer {
                     .build();
             mediaPlayer.setAudioAttributes(audioAttributes);
             mediaPlayer.setAudioStreamType(AudioManager.STREAM_ALARM);
-            mediaPlayer.setVolume(1.0f, 1.0f);
+            float preVolume = appContext.getSharedPreferences(AdhanNativePlugin.PREFS_NAME, 0)
+                    .getFloat("pre_prayer_volume", 1.0f);
+            mediaPlayer.setVolume(preVolume, preVolume);
 
             if (afd != null) {
                 mediaPlayer.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());

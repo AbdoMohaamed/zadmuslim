@@ -722,6 +722,39 @@
 آخر الخدمات|Recent services|حالیہ خدمات
 البحث في جميع الخدمات|Search all services|تمام خدمات تلاش کریں
 ابحث عن خدمة…|Search services…|خدمات تلاش کریں…
+ابحث عن خدمة أو سورة أو دعاء…|Search services, surahs or duas…|خدمت، سورۃ یا دعا تلاش کریں…
+حدّد مدة الختمة وتابع صفحات اليوم.|Set a reading plan and track today’s pages.|ختم کی مدت طے کریں اور آج کے صفحات دیکھیں۔
+ختمتي ووردي ←|My reading plan →|میرا تلاوت کا منصوبہ ←
+ملخص اليوم|Today’s overview|آج کا خلاصہ
+الإقامة|Iqama|اقامت
+تخصيص مهام الورد|Choose daily tasks|روزانہ کے اعمال منتخب کریں
+أجزائي المحجوزة|My reserved parts|میرے مختص پارے
+لا توجد أجزاء محجوزة لك على هذا الجهاز.|No parts reserved on this device.|اس آلے پر آپ کے لیے کوئی پارہ مختص نہیں۔
+أكمل المشاهدة|Continue watching|دیکھنا جاری رکھیں
+ابحث عن محطة|Search stations|اسٹیشن تلاش کریں
+لا توجد محطة مطابقة|No matching station|کوئی اسٹیشن نہیں ملا
+توزيع الصفحات المتبقية حتى نهاية الخطة الأصلية|Spread unread pages over the days left in the original plan|باقی صفحات اصل منصوبے کے باقی دنوں میں تقسیم کریں
+حساب الزكاة|Zakat calculation|زکوٰۃ کا حساب
+ابحث في القصص|Search stories|قصوں میں تلاش کریں
+ابحث في الأسئلة والإجابات|Search questions and answers|سوالات اور جوابات تلاش کریں
+ابحث في المساجد القريبة|Search nearby mosques|قریبی مساجد میں تلاش کریں
+ابحث في طلبات الدعاء|Search prayer requests|دعاؤں کی درخواستوں میں تلاش کریں
+تكبير خط القراءة|Enlarge reading text|تحریر بڑی کریں
+يتطلب اتصالًا بالإنترنت|Requires internet|انٹرنیٹ درکار ہے
+ابحث عن اختصار|Search shortcuts|شارٹ کٹ تلاش کریں
+آخر قصة فتحتها|Last story opened|آخری بار کھولا گیا قصہ
+آيات حفظتها في الصفحة|Verses memorized on this page|اس صفحے کی حفظ شدہ آیات
+تابع الحفظ|Continue memorizing|حفظ جاری رکھیں
+دقة البوصلة|Compass accuracy|کمپاس کی درستگی
+الهاتف لا يعرض دقة البوصلة|Compass accuracy unavailable|کمپاس کی درستگی دستیاب نہیں
+ابدأ وردك اليوم|Start today’s tasks|آج کے اعمال شروع کریں
+واصل وردك اليوم|Keep going today|آج کے اعمال جاری رکھیں
+أيام الالتزام المتتالية|Consecutive days|مسلسل دن
+آخر صفحة في المصحف وتقدم ورد اليوم|Last Quran page and progress on daily goals|قرآن کا آخری صفحہ اور روزانہ کی پیش رفت
+التحية والتاريخ الهجري والميلادي|Greeting and Hijri and Gregorian dates|سلام اور ہجری و عیسوی تاریخ
+آية متجددة مع التلاوة والمشاركة|A daily verse to listen to or share|روزانہ ایک آیت سنیں یا شیئر کریں
+سؤال يومي لاختبار معلوماتك|A daily knowledge challenge|اپنا علم جانچنے کے لیے روزانہ ایک سوال
+اختر الأقسام التي تظهر في الرئيسية، ورتّبها بالأسهم أو بالسحب.|Choose your home sections and reorder them with arrows or by dragging.|ہوم کے حصے منتخب کریں اور تیروں یا گھسیٹ کر ترتیب بدلیں۔
 خدمة واحدة|1 service|۱ خدمت
 خدمتان|2 services|۲ خدمات
 `;
@@ -1686,6 +1719,7 @@
 أوسمة الإنجاز والاستمرارية|Achievement and consistency badges|کامیابی اور تسلسل کے اعزازات
 فتح جميع الأقسام|Expand all sections|تمام حصے کھولیں
 طي الأقسام|Collapse sections|حصے بند کریں
+مستوى صوت التنبيه قبل الصلاة|Pre-prayer alert volume|نماز سے پہلے یاد دہانی کی آواز کی سطح
 مستوى صوت الأذان|Adhan volume|اذان کی آواز کی سطح
 معاينة شاشة الأذان|Adhan screen preview|اذان کی اسکرین کا پیش نظارہ
 إغلاق المعاينة|Close preview|پیش نظارہ بند کریں

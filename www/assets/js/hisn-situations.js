@@ -27,6 +27,7 @@
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'btn outline';
+            button.dataset.group = group;
             button.textContent = groups[group][index];
             button.setAttribute('aria-pressed', String(selected === group));
             button.onclick = () => { selected = group; render(); buttons.children[categories.indexOf(group)]?.focus(); };

@@ -62,6 +62,40 @@ function harness({platform='android', permission='granted', settings={}, verifie
     vm.runInNewContext(source,context);
     return {service:context.NativeAdhanService,calls,context,data,local,native,timings};
 }
+test('iqama reminders use silent or vibrate channels without creating adhan alarms',async()=>{
+ const h=harness();
+ Object.assign(h.timings,{Fajr:'05:00',Dhuhr:'12:00',Asr:'15:00',Maghrib:'18:00',Isha:'19:30'});
+ vm.runInNewContext(fs.readFileSync('assets/js/iqama.js','utf8'),h.context);
+ h.data.set('zad_iqama_minutes_v1',JSON.stringify({Fajr:20,Maghrib:5}));
+ h.data.set('zad_iqama_alerts_v1',JSON.stringify({at:true,before:true,vibrate:true}));
+ const adhan=Date.now()+3600000;
+ h.context.zadPrayerInstants={Fajr:new Date(adhan).toISOString(),Maghrib:new Date(adhan+7200000).toISOString()};
+ assert.equal(await h.service.syncIqamaAlerts(),true);
+ assert.equal(h.calls.native.length,0);
+ assert.deepEqual(h.calls.local.map(n=>n.schedule.at.getTime()-adhan),[900000,1200000,7200000,7500000]);
+ assert.ok(h.calls.local.every(n=>n.channelId==='iqama_vibrate' && !n.sound));
+ assert.equal(h.service.widgetTimings(h.timings).iqama.Fajr,20);
+ h.calls.local.length=0;
+ h.data.set('zad_iqama_alerts_v1',JSON.stringify({at:true}));
+ await h.service.schedulePrayers(h.timings);
+ assert.equal(h.calls.local.filter(n=>n.channelId==='iqama_silent').length,2);
+ assert.ok(h.calls.native.every(c=>c.alarmSchedule.length===0));
+ h.local.getPending=async()=>({notifications:[{id:60000},{id:60005},{id:100}]});
+ h.calls.cancel.length=0;
+ h.data.set('zad_iqama_alerts_v1','{}');
+ await h.service.syncIqamaAlerts();
+ assert.deepEqual(h.calls.cancel.map(n=>n.id),[60000,60005]);
+});
+test('both iqama alerts are skipped when the next adhan comes first',async()=>{
+ const h=harness();
+ vm.runInNewContext(fs.readFileSync('assets/js/iqama.js','utf8'),h.context);
+ h.data.set('zad_iqama_minutes_v1',JSON.stringify({Maghrib:95,Isha:10}));
+ h.data.set('zad_iqama_alerts_v1',JSON.stringify({at:true,before:true}));
+ const start=Date.now()+3600000;
+ h.context.zadPrayerInstants={Maghrib:new Date(start).toISOString(),Isha:new Date(start+90*60000).toISOString()};
+ assert.equal(await h.service.syncIqamaAlerts(),true);
+ assert.deepEqual(h.calls.local.map(n=>n.extra.prayerKey),['isha','isha']);
+});
 test('native language bridge uses the current interface language and keeps alarm configuration intact',async()=>{
  const h=harness(),updates=[];
  h.native.setLanguage=async value=>updates.push(value);h.context.ZadI18n={language:'ur',t:value=>value};

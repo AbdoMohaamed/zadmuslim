@@ -30,7 +30,8 @@
 
     function initZakatCalculator() {
         const section = document.getElementById('zakat-calculator-section');
-        if (!section) return;
+        if (!section || section.dataset.calculatorReady) return;
+        section.dataset.calculatorReady = 'true';
 
         setupCurrencySelector();
         setupNisabBasisToggle();
@@ -47,7 +48,14 @@
         select.value = currentCurrency;
         updatePriceInputsPlaceholders();
 
+        // Keep currency amounts separate for this session. Metal weights stay in grams.
+        const drafts = new Map();
+        const fields = ['cash-in-hand', 'bank-balance', 'trade-goods', 'stocks-shares', 'receivables', 'debts-due']
+            .map(id => document.getElementById('zakat-' + id)).filter(Boolean);
         select.addEventListener('change', (e) => {
+            drafts.set(currentCurrency, fields.map(field => field.value));
+            const draft = drafts.get(e.target.value);
+            fields.forEach((field, index) => field.value = draft?.[index] ?? '');
             currentCurrency = e.target.value;
             localStorage.setItem('zad_zakat_currency', currentCurrency);
             for (const id of ['zakat-gold24-price', 'zakat-silver-price']) {
@@ -204,7 +212,11 @@
         }
 
         // تحديث واجهة النتائج
-        renderResults({
+        const missing = [];
+        if ((nisabBasis === 'gold' || goldValue > 0) && !getInputValue('zakat-gold24-price')) missing.push('الذهب عيار 24');
+        if ((nisabBasis === 'silver' || silverValue > 0) && !getInputValue('zakat-silver-price')) missing.push('الفضة');
+        const result = {
+            missing,
             currency: currData,
             netZakatableWealth,
             totalAssets,
@@ -221,7 +233,9 @@
             isNisabReached,
             isHawlConfirmed,
             zakatDue
-        });
+        };
+        renderResults(result);
+        return result;
     }
 
     function formatNumber(num) {
@@ -242,8 +256,16 @@
         if (dueEl) dueEl.textContent = formatNumber(res.zakatDue);
         if (dueUnitEl) dueUnitEl.textContent = res.currency.symbol;
 
+        for (const id of ['btn-zakat-save', 'btn-zakat-share']) {
+            const button = document.getElementById(id);
+            if (button) button.disabled = res.missing.length > 0;
+        }
         if (statusBadge && statusText) {
-            if (!res.isNisabReached) {
+            if (res.missing.length) {
+                statusBadge.className = 'zakat-status-badge badge-warning';
+                statusBadge.textContent = 'تقدير بأسعار مرجعية غير محدثة';
+                statusText.textContent = 'أدخل سعر الجرام الحالي من ' + res.missing.join(' و') + ' بعملتك لتأكيد النتيجة وحفظها أو مشاركتها.';
+            } else if (!res.isNisabReached) {
                 statusBadge.className = 'zakat-status-badge badge-warning';
                 statusBadge.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> لم يبلغ النصاب`;
                 statusText.textContent = `المال أقل من النصاب الشرعي (${formatNumber(res.currentNisabThreshold)} ${res.currency.symbol})، فلا زكاة واجبة فيه شرعاً، وتُستحب الصدقة.`;
@@ -260,6 +282,9 @@
 
         if (breakdownEl) {
             breakdownEl.innerHTML = `
+                ${res.zakatDue > 0 && !res.missing.length ? `
+                    <div class="zakat-breakdown-row"><span>حساب الزكاة</span>
+                    <bdi dir="ltr">${formatNumber(res.netZakatableWealth)} × ${ZAKAT_RATE * 100}% = ${formatNumber(res.zakatDue)}</bdi></div>` : ''}
                 <div class="zakat-breakdown-row">
                     <span>إجمالي الأصول والأموال:</span>
                     <strong>${formatNumber(res.totalAssets)} ${res.currency.symbol}</strong>
@@ -310,20 +335,24 @@
         }
     }
 
-    function saveCurrentCalculation() {
-        const currData = DEFAULT_PRICES[currentCurrency] || DEFAULT_PRICES.SAR;
-        const dueEl = document.getElementById('zakat-res-due-amount');
-        const wealthEl = document.getElementById('zakat-res-net-wealth');
-
-        const record = {
+    function currentRecord() {
+        const result = calculateZakat();
+        if (result.missing.length) return null;
+        return {
             date: new Date().toISOString(),
             currency: currentCurrency,
-            symbol: currData.symbol,
-            due: dueEl ? dueEl.textContent : '0',
-            wealth: wealthEl ? wealthEl.textContent : '0',
-            basis: nisabBasis
+            symbol: result.currency.symbol,
+            due: formatNumber(result.zakatDue),
+            wealth: formatNumber(result.netZakatableWealth),
+            basis: nisabBasis,
+            goldPrice: getInputValue('zakat-gold24-price') || null,
+            silverPrice: getInputValue('zakat-silver-price') || null
         };
+    }
 
+    function saveCurrentCalculation() {
+        const record = currentRecord();
+        if (!record) return;
         localStorage.setItem(STORAGE_KEY_LAST_CALC, JSON.stringify(record));
         if (typeof showToast === 'function') {
             showToast('تم حفظ نتيجة حساب الزكاة على جهازك بنجاح 💾✨');
@@ -360,11 +389,16 @@
     }
 
     function shareZakatResult() {
-        const currData = DEFAULT_PRICES[currentCurrency] || DEFAULT_PRICES.SAR;
-        const due = document.getElementById('zakat-res-due-amount')?.textContent || '0';
-        const wealth = document.getElementById('zakat-res-net-wealth')?.textContent || '0';
-
-        const text = `حساب زكاة المال عبر تطبيق زاد المسلم 🕌\n• صافي المال الخاضع للزكاة: ${wealth}\n• مقدار الزكاة الواجب إخراجها: ${due} ${currData.symbol}\n(طهور وبركة ونماء لأموالكم بإذن الله)\n${window.ZAD_APP_SHARE_URL}`;
+        const record = currentRecord();
+        if (!record) return;
+        const { wealth, due, symbol } = record;
+        const text = [
+            'حساب زكاة المال عبر تطبيق زاد المسلم 🕌',
+            '• صافي المال الخاضع للزكاة: ' + wealth + ' ' + symbol,
+            '• مقدار الزكاة: ' + due + ' ' + symbol,
+            '(طهور وبركة ونماء لأموالكم بإذن الله)',
+            window.ZAD_APP_SHARE_URL
+        ].filter(Boolean).join('\n');
 
         if (navigator.share) {
             navigator.share({
@@ -372,11 +406,12 @@
                 text: text
             }).catch(() => {});
         } else {
+            if (!navigator.clipboard?.writeText) return window.prompt('انسخ نتيجة الحساب', text);
             navigator.clipboard.writeText(text).then(() => {
                 if (typeof showToast === 'function') {
                     showToast('تم نسخ نتيجة حساب الزكاة للمشاركة 📋');
                 }
-            });
+            }).catch(() => window.prompt('انسخ نتيجة الحساب', text));
         }
     }
 

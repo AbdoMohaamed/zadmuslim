@@ -143,7 +143,7 @@
                 if (!Number.isInteger(index) || !PRESET_ATHKAR[index]) return;
 
                 activeZkrIndex = index;
-                currentTarget = [0, 33, 100].includes(saved.target)
+                currentTarget = [0, 10, 33, 100].includes(saved.target)
                     ? saved.target
                     : PRESET_ATHKAR[index].defaultTarget;
                 const count = saved.count;
@@ -261,7 +261,7 @@
         },
 
         setTarget(target, el) {
-            if (![0, 33, 100].includes(target)) return;
+            if (![0, 10, 33, 100].includes(target) || target === currentTarget) return;
             currentTarget = target;
             currentRoundCount = 0;
             this.saveRound();
@@ -421,6 +421,7 @@
             document.querySelectorAll(".dhikr-target-pill").forEach(pill => {
                 const val = parseInt(pill.getAttribute("data-target") || "0", 10);
                 pill.classList.toggle("active", val === currentTarget);
+                pill.setAttribute("aria-pressed",String(val === currentTarget));
             });
 
             // 5. أيقونة الصوت

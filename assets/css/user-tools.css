@@ -698,3 +698,91 @@ body.light-theme .zad-personal-panel p {
 @media(max-width:380px){
   .features.quick-access-grid{grid-template-columns:repeat(var(--shortcut-columns,4),minmax(0,1fr))!important;gap:6px!important}
 }
+
+/* Home: reading position and the daily checklist share one compact surface. */
+#home #home-today[hidden], #home #daily-quiz.home-disabled, #service-match[hidden] { display:none !important; }
+#home-today {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    margin: 0 auto 16px;
+    width:100%;
+    box-sizing:border-box;
+    background:var(--home-surface);
+    color:var(--home-surface-ink);
+    border:1px solid var(--home-surface-border);
+    border-radius:20px;
+    overflow:hidden;
+}
+#home-today a {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:clamp(7px,2vw,16px);
+    padding:15px 8px;
+    min-width:0;
+    text-decoration:none;
+    color:inherit;
+}
+#home-today a + a {border-inline-start:1px solid var(--home-surface-border)}
+#home-today a:hover {background:var(--home-surface-hover)}
+#home-today a:focus-visible {outline:2px solid var(--home-surface-accent);outline-offset:-4px}
+#home-today span {display:grid;min-width:0;gap:3px;line-height:1.55}
+#home-today strong {font-size:clamp(.86rem,3.6vw,1rem)}
+#home-today small {font-size:.8rem;color:var(--home-surface-muted);overflow-wrap:anywhere}
+#home-today i,#today-ring {
+    width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:50%;
+    background:var(--home-surface-tint);color:var(--home-surface-accent);font-size:1.12rem;
+}
+#today-ring {
+    font:bold .75rem system-ui;
+    background:radial-gradient(closest-side,var(--home-surface) 82%,transparent 84%),
+        conic-gradient(var(--home-surface-accent) var(--done,0%),var(--home-surface-tint) 0);
+}
+@media(max-width:360px){
+    #home-today a {padding-inline:5px}
+    #home-today i,#today-ring {width:35px;height:35px;font-size:.68rem}
+    #home-today i {font-size:1rem}
+}
+#services-directory #service-match:not([hidden]) {
+    display:flex;align-items:center;gap:14px;
+    padding:16px;margin-block:8px 20px;grid-column:1/-1;
+    border:1px solid var(--border-color,rgba(178,147,61,.42));
+    border-radius:18px;text-decoration:none;color:inherit;
+    background:linear-gradient(105deg,rgba(181,150,58,.09),rgba(55,160,115,.13));
+}
+#service-match i {display:grid;place-items:center;background:#13573f;color:#fff2c2;width:40px;height:40px;border-radius:14px}
+#service-match:hover,#service-match:focus-visible {outline:2px solid #bb984d}
+
+#home-sections-toggle-grid {grid-template-columns:1fr}
+.home-sort-row {display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;cursor:grab}
+.home-sort-row .settings-home-section-card {min-width:0;width:100%;margin:0}
+.home-sort-controls {display:grid;gap:3px}
+.home-sort-controls button {min-height:42px;border:1px solid var(--border-color, #90764255);background:#b59a4412;color:inherit;border-radius:12px;cursor:pointer}
+.home-sort-controls button:disabled {opacity:.3;cursor:default}
+.home-sort-controls button:not(:disabled):hover {background:#b59a4430}
+@media(max-width:420px){
+    #home-sections-toggle-grid .settings-home-section-icon {display:none}
+    #home-sections-toggle-grid .settings-home-section-card {padding:10px;gap:6px}
+    #home-sections-toggle-grid .settings-home-section-info {min-width:0}
+}
+
+#services-directory.has-direct-match .services-discovery .category-filter-pills {display:none !important}
+#services-directory.has-direct-match .services-discovery {margin-bottom:8px !important}
+#services-directory.has-direct-match #services-search-results {margin-block:6px}
+
+/* Leave room for the floating radio control on compact home screens. */
+@media (max-width: 600px) {
+    #home #home-services-section .home-shortcuts-head-bar {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        padding-inline-end: 52px;
+    }
+    #home #home-services-section #services a.home-shortcuts-customize-link {
+        margin-inline-start: auto;
+        min-height: 40px;
+    }
+}
+@media (max-width: 375px) {
+    #golden-index-wird .wird-box-actions { gap: 6px; }
+    #golden-index-wird .wird-box-actions .btn { padding-inline: 9px; font-size: .8rem; min-height: 44px; }
+}

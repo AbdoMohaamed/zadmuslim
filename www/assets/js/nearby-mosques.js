@@ -584,9 +584,15 @@ out body center;`;
         }
 
         const cardsHtml = list.map((m, index) => {
-            const distFormatted = m.distanceKm < 1
-                ? `${Math.round(m.distanceKm * 1000)} متر`
-                : `${m.distanceKm.toFixed(1)} كم`;
+            const lang = document.documentElement.lang || 'ar';
+            const meters = m.distanceKm < 1;
+            const distFormatted = new Intl.NumberFormat(lang,{style:'unit',unit:meters?'meter':'kilometer',
+                maximumFractionDigits:meters?0:1}).format(m.distanceKm*(meters?1000:1));
+            const angle = Math.atan2((m.lon-currentLon)*Math.cos(currentLat*Math.PI/180),m.lat-currentLat)*180/Math.PI;
+            const directions = lang==='en'?['N','NE','E','SE','S','SW','W','NW']:
+                lang==='ur'?['شمال','شمال مشرق','مشرق','جنوب مشرق','جنوب','جنوب مغرب','مغرب','شمال مغرب']:
+                ['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب'];
+            const direction = m.distanceKm>0 && valid(currentLat,currentLon) ? directions[Math.round((angle+360)/45)%8] : '';
 
             return `
                 <div class="mosque-card">
@@ -601,7 +607,7 @@ out body center;`;
                                 <span>${escapeHtml(m.address)}</span>
                             </div>
                             <div class="mosque-meta-tags">
-                                <span class="mosque-dist-badge"><i class="fa-solid fa-route"></i> ${distFormatted}</span>
+                                <span class="mosque-dist-badge"><i class="fa-solid fa-location-dot"></i> ${distFormatted}${direction?' · '+direction:''}</span>
                             </div>
                         </div>
                     </div>

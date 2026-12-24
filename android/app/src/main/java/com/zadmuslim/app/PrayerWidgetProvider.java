@@ -150,7 +150,11 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
                 views.setTextViewText(R.id.widget_time_isha, NativeLanguage.text(context, ishaTime));
 
                 // حساب الصلاة القادمة والوقت المتبقي
+                attachIqama(json, prefs);
                 PrayerCalculation calc = calculateNextPrayer(json);
+                scheduleWidgetTransition(context, calc);
+                if (calc.iqama && layout != R.layout.prayer_widget_wide)
+                    views.setTextViewText(R.id.widget_label_next, NativeLanguage.text(context,"الإقامة"));
                 views.setTextViewText(R.id.widget_txt_next_prayer_name, NativeLanguage.text(context, calc.prayerName));
                 views.setTextViewText(R.id.widget_txt_next_prayer_time, NativeLanguage.text(context, calc.prayerTime12H));
                 views.setTextViewText(R.id.widget_txt_countdown, NativeLanguage.text(context, calc.countdownText));
@@ -260,7 +264,41 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
         return raw;
     }
 
+    // Only installed widgets need updates. One non-waking alarm serves all layouts.
+    private static void scheduleWidgetTransition(Context context, PrayerCalculation calc) {
+        if (calc.transitionAt <= System.currentTimeMillis()) return;
+        android.app.AlarmManager alarms = context.getSystemService(android.app.AlarmManager.class);
+        if (alarms == null) return;
+        Intent intent = new Intent(context, PrayerWidgetProvider.class).setAction(ACTION_UPDATE_PRAYER_WIDGET);
+        PendingIntent pending = PendingIntent.getBroadcast(context, 41012, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        long at = calc.transitionAt;
+        if (calc.iqama) {
+            long left = at - System.currentTimeMillis();
+            if (left > 60000) at -= ((left - 1) / 60000) * 60000;
+        }
+        try {
+            if (Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()) {
+                alarms.setExact(android.app.AlarmManager.RTC, at, pending);
+            } else {
+                alarms.set(android.app.AlarmManager.RTC, at, pending);
+            }
+        } catch (SecurityException denied) {
+            alarms.set(android.app.AlarmManager.RTC, at, pending);
+        }
+    }
+
+    // Renewed native timetables replace the clocks, but keep mosque preferences.
+    static void attachIqama(JSONObject json, android.content.SharedPreferences prefs) {
+        try {
+            if (!json.has("iqama")) json.put("iqama", new JSONObject(prefs.getString("iqama_minutes","{}")));
+            if (!json.has("iqamaZone")) json.put("iqamaZone", prefs.getString("iqama_zone",""));
+        } catch (org.json.JSONException ignored) {}
+    }
+
     public static class PrayerCalculation {
+        public boolean iqama;
+        public long transitionAt;
         public String prayerKey;
         public String prayerName;
         public String prayerTime12H;
@@ -282,31 +320,38 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
             int foundIdx = -1;
             String nextClock = null;
 
-            // 1. فحص ما إذا كانت الصلاة قد حان وقتها الآن (خلال الـ 15 دقيقة الماضية)
-            for (int i = 0; i < keys.length; i++) {
+            JSONObject plan = json.optJSONObject("iqama");
+            String zone = json.optString("iqamaZone");
+            Calendar city = Calendar.getInstance(zone.isEmpty() ? now.getTimeZone() : java.util.TimeZone.getTimeZone(zone));
+            long nextAdhan = Long.MAX_VALUE;
+            for (int i = keys.length - 1; plan != null && i >= 0; i--) {
                 String raw = getPrayerTimeRaw(json, jsonKeys[i], keys[i], "");
-                if (raw.isEmpty()) continue;
-                String clean = raw.split(" ")[0];
-                String[] p = clean.split(":");
-                if (p.length < 2) continue;
-
-                Calendar cal = (Calendar) now.clone();
-                cal.set(Calendar.HOUR_OF_DAY, Integer.parseInt(p[0]));
-                cal.set(Calendar.MINUTE, Integer.parseInt(p[1]));
-                cal.set(Calendar.SECOND, 0);
-                cal.set(Calendar.MILLISECOND, 0);
-                if (instants != null && instants.has(jsonKeys[i])) {
-                    cal.setTimeInMillis(instants.optLong(jsonKeys[i], cal.getTimeInMillis()));
+                String[] parts = raw.split(" ")[0].split(":");
+                if (parts.length < 2) continue;
+                int hour = Integer.parseInt(parts[0]), minute = Integer.parseInt(parts[1]);
+                city.setTimeInMillis(nowMs);
+                city.set(Calendar.HOUR_OF_DAY, hour);
+                city.set(Calendar.MINUTE, minute);
+                city.set(Calendar.SECOND, 0);
+                city.set(Calendar.MILLISECOND, 0);
+                long start = instants == null ? city.getTimeInMillis() : instants.optLong(jsonKeys[i],city.getTimeInMillis());
+                if (start > nowMs) {
+                    nextAdhan = start;
+                    continue;
                 }
-
-                long pMs = cal.getTimeInMillis();
-                if (nowMs >= pMs && (nowMs - pMs) <= (15 * 60 * 1000L)) {
-                    res.prayerKey = keys[i];
-                    res.prayerName = "حان الآن موعد " + names[i];
-                    res.prayerTime12H = formatPrayerTime12H(raw);
-                    res.countdownText = "وقت الصلاة 🕋";
-                    return res;
-                }
+                city.setTimeInMillis(start);
+                int offset = plan.optInt(jsonKeys[i],0);
+                long remaining = start + offset * 60000L - nowMs;
+                if (offset < 1 || offset > 120 || remaining <= 0 || nowMs + remaining >= nextAdhan ||
+                    (i == 1 && city.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY)) break;
+                int clock = (hour*60 + minute + offset) % 1440;
+                res.iqama = true;
+                res.transitionAt = nowMs + remaining;
+                res.prayerKey = keys[i];
+                res.prayerName = "إقامة " + names[i];
+                res.prayerTime12H = formatPrayerTime12H(String.format(java.util.Locale.US,"%02d:%02d",clock/60,clock%60));
+                res.countdownText = "متبقي " + ((remaining+59999)/60000) + " دقيقة";
+                return res;
             }
 
             // 2. البحث عن الصلاة القادمة اليوم
@@ -368,7 +413,8 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
             String targetRaw = nextClock != null ? nextClock : getPrayerTimeRaw(json, jsonKeys[foundIdx], keys[foundIdx], "");
             res.prayerTime12H = formatPrayerTime12H(targetRaw);
 
-            long diffMs = nextCal.getTimeInMillis() - nowMs;
+            res.transitionAt = nextCal.getTimeInMillis();
+            long diffMs = res.transitionAt - nowMs;
             long diffMins = Math.max(1, diffMs / (60 * 1000L));
             long hours = diffMins / 60;
             long mins = diffMins % 60;

@@ -798,8 +798,15 @@ function initIslamicGuideFaq() {
 
         const header = faqItem.querySelector(".faq-header");
         if (header) {
+            header.tabIndex = 0;
+            header.setAttribute('role','button');
+            header.setAttribute('aria-expanded', String(faqItem.classList.contains('active')));
+            header.onkeydown = e => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); header.click(); }
+            };
             header.addEventListener("click", () => {
                 faqItem.classList.toggle("active");
+                header.setAttribute('aria-expanded', String(faqItem.classList.contains('active')));
             });
         }
 
@@ -969,7 +976,7 @@ function initSmartNotifications() {
         btnTestPrePrayerSound.addEventListener("click", () => {
             try {
                 const audio = new Audio("assets/audio/pre/pre_asr.mp3?v=" + Date.now());
-                audio.volume = 1.0;
+                audio.volume = window.NativeAdhanService?.getPrePrayerVolume?.() ?? 1;
                 audio.play().catch(e => console.warn("Pre-prayer preview error:", e));
                 if (typeof showToast === "function") showToast("تجربة صوت التنبيه المسبق 🔊");
             } catch(e) {
@@ -2580,10 +2587,13 @@ function initIslamicStories() {
         storiesGrid.innerHTML = "";
         const filtered = cat === "all" ? allStories : allStories.filter(s => s.category === cat);
 
+        let lastStory;
+        try { lastStory=localStorage.getItem('zad_last_story'); } catch {}
         filtered.forEach(story => {
             const card = document.createElement("div");
             card.className = "story-card";
             const storyTitle = story.name || story.title || "قصة مباركة";
+            card.dataset.story = storyTitle;
             const storyTag = story.tag || (story.category === 'prophets' ? 'قصص الأنبياء' : 'سير الصحابة');
             const storyVerse = story.keyVerse || story.verse || '';
             const storySummary = story.summary || '';
@@ -2619,7 +2629,17 @@ function initIslamicStories() {
 
             const readBtn = card.querySelector(".btn-read-story");
             if (readBtn) {
+                const mark = document.createElement('small');
+                mark.textContent='آخر قصة فتحتها';
+                mark.hidden=lastStory!==storyTitle;
+                card.classList.toggle('last-story',!mark.hidden);
+                card.prepend(mark);
                 readBtn.addEventListener("click", () => {
+                    try { localStorage.setItem('zad_last_story',storyTitle); } catch {}
+                    const old = storiesGrid.querySelector('.last-story');
+                    if (old) { old.classList.remove('last-story'); old.firstElementChild.hidden=true; }
+                    mark.hidden=false;
+                    card.classList.add('last-story');
                     openStoryModal(story);
                 });
             }
@@ -2871,6 +2891,7 @@ function initIslamicQuiz() {
     };
 
     const renderQuizResult = () => {
+        try { localStorage.setItem('zad_quiz_last_date',new Date().toLocaleDateString('en-CA')); } catch {}
         if (score > bestScore) {
             bestScore = score;
             try { localStorage.setItem("zad_quiz_best_score", String(bestScore)); } catch {}
@@ -3023,16 +3044,29 @@ function initLiveRadioWidgetWithSleepTimer() {
  };
 
  const favOnlyCheckbox=$('radio-fav-only-checkbox');
+ const stationSearch=document.createElement('input');
+ stationSearch.type='search';
+ stationSearch.id='station-search';
+ stationSearch.dir='auto';
+ stationSearch.placeholder='ابحث عن محطة';
+ stationSearch.setAttribute('aria-label',stationSearch.placeholder);
+ const stationFilters=panel.querySelector('.radio-fav-filter-row');
+ if(stationFilters)stationFilters.prepend(stationSearch);
+ else $('radio-stations-list')?.before(stationSearch);
+ stationSearch.oninput=()=>renderStationsList();
  const renderStationsList=()=>{
   const list=$('radio-stations-list');
   if(!list)return;
   list.replaceChildren();
   const filterFav=favOnlyCheckbox?.checked;
-  const filtered=stations.filter(s=>!s.offline&&(!filterFav||favorites.includes(s.id)));
+  const normalize=value=>value.toLowerCase().replace(/[\u064B-\u065Fـ]/g,'').replace(/[أإآ]/g,'ا').trim();
+  const query=normalize(stationSearch.value);
+  const filtered=stations.filter(s=>!s.offline&&(!filterFav||favorites.includes(s.id))&&
+   (!query||[s.name,window.ZadI18n?.t(s.name),s.desc].some(value=>value&&normalize(value).includes(query))));
   if(filtered.length===0){
    const empty=document.createElement('div');
    empty.className='radio-empty-state';
-   empty.textContent='لا توجد محطات في المفضلة حالياً';
+   empty.textContent=query?'لا توجد محطة مطابقة':'لا توجد محطات في المفضلة حالياً';
    list.append(empty);
    return;
   }
@@ -3278,12 +3312,17 @@ const GARDEN_STAGES = [
     }
 ];
 
+function gardenDay(offset=0) {
+    const d = new Date();
+    d.setDate(d.getDate()+offset);
+    return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
 function getGardenStorageKey() {
-    return `spiritual_garden_${new Date().toISOString().slice(0, 10)}`;
+    return 'spiritual_garden_'+gardenDay();
 }
 
 function getGardenData() {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = gardenDay();
     const key = getGardenStorageKey();
     const raw = localStorage.getItem(key);
     let data = null;
@@ -3309,10 +3348,8 @@ function getGardenData() {
     if (!lastActiveDate) {
         streak = 1;
     } else if (lastActiveDate !== today) {
-        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-        if (lastActiveDate === yesterday) {
-            // تتابع مستمر من الأمس
-        } else {
+        const yesterday = gardenDay(-1);
+        if (lastActiveDate !== yesterday) {
             // انقطاع أيام سابقة، إعادة البدء بـ 1
             streak = 1;
         }
@@ -3322,7 +3359,7 @@ function getGardenData() {
 }
 
 function saveGardenData(data) {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = gardenDay();
     const key = getGardenStorageKey();
     localStorage.setItem(key, JSON.stringify(data));
     localStorage.setItem("spiritual_garden_last_date", today);
@@ -3331,6 +3368,7 @@ function saveGardenData(data) {
 
 window.addSpiritualGardenDeed = function(type, points = 1, count = 1) {
     const data = getGardenData();
+    if (localStorage.getItem('spiritual_garden_last_date')===gardenDay(-1) && !data.points && points>0) data.streak++;
     const prevPoints = data.points;
     data.points += points;
 
@@ -4015,9 +4053,15 @@ function initIslamicMediaHub() {
         const bookmarks = getMediaBookmarks();
         const mediaList = getActiveIslamicMediaList();
 
+        let progress = {};
+        if (currentCategory === 'resume') {
+            try { progress = JSON.parse(localStorage.getItem(STORAGE_KEY_MEDIA_PROGRESS)) || {}; } catch {}
+        }
         const filtered = mediaList.filter(item => {
             let matchesCat = false;
-            if (currentCategory === "all") {
+            if (currentCategory === 'resume') {
+                matchesCat = progress[item.id]?.seconds >= 10 && progress[item.id]?.percent < 100;
+            } else if (currentCategory === "all") {
                 matchesCat = true;
             } else if (currentCategory === "saved") {
                 matchesCat = bookmarks.includes(item.id);
@@ -4032,6 +4076,7 @@ function initIslamicMediaHub() {
             return matchesCat && matchesSearch;
         });
 
+        if (currentCategory === 'resume') filtered.sort((a,b)=>progress[b.id].updatedAt-progress[a.id].updatedAt);
         if (totalCountEl) totalCountEl.textContent = filtered.length;
 
         if (filtered.length === 0) {

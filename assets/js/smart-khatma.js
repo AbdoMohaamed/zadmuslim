@@ -191,13 +191,19 @@
                 const savedPlan = localStorage.getItem(STORAGE_KEY_PLAN);
                 if (savedPlan) {
                     this.plan = JSON.parse(savedPlan);
+                    // Legacy monthly plans could credit a finish at page 600.
+                    const p = this.plan;
+                    if (p.currentDay > p.targetDays && p.completedPagesCount < TOTAL_QURAN_PAGES) {
+                        p.finishAlreadyCounted = p.totalKhatmas > 0;
+                        p.currentDay = p.targetDays;
+                        p.lastCompletedDate = null;
+                    }
+                    p.isActive = p.completedPagesCount < TOTAL_QURAN_PAGES;
                 } else {
                     // خطة افتراضية: ختمة في شهر (30 يوماً)
                     this.plan = {
                         isActive: true,
                         targetDays: 30,
-                        pagesPerDay: 20,
-                        pagesPerPrayer: 4,
                         currentDay: 1,
                         startPage: 1,
                         completedPagesCount: 0,
@@ -264,14 +270,9 @@
             if (targetDays < 3) targetDays = 3;
             if (targetDays > 365) targetDays = 365;
 
-            const pagesPerDay = Math.max(1, Math.ceil(TOTAL_QURAN_PAGES / targetDays));
-            const pagesPerPrayer = Math.max(1, Math.ceil(pagesPerDay / 5));
-
             this.plan = {
                 isActive: true,
                 targetDays: targetDays,
-                pagesPerDay: pagesPerDay,
-                pagesPerPrayer: pagesPerPrayer,
                 currentDay: 1,
                 startPage: 1,
                 completedPagesCount: 0,
@@ -284,21 +285,46 @@
             this.renderAllUI();
 
             if (typeof window.showToast === "function") {
-                window.showToast(`تم ضبط خطة الختمة بنجاح: ختمة خلال ${targetDays} يوماً (${pagesPerPrayer} صفحات بعد كل صلاة) ✨`);
+                window.showToast(`تم ضبط خطة الختمة بنجاح: ختمة خلال ${targetDays} يوماً ✨`);
             }
+        },
+
+        catchUpDays() {
+            const p = this.plan;
+            if (!p?.startDate || p.lastCompletedDate === getTodayString()) return 0;
+            const elapsed = (Date.parse(getTodayString()) - Date.parse(p.startDate)) / 86400000;
+            if (!Number.isInteger(elapsed) || elapsed >= p.targetDays) return 0;
+            return Math.max(0,elapsed + 1 - p.currentDay);
+        },
+
+        catchUp() {
+            const days = this.catchUpDays();
+            if (!days || this.plan.completedPagesCount >= TOTAL_QURAN_PAGES) return;
+            this.plan.currentDay += days;
+            this.savePlan();
+            this.renderAllUI();
         },
 
         getTodayWirdPages() {
             if (!this.plan) return { fromPage: 1, toPage: 20, isCompletedToday: false };
 
             const today = getTodayString();
-            const isCompletedToday = (this.plan.lastCompletedDate === today);
-
-            const dayIndex = isCompletedToday ? Math.max(1, this.plan.currentDay - 1) : this.plan.currentDay;
-            const fromPage = Math.min(TOTAL_QURAN_PAGES, ((dayIndex - 1) * this.plan.pagesPerDay) + 1);
-            const toPage = Math.min(TOTAL_QURAN_PAGES, dayIndex * this.plan.pagesPerDay);
+            const p = this.plan;
+            const finished = p.completedPagesCount >= TOTAL_QURAN_PAGES;
+            const isCompletedToday = p.lastCompletedDate === today;
+            const review = finished || isCompletedToday;
+            const dayIndex = Math.min(p.targetDays, Math.max(1, p.currentDay - Number(review)));
+            const remainingDays = p.targetDays - dayIndex + 1;
+            const fromPage = review
+                ? (p.lastFromPage || Math.max(1, (dayIndex - 1) * (p.pagesPerDay || 1) + 1))
+                : p.completedPagesCount + 1;
+            const toPage = review ? p.completedPagesCount
+                : p.completedPagesCount + Math.max(1, Math.floor((TOTAL_QURAN_PAGES - p.completedPagesCount) / remainingDays));
+            const pages = toPage - fromPage + 1;
+            const prayerPages = Array.from({ length: 5 }, (_, i) => Math.floor(pages / 5) + Number(i < pages % 5));
 
             return {
+                finished, prayerPages,
                 fromPage: fromPage,
                 toPage: toPage,
                 pagesCount: Math.max(1, (toPage - fromPage) + 1),
@@ -310,6 +336,7 @@
         },
 
         markTodayWirdComplete() {
+            if (this.plan.completedPagesCount >= TOTAL_QURAN_PAGES) return;
             const today = getTodayString();
             const yesterday = getYesterdayString();
 
@@ -335,15 +362,16 @@
 
             // 2. تحديث الخطة
             const wird = this.getTodayWirdPages();
-            this.plan.completedPagesCount = Math.min(TOTAL_QURAN_PAGES, this.plan.completedPagesCount + wird.pagesCount);
+            this.plan.lastFromPage = wird.fromPage;
+            this.plan.completedPagesCount = wird.toPage;
             this.plan.lastCompletedDate = today;
             this.plan.currentDay += 1;
 
             // فحص إتمام الختمة كاملة
-            let isKhatmaFinished = false;
-            if (this.plan.completedPagesCount >= TOTAL_QURAN_PAGES || this.plan.currentDay > this.plan.targetDays) {
-                this.plan.totalKhatmas = (this.plan.totalKhatmas || 0) + 1;
-                isKhatmaFinished = true;
+            const isKhatmaFinished = wird.toPage === TOTAL_QURAN_PAGES;
+            if (isKhatmaFinished) {
+                this.plan.isActive = false;
+                if (!this.plan.finishAlreadyCounted) this.plan.totalKhatmas = (this.plan.totalKhatmas || 0) + 1;
                 this.awardBadge("badge_khatma_first");
             }
 
@@ -483,7 +511,7 @@
                             <button type="button" class="btn-close-modal" aria-label="إغلاق" onclick="document.getElementById('khatma-setup-modal').remove();">&times;</button>
                         </div>
                         <div class="modal-body-content">
-                            <p class="planner-lead">اختر المدة التي ترغب بختم القرآن الكريم خلالها، وسيقوم التطبيق بتقسيم الورد تلقائياً وتذكيرك بصفحاتك بعد كل صلاة:</p>
+                            <p class="planner-lead">اختر المدة التي ترغب بختم القرآن الكريم خلالها، وسيقوم التطبيق بتقسيم الورد تلقائياً وعرض نصيب كل صلاة:</p>
 
                             <div class="khatma-plans-selector">
                                 <div class="plan-option ${currentDays === 15 ? 'active' : ''}" onclick="SmartKhatmaService.selectPlanOption(15, this)">
@@ -491,7 +519,7 @@
                                         <span class="plan-badge">⚡ همّة عالية</span>
                                         <strong class="plan-days">15 يوماً</strong>
                                     </div>
-                                    <div class="plan-desc">40 صفحة يومياً (8 صفحات بعد كل صلاة) • جزئين يومياً</div>
+                                    <div class="plan-desc">40–41 صفحة يومياً</div>
                                 </div>
 
                                 <div class="plan-option ${currentDays === 30 ? 'active' : ''}" onclick="SmartKhatmaService.selectPlanOption(30, this)">
@@ -499,7 +527,7 @@
                                         <span class="plan-badge popular">🌟 الخطة الأنسب</span>
                                         <strong class="plan-days">30 يوماً (شهر)</strong>
                                     </div>
-                                    <div class="plan-desc">20 صفحة يومياً (4 صفحات بعد كل صلاة) • جزء يومياً</div>
+                                    <div class="plan-desc">20–21 صفحة يومياً</div>
                                 </div>
 
                                 <div class="plan-option ${currentDays === 60 ? 'active' : ''}" onclick="SmartKhatmaService.selectPlanOption(60, this)">
@@ -507,7 +535,7 @@
                                         <span class="plan-badge">🌿 تأنٍ وتدبر</span>
                                         <strong class="plan-days">60 يوماً (شهرين)</strong>
                                     </div>
-                                    <div class="plan-desc">10 صفحات يومياً (صفحتان بعد كل صلاة) • نصف جزء يومياً</div>
+                                    <div class="plan-desc">10–11 صفحة يومياً</div>
                                 </div>
                             </div>
 
@@ -629,7 +657,7 @@
             if (!container) return;
 
             const wird = this.getTodayWirdPages();
-            const pct = Math.min(100, Math.round((this.plan.completedPagesCount / TOTAL_QURAN_PAGES) * 100));
+            const pct = Math.min(100, Math.floor((this.plan.completedPagesCount / TOTAL_QURAN_PAGES) * 100));
 
             container.innerHTML = `
                 <div class="smart-khatma-card">
@@ -638,7 +666,7 @@
                             <div class="khatma-icon-tag"><i class="fa-solid fa-book-quran text-gold"></i></div>
                             <div>
                                 <h3 class="khatma-title">ختمتي الذكية ووردي القرآني 🌿</h3>
-                                <span class="khatma-subtitle">خطة الـ ${this.plan.targetDays} يوماً • ${this.plan.pagesPerPrayer} صفحات بعد كل صلاة</span>
+                                <span class="khatma-subtitle">خطة الـ ${this.plan.targetDays} يوماً • ${wird.finished ? "اكتملت الختمة" : wird.pagesCount + " صفحة في ورد اليوم"}</span>
                             </div>
                         </div>
                         <div class="khatma-streak-badge" onclick="SmartKhatmaService.openBadgesModal()" title="أوسمة الإنجاز والاستمرارية">
@@ -660,18 +688,18 @@
                     <div class="today-wird-box ${wird.isCompletedToday ? 'completed' : ''}">
                         <div class="wird-box-info">
                             <span class="wird-eyebrow">
-                                ${wird.isCompletedToday ? '✅ تم إنجاز ورد اليوم مباركاً' : `📖 ورد اليوم (اليوم ${wird.dayIndex} من ${this.plan.targetDays})`}
+                                ${wird.finished ? '✅ اكتملت الختمة' : wird.isCompletedToday ? '✅ تم إنجاز ورد اليوم مباركاً' : `📖 ورد اليوم (اليوم ${wird.dayIndex} من ${this.plan.targetDays})`}
                             </span>
                             <div class="wird-pages-range">
                                 من صفحة <strong>${wird.fromPage}</strong> (${wird.surahFrom}) إلى صفحة <strong>${wird.toPage}</strong> (${wird.surahTo})
                             </div>
-                            <span class="wird-prayer-hint">المطلوب: ${this.plan.pagesPerPrayer} صفحات فقط بعد كل صلاة من الصلوات الخمس</span>
+                            <span class="wird-prayer-hint">${wird.finished ? '' : 'عدد الصفحات بعد كل صلاة — ' + ['الفجر','الظهر','العصر','المغرب','العشاء'].map((name, i) => wird.prayerPages[i] ? name + ' ' + wird.prayerPages[i] : '').filter(Boolean).join(' • ')}</span>
                         </div>
                         <div class="wird-box-actions">
                             <button type="button" class="btn gold btn-read-wird" onclick="SmartKhatmaService.openTodayWirdInMushaf()">
-                                <i class="fa-solid fa-book-open"></i> <span>ابدأ ورد اليوم</span>
+                                <i class="fa-solid fa-book-open"></i> <span>${wird.finished || wird.isCompletedToday ? 'مراجعة الورد' : 'ابدأ ورد اليوم'}</span>
                             </button>
-                            ${!wird.isCompletedToday ? `
+                            ${wird.finished ? `<button type="button" class="btn solid" onclick="SmartKhatmaService.startNewKhatma()">بدء ختمة جديدة</button>` : !wird.isCompletedToday ? `
                                 <button type="button" class="btn solid btn-complete-wird" onclick="SmartKhatmaService.markTodayWirdComplete()">
                                     <i class="fa-solid fa-check"></i> <span>تم الإنجاز</span>
                                 </button>
@@ -681,6 +709,7 @@
                         </div>
                     </div>
 
+                    ${!wird.finished && this.catchUpDays() ? '<button type="button" class="btn outline" onclick="SmartKhatmaService.catchUp()">توزيع الصفحات المتبقية حتى نهاية الخطة الأصلية</button>' : ''}
                     <div class="khatma-card-footer">
                         <button type="button" class="btn-link-action" onclick="SmartKhatmaService.openSetupModal()">
                             <i class="fa-solid fa-sliders"></i> تغيير الخطة والمدة

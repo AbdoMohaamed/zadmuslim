@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <link rel="stylesheet" href="assets/css/loading-indicator.css?v=2">
     <link rel="preload" href="assets/css/style.css?v=137" as="style">
-    <link rel="preload" href="assets/js/app.js?v=61" as="script">
-    <link rel="preload" href="assets/js/extended-modules.js?v=56" as="script">
+    <link rel="preload" href="assets/js/app.js?v=63" as="script">
+    <link rel="preload" href="assets/js/extended-modules.js?v=57" as="script">
     <script src="assets/js/route-loading.js?v=5"></script>
     <link rel="prefetch" href="index.html" as="document">
     <script type="speculationrules">{"prefetch":[{"urls":["index.html","settings.html"],"eagerness":"eager"}]}</script>
-    <script>(function(){try{var l=localStorage.getItem("zad_language");if(l==="en"||l==="ur"){document.write('<script src="assets/js/i18n-dictionary.js?v=25"><\/script>');}}catch(e){}})();</script>
+    <script>(function(){try{var l=localStorage.getItem("zad_language");if(l==="en"||l==="ur"){document.write('<script src="assets/js/i18n-dictionary.js?v=27"><\/script>');}}catch(e){}})();</script>
     <script>(function(){try{var l=localStorage.getItem("zad_language");if(l==="en"||l==="ur"){document.write('<script src="assets/js/service-translations.js?v=3"><\/script>');}}catch(e){}})();</script>
     <script src="assets/js/i18n.js?v=22"></script>
     <link rel="stylesheet" href="assets/css/i18n.css?v=10">
@@ -65,7 +65,7 @@
     <!-- نظام المظهر الموحد لمنع الوميض ومزامنة المظهر -->
     <script src="assets/js/theme-controller.js"></script>
 
-    <link rel="stylesheet" href="assets/css/user-tools.css?v=7">
+    <link rel="stylesheet" href="assets/css/user-tools.css?v=9">
 <link rel="stylesheet" href="assets/css/radio-player.css?v=7">
 <link rel="stylesheet" href="assets/css/offline-audio.css?v=1">
 <link rel="stylesheet" href="assets/css/quran-reading.css?v=4">
@@ -73,12 +73,12 @@
 <link rel="stylesheet" href="assets/css/brand-intro.css?v=1">
 <script defer src="assets/js/brand-intro.js?v=2"></script>
 <link rel="stylesheet" href="assets/css/services-personal.css?v=39">
-<script src="assets/js/services-personal.js?v=8"></script>
+<script src="assets/js/services-personal.js?v=9"></script>
 <link rel="stylesheet" href="assets/css/ask-zad.css?v=13">
     <link rel="stylesheet" href="assets/css/reading-font.css?v=4">
     <script defer src="assets/js/reading-font.js?v=7"></script>
-    <link rel="stylesheet" href="assets/css/mobile-layout.css?v=5">
-    <link rel="stylesheet" href="assets/css/prayer-view.css?v=6">
+    <link rel="stylesheet" href="assets/css/mobile-layout.css?v=9">
+    <link rel="stylesheet" href="assets/css/prayer-view.css?v=7">
 </head>
 <body class="services-hub-mode">
     <!-- شريط التنقل العلوي المتطابق -->
@@ -129,7 +129,7 @@
         <!-- حقل البحث السريع في الخدمات -->
         <div class="services-search-wrapper">
             <i class="fa-solid fa-magnifying-glass services-search-icon"></i>
-            <input type="search" id="servicesSearch" class="services-search-input" aria-label="البحث في جميع الخدمات" placeholder="ابحث عن خدمة…" inputmode="search" enterkeyhint="search" autocomplete="off" oninput="filterServices()" onkeydown="if(event.key === 'Escape') clearServicesSearch()">
+            <input type="search" id="servicesSearch" class="services-search-input" aria-label="البحث في جميع الخدمات" placeholder="ابحث عن خدمة أو سورة أو دعاء…" inputmode="search" enterkeyhint="search" autocomplete="off" oninput="filterServices()" onkeydown="if(event.key === 'Escape') clearServicesSearch()">
             <button type="button" id="services-clear-search" aria-label="مسح البحث" hidden onclick="clearServicesSearch()">×</button>
         </div>
 
@@ -165,6 +165,10 @@
         <p id="services-search-results" class="services-results-announcement" role="status" aria-live="polite" data-i18n-skip></p>
 
         <div class="services-directory-content">
+        <a id="service-match" hidden data-i18n-skip>
+            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            <strong></strong>
+        </a>
         <div id="noResultsBox" class="no-results">
             <div style="font-size: 40px; margin-bottom: 10px;">🔍</div>
             <h3 style="margin-bottom: 6px; color: var(--ink);">لا توجد خدمة مطابقة</h3>
@@ -197,6 +201,16 @@
                         </div>
                     </div>
                     <span class="service-action-link">الاستماع للإذاعات ←</span>
+                </a>
+                <a class="service-card" href="#quran-khatma?tab=mushaf&amp;panel=wird">
+                    <div class="service-card-top">
+                        <div class="service-icon-box"><i class="fa-solid fa-book-open" aria-hidden="true"></i></div>
+                        <div class="service-info">
+                            <h3>ختمتي ووردي</h3>
+                            <p>حدّد مدة الختمة وتابع صفحات اليوم.</p>
+                        </div>
+                    </div>
+                    <span class="service-action-link">ختمتي ووردي ←</span>
                 </a>
                 <a class="service-card" href="#quran-khatma?tab=khatma">
                     <div class="service-card-top">
@@ -905,6 +919,7 @@
                     <button type="button" class="khatma-filter-btn active" data-filter="all">جميع الأجزاء (30)</button>
                     <button type="button" class="khatma-filter-btn" data-filter="available">المتاح للحجز</button>
                     <button type="button" class="khatma-filter-btn" data-filter="reading">قيد القراءة</button>
+                    <button type="button" class="khatma-filter-btn" data-filter="mine">أجزائي المحجوزة</button>
                     <button type="button" class="khatma-filter-btn" data-filter="completed">المكتملة</button>
                 </div>
 
@@ -1574,7 +1589,8 @@
                             <div class="wird-hero-details">
                                 <div class="wird-streak-info">
                                     <span class="wird-streak-icon"><i class="fa-solid fa-award text-gold" aria-hidden="true"></i></span>
-                                    <span class="wird-streak-text">أنت ملتزم بالورد لـ <strong id="wird-streak-count">1</strong> يوم متتالي ✨</span>
+                                    <span class="wird-streak-text" id="wird-streak-start">ابدأ وردك اليوم</span>
+                                    <span class="wird-streak-text" id="wird-streak-total" hidden>أيام الالتزام المتتالية <strong id="wird-streak-count">0</strong></span>
                                 </div>
                                 <div class="wird-progress-info">
                                     <span class="wird-progress-title">إنجازك الإيماني اليوم:</span>
@@ -1591,6 +1607,10 @@
                     </div>
 
                     <!-- قائمة المهام الإيمانية اليومية التفاعلية -->
+                    <details class="service-options">
+                        <summary>تخصيص مهام الورد</summary>
+                        <div id="wird-selection"></div>
+                    </details>
                     <div class="wird-tasks-grid" id="wird-tasks-grid">
                         <div class="wird-task-item" data-task-id="fajr">
                             <label class="wird-checkbox-label">
@@ -1757,6 +1777,7 @@
                     <div class="dhikr-targets-selector">
                         <span class="dhikr-target-label-txt">دورة الهدف:</span>
                         <div class="dhikr-target-pills" id="dhikr-target-pills">
+                            <button type="button" class="dhikr-target-pill" data-target="10" onclick="window.SmartTasbih?.setTarget(10, this)">10</button>
                             <button type="button" class="dhikr-target-pill active" data-target="33" onclick="if(window.SmartTasbih) SmartTasbih.setTarget(33, this);">33</button>
                             <button type="button" class="dhikr-target-pill" data-target="100" onclick="if(window.SmartTasbih) SmartTasbih.setTarget(100, this);">100</button>
                             <button type="button" class="dhikr-target-pill" data-target="0" onclick="if(window.SmartTasbih) SmartTasbih.setTarget(0, this);">مفتوح ∞</button>
@@ -1981,6 +2002,9 @@
                         <button type="button" class="media-filter-btn" data-category="saved">
                             <i class="fa-solid fa-bookmark text-gold"></i> <span>محفوظاتي</span>
                             <span class="media-filter-count" id="count-cat-saved">0</span>
+                        </button>
+                        <button type="button" class="media-filter-btn" data-category="resume">
+                            <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> <span>أكمل المشاهدة</span>
                         </button>
                         <button type="button" class="media-filter-btn" data-category="podcast">
                             <i class="fa-solid fa-podcast"></i> <span>بودكاست إسلامي</span>
@@ -2225,15 +2249,15 @@
                     <form id="zakat-calculator-form" onsubmit="event.preventDefault(); calculateZakat();">
                         <!-- أسعار مرجعية قابلة للتعديل اليدوي -->
                         <div class="zakat-settings-bar" style="background: var(--bg-card); border: 1px dashed var(--border-color); margin-bottom: 20px;">
-                            <div style="font-size: 0.85rem; color: var(--text-muted);"><i class="fa-solid fa-circle-info text-gold"></i> أسعار الجرام — <span id="zakat-prices-date" aria-live="polite">قيم مرجعية غير محدثة</span>. لا نجلب أسعار السوق تلقائيًا؛ أدخل السعر الحالي بعملتك قبل اعتماد النتيجة:</div>
+                            <div style="font-size: 0.85rem; color: var(--text-muted);"><i class="fa-solid fa-circle-info text-gold"></i> أسعار الجرام — <span id="zakat-prices-date" aria-live="polite">قيم مرجعية غير محدثة</span>. أدخل السعر الحالي بعملتك للحفظ والمشاركة. لكل عملة مبالغ مستقلة خلال الجلسة، ولا يتم تحويلها تلقائيًا.</div>
                             <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                                 <div style="display: flex; align-items: center; gap: 6px;">
                                     <span style="font-size: 0.82rem; font-weight: 700;">ذهب عيار 24:</span>
-                                    <input type="number" id="zakat-gold24-price" class="form-input" style="width: 100px; height: 32px; font-size: 0.85rem;" placeholder="310">
+                                    <input type="number" min="0" step="any" id="zakat-gold24-price" class="form-input" style="width: 100px; height: 32px; font-size: 0.85rem;" placeholder="310">
                                 </div>
                                 <div style="display: flex; align-items: center; gap: 6px;">
                                     <span style="font-size: 0.82rem; font-weight: 700;">فضة خام:</span>
-                                    <input type="number" id="zakat-silver-price" class="form-input" style="width: 90px; height: 32px; font-size: 0.85rem;" placeholder="3.8">
+                                    <input type="number" min="0" step="any" id="zakat-silver-price" class="form-input" style="width: 90px; height: 32px; font-size: 0.85rem;" placeholder="3.8">
                                 </div>
                             </div>
                         </div>
@@ -3255,6 +3279,7 @@
                         </button>
                     </div>
                     <p class="qibla-location-quality" id="qibla-location-quality" hidden></p>
+                    <p class="qibla-location-quality" id="qibla-sensor-quality" hidden></p>
                     </div>
                 </div>
             </div>
@@ -3953,6 +3978,49 @@
             function toggleMoreCategories() {
                 setMoreCategories(document.getElementById('services-extra-categories').hidden);
             }
+            // Exact destinations complement the existing free-text directory.
+            const searchDestinations = new Map();
+            function destination(route, title, terms) {
+                for (const term of [title, ...terms]) searchDestinations.set(normalizeServiceSearch(term), {route, title});
+            }
+            destination('#azkar?tab=roqya','الرقية الشرعية',['رقية','الرقية','رقية شرعية','رقية شرعيه','ruqyah']);
+            destination('#prayer-times?iqama=1','الإقامة',['اقامة','الإقامة بعد الأذان','وقت الإقامة','مواعيد الإقامة','iqama','iqamah','اقامت']);
+            destination('#azkar?tab=evening','أذكار المساء',['اذكار مساء','المساء','evening adhkar']);
+            destination('#azkar?tab=morning','أذكار الصباح',['اذكار صباح','الصباح','morning adhkar']);
+            destination('#azkar?tab=post_prayer','أذكار بعد الصلاة',['اذكار بعد الصلاه','بعد الصلاة','أذكار الصلاة']);
+            destination('#azkar?tab=sleep','أذكار النوم',['قبل النوم','دعاء النوم']);
+            destination('#quran-khatma?tab=mushaf&panel=wird','ختمتي ووردي',['الورد القرآني','ورد القرآن','ختمتي','ختمة فردية','الختمة الذكية','ورد اليوم القرآني','ختمة شخصية','my khatma']);
+            destination('#quran-khatma?tab=mushaf','المصحف بدون إنترنت',['قرآن بدون نت','قرآن بدون إنترنت','مصحف بدون نت','القرآن بدون نت']);
+            destination('index.html#sadaqa','دعاء للمتوفى',['دعاء للميت','الدعاء للميت','دعاء للمتوفي','صدقة للميت']);
+            for (const prayer of ['الفجر','الظهر','العصر','المغرب','العشاء','الشروق']) {
+                destination('#prayer-times','مواقيت الصلاة · ' + prayer,[prayer,'صلاة '+prayer,'وقت '+prayer,'موعد '+prayer,'أذان '+prayer,'ميعاد '+prayer]);
+            }
+            for (const [group, noun] of Object.entries({travel:'السفر',home:'البيت',mosque:'المسجد',food:'الطعام',hardship:'المرض'})) {
+                destination('#azkar?tab=situations&group='+group,'دعاء '+noun,['أذكار '+noun,'دعاء '+noun.slice(2)]);
+            }
+            function directResult(query) {
+                if (!query) return null;
+                const exact = searchDestinations.get(query);
+                if (exact) return exact;
+                if (typeof SURAHS_INDEX === 'undefined') return null;
+                const name = query.replace(/^(?:سوره|surah)\s+/, '').replace(/[٠-٩]/g, n => '٠١٢٣٤٥٦٧٨٩'.indexOf(n));
+                const surah = SURAHS_INDEX.find(s => normalizeServiceSearch(s.name) === name || String(s.id) === name);
+                return surah && { route: '#quran-khatma?tab=mushaf&page=' + surah.page, title: 'سورة ' + surah.name + ' · ص ' + surah.page };
+            }
+            const matchLink = document.getElementById('service-match');
+            matchLink.addEventListener('click', event => {
+                const route = matchLink.getAttribute('href');
+                if (route?.startsWith('#')) {
+                    event.preventDefault();
+                    openServiceView(route, true);
+                }
+            });
+            document.getElementById('servicesSearch').addEventListener('keydown', event => {
+                if (event.key === 'Enter' && !event.isComposing && !matchLink.hidden) {
+                    event.preventDefault();
+                    matchLink.click();
+                }
+            });
             const directorySearchIndex = new WeakMap();
             function matchesServiceSearch(card, words) {
                 if (!words.length) return true;
@@ -3970,9 +4038,17 @@
                 const query = normalizeServiceSearch(document.getElementById('servicesSearch').value);
                 const words = query ? query.split(/\s+/) : [];
                 const dir = document.getElementById('services-directory');
+                if (!query) document.getElementById('service-suggestions')?.replaceChildren();
                 dir.classList.toggle('is-filtering', !!query || servicesCategory !== 'all');
                 dir.dataset.activeCategory = servicesCategory;
-                let total = 0;
+                const result = directResult(query);
+                dir.classList.toggle('has-direct-match', !!result);
+                matchLink.hidden = !result;
+                if (result) {
+                    matchLink.href = result.route;
+                    matchLink.querySelector('strong').textContent = window.ZadI18n?.t(result.title) || result.title;
+                } else matchLink.removeAttribute('href');
+                let total = result ? 1 : 0;
                 const allServices = dir.querySelectorAll('.category-block .service-card').length;
                 const language = document.documentElement.lang || 'ar';
                 const formattedTotal = allServices.toLocaleString(language);
@@ -3988,7 +4064,7 @@
                     let count = 0;
                     let lastVisibleShell = null;
                     block.querySelectorAll('.service-card').forEach(card => {
-                        const match = (servicesCategory === 'all' || block.dataset.category === servicesCategory) && matchesServiceSearch(card, words);
+                        const match = !result && (servicesCategory === 'all' || block.dataset.category === servicesCategory) && matchesServiceSearch(card, words);
                         card.style.display = match ? 'flex' : 'none';
                         if (card.parentElement.classList.contains('service-card-shell')) {
                             card.parentElement.hidden = !match;
@@ -4075,27 +4151,28 @@
         <script src="assets/js/media-data.js?v=2"></script>
     <script src="assets/js/firebase-config.js"></script>
     <script src="assets/js/hisn-data.js?v=2"></script>
-    <script src="assets/js/hisn-situations.js?v=3"></script>
-        <script src="assets/js/native-adhan-service.js?v=27"></script>
+    <script src="assets/js/hisn-situations.js?v=4"></script>
+        <script src="assets/js/iqama.js?v=1"></script>
+    <script src="assets/js/native-adhan-service.js?v=28"></script>
         <script src="assets/js/onesignal-service.js?v=6"></script>
         <script src="assets/js/location-service.js?v=3"></script>
     <script src="assets/js/prayer-cities.js?v=3"></script>
     <script src="assets/js/adhan-4.4.3/adhan.umd.min.js"></script>
     <script src="assets/js/offline-prayers.js?v=2"></script>
-    <script defer src="assets/js/prayer-view.js?v=3"></script>
-    <script src="assets/js/app.js?v=61"></script>
-        <script src="assets/js/quran.js?v=33"></script>
+    <script defer src="assets/js/prayer-view.js?v=4"></script>
+    <script src="assets/js/app.js?v=63"></script>
+        <script src="assets/js/quran.js?v=35"></script>
         <script src="assets/js/offline-audio-catalog.js?v=2"></script>
     <script src="assets/js/offline-audio.js?v=4"></script>
     <script src="assets/js/radio-stream-urls.js"></script>
     <script src="assets/js/radio-player.js?v=7"></script>
-    <script src="assets/js/extended-modules.js?v=56"></script>
-        <script src="assets/js/smart-khatma.js?v=4"></script>
+    <script src="assets/js/extended-modules.js?v=57"></script>
+        <script src="assets/js/smart-khatma.js?v=6"></script>
         <script defer src="assets/js/share-card-generator.js?v=7"></script>
         <script defer src="assets/js/mood-compass.js?v=2"></script>
-        <script defer src="assets/js/smart-tasbih.js?v=3"></script>
-        <script defer src="assets/js/zakat-calculator.js?v=1"></script>
-        <script defer src="assets/js/nearby-mosques.js?v=13"></script>
+        <script defer src="assets/js/smart-tasbih.js?v=4"></script>
+        <script defer src="assets/js/zakat-calculator.js?v=3"></script>
+        <script defer src="assets/js/nearby-mosques.js?v=14"></script>
         <script defer src="assets/js/wall-of-duas.js?v=2"></script>
         <script defer src="assets/js/prayer-guide.js?v=1"></script>
         <script defer src="assets/js/app-developer.js?v=6"></script>
@@ -4524,6 +4601,7 @@
             }
 
             function favoriteHref(id, tab) {
+                if (id === 'quran-khatma' && tab === 'mushaf' && activeServiceRoute?.includes('&panel=wird')) return '#quran-khatma?tab=mushaf&panel=wird';
                 if (id === 'quran-khatma') return '#quran-khatma?tab=' + (tab === 'khatma' ? 'khatma' : 'mushaf');
                 if (id === 'azkar' && ['sleep', 'post_prayer', 'roqya', 'situations'].includes(tab)) return '#azkar?tab=sleep';
                 return '#' + id;
@@ -4545,6 +4623,7 @@
                 const targetSection = findServiceSection(cleanId);
                 if (!targetSection) return;
                 if (activeServiceRoute === route && targetSection.classList.contains('active-service-view')) return;
+                if (activeServiceRoute?.includes('&panel=wird')) document.getElementById('golden-index-modal')?.classList.remove('open');
                 activeServiceRoute = route;
                 servicesPositionRevision++;
 
@@ -4600,12 +4679,21 @@
 
                 window.scrollTo({ top: 0, behavior: 'instant' });
 
+                if (pushHistory && cleanId === 'prayer-times' && params.get('iqama') === '1') {
+                    history.replaceState(history.state,'','#prayer-times');
+                    activeServiceRoute = '#prayer-times';
+                    document.getElementById('pt-iqama').click();
+                }
                 if (targetSection.id === 'challenges') {
                     showChallengeMode(challengeMode === 'quiz' || challengeMode === 'weekly' ? challengeMode : null);
                 }
                 if (cleanId === 'azkar') {
                     const mode = params.get('tab') || 'morning';
-                    if (mode === 'situations') document.getElementById('tab-hisn-situations')?.click();
+                    if (mode === 'situations') {
+                        document.getElementById('tab-hisn-situations')?.click();
+                        const group = params.get('group');
+                        if (group) Array.from(document.querySelectorAll('#hisn-situation-groups button')).find(btn => btn.dataset.group === group)?.click();
+                    }
                     else if (['morning', 'evening', 'sleep', 'post_prayer', 'roqya'].includes(mode)) {
                         document.getElementById('tab-' + mode)?.click();
                     }
@@ -4615,6 +4703,10 @@
                     if (Number.isInteger(page) && page>=1 && page<=604 && typeof goToMushafPage==='function') goToMushafPage(page);
                     const tab=params.get('tab') || 'mushaf';
                     if (tab === 'mushaf' || tab === 'khatma') document.querySelector('.quran-tab-btn[data-tab="'+tab+'"]')?.click();
+                }
+                if (cleanId === 'quran-khatma' && params.get('panel') === 'wird') {
+                    document.getElementById('golden-btn-index')?.click();
+                    document.querySelector('.golden-index-tab-btn[data-tab="wird"]')?.click();
                 }
                 if (cleanId === 'nearby-mosques-section') {
                     setTimeout(() => {
@@ -4691,6 +4783,7 @@
             }
 
             function closeServiceFocusView(pushHistory = true) {
+                document.getElementById('golden-index-modal')?.classList.remove('open');
                 activeServiceRoute = null;
                 document.documentElement.classList.remove('zad-direct-service-entry');
                 document.documentElement.removeAttribute('data-initial-service');
@@ -4852,6 +4945,6 @@
             });
         </script>
 
-    <script src="assets/js/user-tools.js?v=17"></script>
+    <script src="assets/js/user-tools.js?v=20"></script>
 </body>
 </html>

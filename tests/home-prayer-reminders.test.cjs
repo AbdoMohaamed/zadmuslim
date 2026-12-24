@@ -7,6 +7,39 @@ const helpers = source.slice(source.indexOf('function getHomePrayerTimings()'), 
 const strip = fs.readFileSync('assets/js/home-prayer-display.js', 'utf8');
 const timings = { Fajr: '05:00', Sunrise: '06:30', Dhuhr: '12:00', Asr: '15:00', Maghrib: '18:00', Isha: '20:00' };
 
+test('home switches at adhan and iqama, skips Friday Dhuhr and respects cleared preferences', t=>{
+    const {window:w}=new JSDOM(fs.readFileSync('index.html','utf8'),{url:'https://home.test',runScripts:'outside-only'});
+    t.after(()=>w.close());
+    let now=new Date(2026,11,24,11,59,59);
+    w.Date=class extends Date { constructor(...args){super(...(args.length?args:[+now]));} static now(){return +now;} };
+    const refresh=()=>{
+        w.localStorage.setItem('zad_home_prayer_snapshot',JSON.stringify({
+            date:now.toLocaleDateString('en-CA'),timings,
+            signature:JSON.stringify([null,'','0',null,Intl.DateTimeFormat().resolvedOptions().timeZone,now.getTimezoneOffset()])
+        }));
+        w.updateHomePrayerCard();
+        return ['.home-prayer-badge','#daily-next-prayer-name','#home-prayer-remaining'].map(s=>w.document.querySelector(s).textContent);
+    };
+    w.eval(fs.readFileSync('assets/js/iqama.js','utf8'));
+    w.eval(strip);
+    assert.equal(refresh()[0],'الصلاة القادمة');
+    now.setHours(12,0,0);
+    assert.deepEqual(refresh(),['الإقامة','صلاة الظهر','00:20:00']);
+    now.setHours(12,19,59);
+    assert.equal(refresh()[2],'00:00:01');
+    now.setHours(12,20,0);
+    assert.deepEqual(refresh().slice(0,2),['الصلاة القادمة','صلاة العصر']);
+    now.setDate(25);now.setHours(12,2,0);
+    assert.equal(refresh()[1],'صلاة العصر');
+    assert.equal(w.ZadIqama.reminders('Dhuhr','الظهر',now,0,{at:true,before:true},w.ZadIqama.minutes(),new Date(+now-60000)).length,0);
+    now.setHours(18,1,0);
+    assert.equal(refresh()[2],'00:04:00');
+    w.localStorage.setItem('zad_iqama_minutes_v1','{"Maghrib":120}');
+    assert.deepEqual(refresh().slice(0,2),['الصلاة القادمة','صلاة العشاء']);
+    w.localStorage.setItem('zad_iqama_minutes_v1','{}');
+    assert.equal(refresh()[1],'صلاة العشاء');
+});
+
 test('home city waits for its catalogue and follows city and language changes', async () => {
  const dom=new JSDOM('<span id="home-prayer-city" hidden><span id="home-prayer-city-name"></span></span>',{url:'https://home.test',runScripts:'outside-only'});
  const w=dom.window,d=w.document;
@@ -191,7 +224,7 @@ test('home card renders saved same-day city timings before the rest of the app l
         assert.match(w.document.getElementById('home-prayer-remaining').textContent,/جارٍ تحديث/);
     } finally {w.close();}
 });
-test('home greeting follows city timings, Friday and language changes', () => {
+test('home visual follows prayer times while the tagline changes only with language', () => {
     const dom = new JSDOM(fs.readFileSync('index.html', 'utf8'), { url:'https://home.test', runScripts:'outside-only' });
     const w = dom.window;
     try {
@@ -213,16 +246,16 @@ test('home greeting follows city timings, Friday and language changes', () => {
             clock.setHours(hour, minute);
             w.updateHomePrayerCard();
             assert.equal(visual.dataset.phase, phase);
-            assert.match(tagline.textContent, ['day','dawn'].includes(phase) ? /صباح/ : /مساء/);
+            assert.equal(tagline.textContent, 'نُورٌ لِقَلْبِكَ وَضِيَاءٌ لِيَوْمِك');
         }
         clock.setDate(25);
         clock.setHours(10);
         w.updateHomePrayerCard();
         assert.equal(visual.dataset.phase, 'day');
-        assert.match(tagline.textContent, /النبي/);
+        assert.equal(tagline.textContent, 'نُورٌ لِقَلْبِكَ وَضِيَاءٌ لِيَوْمِك');
         w.ZadI18n.set('en');
-        assert.match(tagline.textContent, /Prophet/);
+        assert.equal(tagline.textContent, 'Light for your heart and your day');
         w.ZadI18n.set('ur');
-        assert.match(tagline.textContent, /درود/);
+        assert.equal(tagline.textContent, 'آپ کے دل اور دن کے لیے روشنی');
     } finally { w.close(); }
 });
